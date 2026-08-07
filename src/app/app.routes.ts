@@ -13,7 +13,7 @@ export const routes: Routes = [
           import('../app/features/main/introduction/introduction.component').then(
             (m) => m.IntroductionComponent
           ),
-        title: 'Introduction | Angular Chronica',
+        title: 'Introduction | ngx-chronica',
       },
       {
         path: 'start',
@@ -21,7 +21,7 @@ export const routes: Routes = [
           import('./features/main/getting-started/getting-started.component').then(
             (m) => m.GettingStartedComponent
           ),
-        title: 'Getting Started | Angular Chronica',
+        title: 'Getting Started | ngx-chronica',
       },
       {
         path: 'documentation',
@@ -29,7 +29,7 @@ export const routes: Routes = [
           import('./features/main/documentation/documentation.component').then(
             (m) => m.DocumentationComponent
           ),
-        title: 'Documentation | Angular Chronica',
+        title: 'Documentation | ngx-chronica',
       },
       {
         path: 'styling-guide',
@@ -37,7 +37,7 @@ export const routes: Routes = [
           import('./features/main/styling-guide/styling-guide.component').then(
             (m) => m.StylingGuideComponent
           ),
-        title: 'Styling Guide | Angular Chronica',
+        title: 'Styling Guide | ngx-chronica',
       },
       {
         path: 'components/datepicker',
@@ -45,7 +45,7 @@ export const routes: Routes = [
           import('./features/main/datepicker-demo/datepicker-demo.component').then(
             (m) => m.DatepickerDemoComponent
           ),
-        title: 'Datepicker | Angular Chronica',
+        title: 'Datepicker | ngx-chronica',
       },
       {
         path: 'components/date-range',
@@ -53,7 +53,7 @@ export const routes: Routes = [
           import('./features/main/date-range-demo/date-range-demo.component').then(
             (m) => m.DateRangeDemoComponent
           ),
-        title: 'Date Range | Angular Chronica',
+        title: 'Date Range | ngx-chronica',
       },
       {
         path: 'components/time-picker',
@@ -61,7 +61,7 @@ export const routes: Routes = [
           import('./features/main/time-picker-demo/time-picker-demo.component').then(
             (m) => m.TimePickerDemoComponent
           ),
-        title: 'Time Picker | Angular Chronica',
+        title: 'Time Picker | ngx-chronica',
       },
       {
         path: 'components/datetime-picker',
@@ -69,7 +69,7 @@ export const routes: Routes = [
           import('./features/main/datetime-picker-demo/datetime-picker-demo.component').then(
             (m) => m.DateTimePickerDemoComponent
           ),
-        title: 'DateTime Picker | Angular Chronica',
+        title: 'DateTime Picker | ngx-chronica',
       },
       {
         path: 'components/duration-picker',
@@ -77,7 +77,7 @@ export const routes: Routes = [
           import('./features/main/duration-picker-demo/duration-picker-demo.component').then(
             (m) => m.DurationPickerDemoComponent
           ),
-        title: 'Duration Picker | Angular Chronica',
+        title: 'Duration Picker | ngx-chronica',
       },
       {
         path: 'components/inline-calendar',
@@ -85,7 +85,7 @@ export const routes: Routes = [
           import('./features/main/inline-calendar-demo/inline-calendar-demo.component').then(
             (m) => m.InlineCalendarDemoComponent
           ),
-        title: 'Inline Calendar | Angular Chronica',
+        title: 'Inline Calendar | ngx-chronica',
       },
       {
         path: 'components/locales',
@@ -93,7 +93,7 @@ export const routes: Routes = [
           import('./features/main/locales-demo/locales-demo.component').then(
             (m) => m.LocalesDemoComponent
           ),
-        title: 'Locales / i18n | Angular Chronica',
+        title: 'Locales / i18n | ngx-chronica',
       },
       {
         path: 'development/contributing',
@@ -101,7 +101,7 @@ export const routes: Routes = [
           import('./features/main/contributing/contributing.component').then(
             (m) => m.ContributingComponent
           ),
-        title: 'Contributing | Angular Chronica',
+        title: 'Contributing | ngx-chronica',
       },
       {
         path: 'development/code-of-conduct',
@@ -109,13 +109,13 @@ export const routes: Routes = [
           import('./features/main/code-of-conduct/code-of-conduct.component').then(
             (m) => m.CodeOfConductComponent
           ),
-        title: 'Code of Conduct | Angular Chronica',
+        title: 'Code of Conduct | ngx-chronica',
       },
       {
         path: 'license',
         loadComponent: () =>
           import('./features/main/license/license.component').then((m) => m.LicenseComponent),
-        title: 'License | Angular Chronica',
+        title: 'License | ngx-chronica',
       },
     ],
   },
@@ -123,6 +123,6 @@ export const routes: Routes = [
     path: '**',
     loadComponent: () =>
       import('../app/features/not-found/not-found.component').then((m) => m.NotFoundComponent),
-    title: 'Not Found',
+    title: 'Page not found | ngx-chronica',
   },
 ];
