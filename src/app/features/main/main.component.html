@@ -1,3 +1,9 @@
+<a
+  href="#main-content"
+  (click)="focusMain($event)"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-gray-900 focus:shadow-lg"
+  >Skip to main content</a
+>
 <div class="h-screen bg-white flex flex-col">
   <!-- Header at the very top -->
   <header class="z-40 shadow-sm border-b border-gray-200">
@@ -14,7 +20,7 @@
     <!-- Main Content Column -->
     <div #scrollContainer class="flex-1 overflow-auto" (scroll)="onContentScroll($event)">
       <!-- Scrollable main content -->
-      <main class="p-4 lg:p-6 max-w-4xl min-h-screen mx-auto">
+      <main id="main-content" tabindex="-1" class="p-4 lg:p-6 max-w-4xl min-h-screen mx-auto focus:outline-none">
         <router-outlet></router-outlet>
       </main>
 
@@ -55,6 +61,7 @@
   <button
     (click)="scrollToTop()"
     [attr.aria-hidden]="!showBackToTop"
+    [attr.tabindex]="showBackToTop ? 0 : -1"
     class="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-white shadow-lg border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-gray-50 transition duration-300 ease-in-out"
     [class.opacity-0]="!showBackToTop"
     [class.opacity-100]="showBackToTop"

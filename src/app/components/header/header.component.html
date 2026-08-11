@@ -29,8 +29,8 @@
           (click)="toggleThemeDropdown()"
           class="flex cursor-pointer items-center space-x-2 px-2 py-2 lg:px-3 text-gray-600 hover:text-gray-900 text-sm font-medium rounded-md hover:bg-gray-100 transition-colors"
           [attr.aria-expanded]="isThemeDropdownOpen()"
-          aria-haspopup="true"
-          aria-label="Select color theme"
+          aria-haspopup="menu"
+          [attr.aria-label]="'Select color theme, current: ' + currentThemeOption().label"
         >
           <svg lucidePaintBucket class="w-5 h-5"></svg>
 
@@ -101,7 +101,7 @@
         <!-- GitHub Link -->
         <a
           href="https://github.com/klajdm/ngx-chronica"
-          target="_blank"
+          target="_blank" rel="noopener noreferrer"
           class="text-gray-600 hover:text-gray-900 text-sm font-medium flex items-center"
         >
           GitHub

@@ -10,7 +10,13 @@ html, body {
 	background-image: linear-gradient(to right, #ef4444, #8b5cf6); /* red-600 -> purple-600 */
 	-webkit-background-clip: text;
 	background-clip: text;
-	color: transparent;
+	color: #8b5cf6; /* fallback when background-clip:text is unsupported */
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+	.text-primary {
+		color: transparent;
+	}
 }
 
 .btn-primary {
@@ -41,6 +47,18 @@ html, body {
 .btn-primary:focus {
  	outline: none;
  	box-shadow: 0 0 0 3px rgba(139,92,246,0.18); /* purple-600 18% */
+}
+
+.btn-primary:focus-visible {
+ 	outline: 2px solid #6d28d9;
+ 	outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+ 	.text-primary {
+ 		background: none;
+ 		color: LinkText;
+ 	}
 }
 
 .btn-primary[disabled],

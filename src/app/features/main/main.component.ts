@@ -47,6 +47,11 @@ export class MainComponent implements OnInit, OnDestroy {
     this.routerSub?.unsubscribe();
   }
 
+  focusMain(event: Event): void {
+    event.preventDefault();
+    document.getElementById('main-content')?.focus();
+  }
+
   toggleMobileDrawer(): void {
     if (this.mobileDrawerOpen) {
       this.closeMobileDrawer();

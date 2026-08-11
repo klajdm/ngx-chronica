@@ -34,10 +34,35 @@ export class GettingStartedComponent {
 
   readonly copiedKey = signal<string | null>(null);
 
+  private copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
   copyCode(text: string, key: string): void {
-    navigator.clipboard.writeText(text).then(() => {
+    const done = () => {
       this.copiedKey.set(key);
-      setTimeout(() => this.copiedKey.set(null), 2000);
-    });
+      clearTimeout(this.copiedTimer);
+      this.copiedTimer = setTimeout(() => this.copiedKey.set(null), 2000);
+    };
+
+    const fallback = () => {
+      // Insecure context / permission denied: fall back to a hidden textarea
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        if (document.execCommand('copy')) done();
+      } finally {
+        document.body.removeChild(area);
+      }
+    };
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
   }
 }

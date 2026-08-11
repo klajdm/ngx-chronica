@@ -41,6 +41,13 @@ export class HeaderComponent {
     this.isThemeDropdownOpen.set(false);
   }
 
+  @HostListener('document:keydown.escape')
+  public onEscape(): void {
+    if (this.isThemeDropdownOpen()) {
+      this.closeThemeDropdown();
+    }
+  }
+
   // Close dropdown when clicking outside
   @HostListener('document:click', ['$event'])
   public onDocumentClick(event: Event): void {
