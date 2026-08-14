@@ -30,6 +30,30 @@ export class ChronicaTimeUtils {
     }
   }
 
+  /** Inclusive list `min..max` stepping by `step` (always terminates) */
+  static range(min: number, max: number, step = 1): number[] {
+    const safe = Number.isFinite(Number(step)) && Number(step) >= 1 ? Math.floor(Number(step)) : 1;
+    const list: number[] = [];
+    for (let i = min; i <= max; i += safe) {
+      list.push(i);
+    }
+    return list;
+  }
+
+  /** Hour/period shown in the picker columns for a 24h hour value */
+  static toSelection(hours: number, is24h: boolean): { hour: number; period: 'AM' | 'PM' } {
+    if (is24h) {
+      return { hour: hours, period: hours < 12 ? 'AM' : 'PM' };
+    }
+    const { hours: hour, period } = this.to12Hour(hours);
+    return { hour, period };
+  }
+
+  /** 24h hour value for the hour/period currently selected in the picker columns */
+  static fromSelection(hour: number, period: 'AM' | 'PM', is24h: boolean): number {
+    return is24h ? hour : this.to24Hour(hour, period);
+  }
+
   /**
    * Format time value to string
    */

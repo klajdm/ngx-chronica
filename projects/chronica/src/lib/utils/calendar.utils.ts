@@ -45,7 +45,11 @@ export class ChronicaCalendarUtils {
    */
   static addMonths(date: Date, months: number): Date {
     const newDate = new Date(date);
+    const day = newDate.getDate();
+    newDate.setDate(1);
     newDate.setMonth(newDate.getMonth() + months);
+    const daysInTarget = new Date(newDate.getFullYear(), newDate.getMonth() + 1, 0).getDate();
+    newDate.setDate(Math.min(day, daysInTarget));
     return newDate;
   }
 
@@ -71,6 +75,73 @@ export class ChronicaCalendarUtils {
   }
 
   /**
+   * Resolve the effective first day of week: explicit config wins, then the
+   * locale's weekStartsOn, then Sunday. Always returns an integer 0-6.
+   */
+  static getFirstDayOfWeek(config?: ChronicaCalendarConfig | null, locale?: ChronicaLocale): number {
+    const raw = config?.firstDayOfWeek ?? config?.locale?.weekStartsOn ?? locale?.weekStartsOn ?? 0;
+    const n = Math.trunc(Number(raw));
+    return Number.isFinite(n) ? ((n % 7) + 7) % 7 : 0;
+  }
+
+  /** True when the value is a real, valid Date instance */
+  static isValidDate(value: unknown): value is Date {
+    return value instanceof Date && !Number.isNaN(value.getTime());
+  }
+
+  /** True when date (day precision) is before minDate or after maxDate */
+  static isOutOfRange(date: Date, minDate?: Date | null, maxDate?: Date | null): boolean {
+    const t = this.stripTime(date).getTime();
+    if (minDate && t < this.stripTime(minDate).getTime()) return true;
+    if (maxDate && t > this.stripTime(maxDate).getTime()) return true;
+    return false;
+  }
+
+  /** Whether the month before (year, month) lies entirely before minDate */
+  static isPreviousMonthBeforeMin(year: number, month: number, minDate?: Date | null): boolean {
+    if (!minDate) return false;
+    const lastOfPrev = new Date(year, month, 0);
+    return lastOfPrev.getTime() < this.stripTime(minDate).getTime();
+  }
+
+  /** Whether the month after (year, month) lies entirely after maxDate */
+  static isNextMonthAfterMax(year: number, month: number, maxDate?: Date | null): boolean {
+    if (!maxDate) return false;
+    const firstOfNext = new Date(year, month + 1, 1);
+    return firstOfNext.getTime() > this.stripTime(maxDate).getTime();
+  }
+
+  /** Inclusive number of calendar days between two dates (DST safe) */
+  static daysBetweenInclusive(start: Date, end: Date): number {
+    const a = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+    const b = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+    return Math.round((b - a) / 86400000) + 1;
+  }
+
+  /** Locale-aware long label, e.g. "Monday, March 5, 2025" */
+  static getDateLabel(date: Date, locale: ChronicaLocale): string {
+    const dayName = locale.dayNames?.[date.getDay()] ?? '';
+    const monthName = locale.monthNames[date.getMonth()];
+    return `${dayName}, ${monthName} ${date.getDate()}, ${date.getFullYear()}`;
+  }
+
+  /** Scroll each selected list option to the middle of its scroll container */
+  static scrollSelectedIntoView(root: HTMLElement | null | undefined, optionSelector: string): void {
+    root?.querySelectorAll<HTMLElement>(optionSelector).forEach((option) => {
+      const container = option.parentElement;
+      if (container) {
+        container.scrollTop = option.offsetTop - container.clientHeight / 2 + option.offsetHeight / 2;
+      }
+    });
+  }
+
+  /** Sanitise a numeric step so loops always terminate (positive integer) */
+  static safeStep(step: number | undefined | null, fallback = 1): number {
+    const n = Math.floor(Number(step));
+    return Number.isFinite(n) && n >= 1 ? n : fallback;
+  }
+
+  /**
    * Strip time from a Date (normalize to local midnight)
    */
   static stripTime(date: Date): Date {
@@ -87,7 +158,7 @@ export class ChronicaCalendarUtils {
   ): ChronicaMonth {
     const firstDayOfMonth = new Date(year, month, 1);
     const lastDayOfMonth = new Date(year, month + 1, 0);
-    const firstDayOfWeek = config.firstDayOfWeek || 0;
+    const firstDayOfWeek = this.getFirstDayOfWeek(config);
 
     // Calculate the first date to show (might be from previous month)
     const startDate = new Date(firstDayOfMonth);
@@ -193,8 +264,8 @@ export class ChronicaCalendarUtils {
    * Gets the day names based on first day of week setting
    */
   getDayNames(config: ChronicaCalendarConfig = DEFAULT_CALENDAR_CONFIG): string[] {
-    const firstDayOfWeek = config.firstDayOfWeek || 0;
     const locale = config.locale || CHRONICA_LOCALES['en-US'];
+    const firstDayOfWeek = ChronicaCalendarUtils.getFirstDayOfWeek(config, locale);
     const dayNames = [...locale.dayNamesShort];
 
     if (firstDayOfWeek > 0) {

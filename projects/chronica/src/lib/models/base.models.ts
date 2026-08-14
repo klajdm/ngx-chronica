@@ -56,6 +56,20 @@ export interface ChronicaLocaleLabels {
   thisWeek: string;
   /** "This Month" quick-select */
   thisMonth: string;
+  /** Range picker prompt shown after the start date is chosen (optional, defaults to English) */
+  selectEndDate?: string;
+  /** Range picker prompt shown when only an end date exists (optional, defaults to English) */
+  selectStartDate?: string;
+  /** Placeholder when a date part is missing (optional, defaults to English) */
+  noDate?: string;
+  /** Placeholder when a time part is missing (optional, defaults to English) */
+  noTime?: string;
+  /** AM/PM column header (optional, defaults to English) */
+  period?: string;
+  /** Previous-month button label (optional, defaults to English) */
+  previousMonth?: string;
+  /** Next-month button label (optional, defaults to English) */
+  nextMonth?: string;
 }
 
 /**

@@ -13,5 +13,9 @@ export * from './lib/components/duration-picker/duration-picker.component';
 // Model exports - New organized structure
 export * from './lib/models/index';
 
+// Utilities
+export * from './lib/utils/calendar.utils';
+export * from './lib/utils/time.utils';
+
 // Module export
 export * from './lib/chronica.module';
