@@ -1,0 +1,123 @@
+:host {
+  display: block;
+}
+
+.chronica-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--chronica-spacing-sm, 8px);
+  gap: var(--chronica-spacing-xs, 4px);
+}
+
+.chronica-nav-button {
+  background: none;
+  border: none;
+  color: var(--chronica-text-color-light, #6b7280);
+  cursor: pointer;
+  padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-md, 12px);
+  border-radius: var(--chronica-border-radius-md, 6px);
+  transition: var(--chronica-transition, all 0.2s ease);
+  min-width: 40px;
+  height: var(--chronica-button-height, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chronica-nav-button:hover:not(:disabled) {
+  background: var(--chronica-hover-background, #f3f4f6);
+  color: var(--chronica-text-color, #374151);
+}
+
+.chronica-nav-button:disabled {
+  color: var(--chronica-text-color-disabled, #d1d5db);
+  cursor: not-allowed;
+}
+
+.chronica-nav-button:focus-visible {
+  outline: 2px solid var(--chronica-primary);
+  outline-offset: 2px;
+}
+
+.chronica-nav-button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.chronica-month-year-selectors {
+  display: flex;
+  align-items: center;
+  gap: var(--chronica-spacing-xs, 4px);
+  flex: 1;
+}
+
+.chronica-month-select,
+.chronica-year-select {
+  border: var(--chronica-border-width, 1px) solid var(--chronica-border-color, #d1d5db);
+  border-radius: var(--chronica-border-radius-md, 6px);
+  padding: var(--chronica-spacing-xs, 4px) var(--chronica-spacing-sm, 8px);
+  font-size: var(--chronica-font-size, 14px);
+  background: var(--chronica-background, #fff);
+  color: var(--chronica-text-color, #374151);
+  cursor: pointer;
+  transition: var(--chronica-transition, all 0.2s ease);
+  height: var(--chronica-button-height, 32px);
+}
+
+.chronica-month-select {
+  flex: 1;
+  max-width: 120px;
+}
+
+.chronica-year-select {
+  width: 80px;
+}
+
+.chronica-month-select:hover,
+.chronica-year-select:hover {
+  border-color: #9ca3af;
+}
+
+.chronica-month-select:focus,
+.chronica-year-select:focus {
+  outline: none;
+  border-color: var(--chronica-primary);
+  box-shadow: 0 0 0 3px var(--chronica-focus);
+}
+
+/* Compact variant (date-time picker) */
+:host(.chronica-header-compact) .chronica-header {
+  margin-bottom: 6px;
+  gap: 4px;
+}
+
+:host(.chronica-header-compact) .chronica-nav-button {
+  min-width: 28px;
+  height: 28px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+:host(.chronica-header-compact) .chronica-month-select,
+:host(.chronica-header-compact) .chronica-year-select {
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  height: 28px;
+}
+
+:host(.chronica-header-compact) .chronica-month-select {
+  max-width: 100px;
+}
+
+:host(.chronica-header-compact) .chronica-year-select {
+  width: 65px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chronica-nav-button,
+  .chronica-month-select,
+  .chronica-year-select {
+    transition: none;
+  }
+}

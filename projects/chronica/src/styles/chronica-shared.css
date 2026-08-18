@@ -1,0 +1,80 @@
+/**
+ * Chronica shared styles - loaded ONCE per application (see ChronicaStyleLoader),
+ * instead of being bundled into every component stylesheet.
+ */
+@import './_variables.css';
+@import './styles.css';
+
+/* ==== Rules shared by several components (auto-extracted) ==== */
+
+.chronica-date.chronica-weekend {
+  color: var(--chronica-error, #ef4444);
+}
+
+.chronica-date:focus-visible {
+  outline: 2px solid var(--chronica-primary);
+  outline-offset: 2px;
+}
+
+.chronica-date:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.chronica-action-button:hover {
+  background: var(--chronica-primary-hover);
+}
+
+.chronica-action-button:focus {
+  box-shadow: 0 0 0 3px var(--chronica-focus);
+}
+
+.chronica-action-button:active {
+  box-shadow: 0 1px 2px var(--chronica-focus);
+}
+
+.chronica-action-button {
+  padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
+  border: 1px solid var(--chronica-border-color);
+  border-radius: 6px;
+  font-size: var(--chronica-font-size-small, 12px);
+  font-weight: var(--chronica-font-weight, 500);
+  cursor: pointer;
+  transition: var(--chronica-transition, all 0.2s ease);
+  background: var(--chronica-bg-color);
+  color: var(--chronica-text-color);
+}
+
+.chronica-action-button:hover {
+  background: var(--chronica-bg-hover);
+}
+
+.chronica-action-button.primary {
+  background: var(--chronica-primary);
+  color: var(--chronica-text-color-inverse);
+  border-color: var(--chronica-primary);
+}
+
+.chronica-action-button.primary:hover {
+  background: var(--chronica-primary-hover);
+  border-color: var(--chronica-primary-hover);
+}
+
+.chronica-action-button.secondary:hover {
+  background: var(--chronica-bg-hover);
+  color: var(--chronica-text-color);
+}
+
+.chronica-close-button {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--chronica-text-muted-color, #9ca3af);
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.chronica-close-button:hover {
+  background: var(--chronica-hover-bg, #f1f5f9);
+  color: var(--chronica-text-color, #1f2937);
+}
