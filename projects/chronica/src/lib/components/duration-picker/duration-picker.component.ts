@@ -1,32 +1,27 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   Input,
-  OnInit,
   OnChanges,
+  OnInit,
   SimpleChanges,
-  forwardRef,
-  ChangeDetectorRef,
-  ChangeDetectionStrategy,
-  ViewContainerRef,
-  ElementRef,
-  ViewChild,
   TemplateRef,
+  ViewChild,
+  forwardRef,
   output,
-  DestroyRef,
-  inject,
 } from '@angular/core';
-
-import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { Overlay, OverlayRef, OverlayConfig } from '@angular/cdk/overlay';
-import { TemplatePortal } from '@angular/cdk/portal';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  ChronicaBaseConfig,
-  ChronicaDurationValue,
-  ChronicaLocale,
-  DEFAULT_CHRONICA_CONFIG,
-  CHRONICA_LOCALES,
-} from '../../models/index';
+  AbstractControl,
+  FormsModule,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  ValidationErrors,
+  Validator,
+} from '@angular/forms';
+import { ChronicaBaseConfig, ChronicaDurationValue, DEFAULT_CHRONICA_CONFIG } from '../../models/index';
+import { ChronicaCalendarUtils } from '../../utils/calendar.utils';
+import { ChronicaFormControlBase } from '../../shared/form-control.base';
+import { ChronicaPopupController } from '../../shared/popup.controller';
 
 export interface DurationPickerConfig extends Partial<ChronicaBaseConfig> {
   showDays?: boolean;
@@ -44,13 +39,23 @@ export interface DurationPickerConfig extends Partial<ChronicaBaseConfig> {
   allowZero?: boolean;
 }
 
+
+import { ChronicaStyleLoader } from '../../shared/chronica-styles';
+import { ChronicaTriggerComponent } from '../../shared/trigger.component';
+import { ChronicaOptionColumnComponent } from '../../shared/option-column.component';
+
 @Component({
   selector: 'chronica-duration-picker',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, ChronicaTriggerComponent, ChronicaOptionColumnComponent],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => ChronicaDurationPickerComponent),
+      multi: true,
+    },
+    {
+      provide: NG_VALIDATORS,
       useExisting: forwardRef(() => ChronicaDurationPickerComponent),
       multi: true,
     },
@@ -60,9 +65,9 @@ export interface DurationPickerConfig extends Partial<ChronicaBaseConfig> {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChronicaDurationPickerComponent
-  implements OnInit, OnChanges, ControlValueAccessor
+  extends ChronicaFormControlBase<ChronicaDurationValue>
+  implements OnInit, OnChanges, Validator
 {
-  // Use DEFAULT_CHRONICA_CONFIG spread as base for the duration picker config
   @Input() config: DurationPickerConfig = {
     ...DEFAULT_CHRONICA_CONFIG,
     showDays: false,
@@ -80,46 +85,47 @@ export class ChronicaDurationPickerComponent
     allowZero: true,
   };
 
-  // Replace CalendarLocale -> ChronicaLocale
-  @Input() locale: ChronicaLocale | string = 'en-US';
   @Input() placeholder = 'Select duration';
-  @Input() disabled = false;
   @Input() required = false;
   @Input() minDuration: ChronicaDurationValue | null = null;
   @Input() maxDuration: ChronicaDurationValue | null = null;
 
   readonly durationChange = output<ChronicaDurationValue | null>();
 
-  // ControlValueAccessor properties
-  private onChange = (value: ChronicaDurationValue | null) => {};
-  private onTouched = () => {};
-
-  // Duration picker state
   private _durationValue: ChronicaDurationValue | null = null;
-  isPopupOpen = false;
-  private overlayRef: OverlayRef | null = null;
-  private readonly destroyRef = inject(DestroyRef);
 
-  // Duration selection state
   selectedDays = 0;
   selectedHours = 0;
   selectedMinutes = 0;
   selectedSeconds = 0;
 
-  // Duration lists for scrollable selection
   days: number[] = [];
   hours: number[] = [];
   minutes: number[] = [];
   seconds: number[] = [];
 
-  @ViewChild('durationPickerTemplate', { static: true }) durationPickerTemplate!: TemplateRef<any>;
+  @ViewChild('durationPickerTemplate', { static: true }) durationPickerTemplate!: TemplateRef<unknown>;
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private overlay: Overlay,
-    private viewContainerRef: ViewContainerRef,
-    private elementRef: ElementRef
-  ) {}
+  private readonly popup = new ChronicaPopupController({
+    template: () => this.durationPickerTemplate,
+    isDisabled: () => this.disabled,
+    panelClass: () => [this.colorThemeClass, this.themeClass],
+    scrollSelected: '.chronica-option.selected',
+    initialFocus: '.chronica-option.selected, button',
+    touched: () => this.onTouched(),
+  });
+
+  get isPopupOpen(): boolean {
+    return this.popup.isOpen;
+  }
+
+  openPopup(): void {
+    this.popup.open();
+  }
+
+  closePopup(): void {
+    this.popup.close();
+  }
 
   ngOnInit(): void {
     this.initializeDurationLists();
@@ -134,59 +140,34 @@ export class ChronicaDurationPickerComponent
     }
   }
 
+  /** Build [0..max] stepping by `step`; always terminates and always includes 0 */
+  private buildList(max: number | undefined, fallbackMax: number, step: number | undefined): number[] {
+    const safeMax = Number.isFinite(Number(max)) && Number(max) >= 0 ? Math.floor(Number(max)) : fallbackMax;
+    const safeStep = ChronicaCalendarUtils.safeStep(step);
+    const list: number[] = [];
+    for (let i = 0; i <= safeMax; i += safeStep) {
+      list.push(i);
+    }
+    return list;
+  }
+
   private initializeDurationLists(): void {
-    // Initialize days
     if (this.config.showDays) {
-      this.days = [];
-      const maxDays = this.config.maxDays || 365;
-      const stepDays = this.config.stepDays || 1;
-      const startDays = this.config.allowZero ? 0 : stepDays;
-
-      for (let i = startDays; i <= maxDays; i += stepDays) {
-        this.days.push(i);
-      }
+      this.days = this.buildList(this.config.maxDays, 365, this.config.stepDays);
     }
-
-    // Initialize hours
     if (this.config.showHours) {
-      this.hours = [];
-      const maxHours = this.config.maxHours || 23;
-      const stepHours = this.config.stepHours || 1;
-      const startHours = this.config.allowZero ? 0 : stepHours;
-
-      for (let i = startHours; i <= maxHours; i += stepHours) {
-        this.hours.push(i);
-      }
+      this.hours = this.buildList(this.config.maxHours, 23, this.config.stepHours);
     }
-
-    // Initialize minutes
     if (this.config.showMinutes) {
-      this.minutes = [];
-      const maxMinutes = this.config.maxMinutes || 59;
-      const stepMinutes = this.config.stepMinutes || 1;
-      const startMinutes = this.config.allowZero ? 0 : stepMinutes;
-
-      for (let i = startMinutes; i <= maxMinutes; i += stepMinutes) {
-        this.minutes.push(i);
-      }
+      this.minutes = this.buildList(this.config.maxMinutes, 59, this.config.stepMinutes);
     }
-
-    // Initialize seconds
     if (this.config.showSeconds) {
-      this.seconds = [];
-      const maxSeconds = this.config.maxSeconds || 59;
-      const stepSeconds = this.config.stepSeconds || 1;
-      const startSeconds = this.config.allowZero ? 0 : stepSeconds;
-
-      for (let i = startSeconds; i <= maxSeconds; i += stepSeconds) {
-        this.seconds.push(i);
-      }
+      this.seconds = this.buildList(this.config.maxSeconds, 59, this.config.stepSeconds);
     }
   }
 
-  // ControlValueAccessor implementation
   writeValue(value: ChronicaDurationValue | null): void {
-    if (value) {
+    if (value && typeof value === 'object') {
       this._durationValue = { ...value };
       this.updateSelectedDuration(value);
     } else {
@@ -196,17 +177,19 @@ export class ChronicaDurationPickerComponent
     this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: (value: ChronicaDurationValue | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.disabled = isDisabled;
-    this.cdr.markForCheck();
+  validate(control: AbstractControl): ValidationErrors | null {
+    const value = control.value as ChronicaDurationValue | null;
+    if (!value) {
+      return this.required ? { required: true } : null;
+    }
+    const total = this.calculateTotalSeconds(value);
+    if (this.minDuration && total < this.calculateTotalSeconds(this.minDuration)) {
+      return { minDuration: { min: this.minDuration, actual: value } };
+    }
+    if (this.maxDuration && total > this.calculateTotalSeconds(this.maxDuration)) {
+      return { maxDuration: { max: this.maxDuration, actual: value } };
+    }
+    return null;
   }
 
   private updateSelectedDuration(duration: ChronicaDurationValue): void {
@@ -262,12 +245,36 @@ export class ChronicaDurationPickerComponent
       newDurationValue.seconds = this.selectedSeconds;
     }
 
-    // Validate against min/max duration
-    if (this.isDurationValid(newDurationValue)) {
-      this._durationValue = newDurationValue;
-      this.onChange(this._durationValue);
-      this.durationChange.emit(this._durationValue);
+    // Zero is only a "no value" when it is not allowed
+    if (!this.config.allowZero && this.calculateTotalSeconds(newDurationValue) === 0) {
+      this._durationValue = null;
+      this.onChange(null);
+      this.durationChange.emit(null);
+      this.cdr.markForCheck();
+      return;
     }
+
+    // Clamp to min/max so the UI and the model never diverge
+    let result = newDurationValue;
+    if (!this.isDurationValid(newDurationValue)) {
+      result = this.clampDuration(newDurationValue);
+      this.updateSelectedDuration(result);
+    }
+    this._durationValue = result;
+    this.onChange(this._durationValue);
+    this.durationChange.emit(this._durationValue);
+    this.cdr.markForCheck();
+  }
+
+  private clampDuration(duration: ChronicaDurationValue): ChronicaDurationValue {
+    const total = this.calculateTotalSeconds(duration);
+    if (this.minDuration && total < this.calculateTotalSeconds(this.minDuration)) {
+      return { ...this.minDuration };
+    }
+    if (this.maxDuration && total > this.calculateTotalSeconds(this.maxDuration)) {
+      return { ...this.maxDuration };
+    }
+    return duration;
   }
 
   private isDurationValid(duration: ChronicaDurationValue): boolean {
@@ -304,9 +311,10 @@ export class ChronicaDurationPickerComponent
   }
 
   setPresetDuration(preset: ChronicaDurationValue): void {
-    this.writeValue(preset);
-    this.onChange(preset);
-    this.durationChange.emit(preset);
+    const value = this.clampDuration(preset);
+    this.writeValue(value);
+    this.onChange(value);
+    this.durationChange.emit(value);
   }
 
   // Common preset durations
@@ -370,76 +378,5 @@ export class ChronicaDurationPickerComponent
 
     const { days = 0, hours = 0, minutes = 0, seconds = 0 } = this._durationValue;
     return days * 24 * 60 * 60 + hours * 60 * 60 + minutes * 60 + seconds;
-  }
-
-  // Utility methods for template
-  get colorThemeClass(): string {
-    return `chronica-${this.config.colorTheme || 'blue'}`;
-  }
-
-  get themeClass(): string {
-    return `chronica-${this.config.theme || 'light'}`;
-  }
-
-  getCurrentLocale(): ChronicaLocale {
-    if (typeof this.locale === 'string') {
-      return CHRONICA_LOCALES[this.locale] || CHRONICA_LOCALES['en-US'];
-    }
-    return this.locale;
-  }
-
-  //#region Popup management
-  openPopup(): void {
-    if (this.disabled || this.isPopupOpen) return;
-
-    const positionStrategy = this.overlay
-      .position()
-      .flexibleConnectedTo(this.elementRef)
-      .withPositions([
-        {
-          originX: 'start',
-          originY: 'bottom',
-          overlayX: 'start',
-          overlayY: 'top',
-          offsetY: 14,
-        },
-        {
-          originX: 'start',
-          originY: 'top',
-          overlayX: 'start',
-          overlayY: 'bottom',
-          offsetY: -14,
-        },
-      ]);
-
-    const overlayConfig = new OverlayConfig({
-      positionStrategy,
-      hasBackdrop: true,
-      backdropClass: 'cdk-overlay-transparent-backdrop',
-      scrollStrategy: this.overlay.scrollStrategies.reposition(),
-      panelClass: [this.colorThemeClass, this.themeClass],
-    });
-
-    this.overlayRef = this.overlay.create(overlayConfig);
-    const portal = new TemplatePortal(this.durationPickerTemplate, this.viewContainerRef);
-    this.overlayRef.attach(portal);
-
-    this.overlayRef
-      .backdropClick()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.closePopup());
-
-    this.isPopupOpen = true;
-    this.cdr.markForCheck();
-  }
-
-  closePopup(): void {
-    if (this.overlayRef) {
-      this.overlayRef.dispose();
-      this.overlayRef = null;
-    }
-    this.isPopupOpen = false;
-    this.onTouched();
-    this.cdr.markForCheck();
   }
 }

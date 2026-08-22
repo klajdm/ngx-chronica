@@ -1,8 +1,4 @@
 /* Import centralized variables */
-@import '../../../styles/_variables.css';
-@import '../../../styles/styles.css';
-
-
 
 /* Popup styles */
 .chronica-date-range-popup {
@@ -52,74 +48,6 @@
 }
 
 /* Header styles (reuse from datepicker) */
-.chronica-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--chronica-spacing, 12px);
-  gap: var(--chronica-spacing-sm, 8px);
-}
-
-.chronica-nav-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: var(--chronica-border-radius, 6px);
-  background: transparent;
-  color: var(--chronica-text-color, #374151);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.chronica-nav-button:hover:not(:disabled) {
-  background: var(--chronica-bg-hover, #f3f4f6);
-  color: var(--chronica-primary, #3b82f6);
-}
-
-.chronica-nav-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.chronica-month-year-selectors {
-  display: flex;
-  align-items: center;
-  gap: var(--chronica-spacing-xs, 4px);
-  flex: 1;
-}
-
-.chronica-month-select,
-.chronica-year-select {
-  border: var(--chronica-border-width, 1px) solid var(--chronica-border-color, #d1d5db);
-  border-radius: var(--chronica-border-radius-md, 6px);
-  padding: var(--chronica-spacing-xs, 4px) var(--chronica-spacing-sm, 8px);
-  font-size: var(--chronica-font-size, 14px);
-  background: var(--chronica-background, #fff);
-  color: var(--chronica-text-color, #374151);
-  cursor: pointer;
-  transition: var(--chronica-transition, all 0.2s ease);
-  height: var(--chronica-button-height, 32px);
-  cursor: pointer;
-}
-
-.chronica-month-select {
-  flex: 1;
-  max-width: 120px;
-}
-
-.chronica-year-select {
-  width: 80px;
-}
-
-.chronica-month-select:focus,
-.chronica-year-select:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--chronica-focus, rgba(59, 130, 246, 0.2));
-  border-color: var(--chronica-primary, #3b82f6);
-}
 
 /* Day names */
 .chronica-day-names {
@@ -265,28 +193,6 @@
   color: white;
 }
 
-.chronica-date.chronica-weekend {
-  color: var(--chronica-error, #ef4444);
-}
-
-.chronica-date:focus-visible {
-  outline: 2px solid var(--chronica-primary);
-  outline-offset: 2px;
-}
-
-.chronica-date:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.chronica-nav-button:focus-visible {
-  outline: 2px solid var(--chronica-primary);
-  outline-offset: 2px;
-}
-
-.chronica-nav-button:focus:not(:focus-visible) {
-  outline: none;
-}
-
 .chronica-quick-select-btn:focus-visible {
   outline: 2px solid var(--chronica-primary);
   outline-offset: 2px;
@@ -312,13 +218,7 @@
 
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .chronica-date-range-popup,
-  .chronica-date,
-  .chronica-nav-button,
-  .chronica-month-select,
-  .chronica-year-select,
-  .quick-select-btn,
-  .action-button {
+.chronica-date-range-popup, .chronica-date, .quick-select-btn, .chronica-action-button {
     animation: none;
     transition: none;
   }

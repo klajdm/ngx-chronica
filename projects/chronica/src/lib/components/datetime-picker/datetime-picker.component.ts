@@ -1,44 +1,45 @@
 import {
-  Component,
-  OnInit,
-  OnChanges,
-  Input,
-  SimpleChanges,
-  ViewChild,
-  TemplateRef,
-  ElementRef,
-  ViewContainerRef,
-  ChangeDetectorRef,
   ChangeDetectionStrategy,
+  Component,
+  Input,
+  OnChanges,
+  OnInit,
+  SimpleChanges,
+  TemplateRef,
+  ViewChild,
   forwardRef,
   output,
-  DestroyRef,
-  inject,
 } from '@angular/core';
-
-import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
-import { Overlay, OverlayRef, OverlayConfig, ConnectedPosition } from '@angular/cdk/overlay';
-import { TemplatePortal } from '@angular/cdk/portal';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
+  ChronicaCalendarConfig,
   ChronicaDateTimeConfig,
   ChronicaDateTimeValue,
-  DEFAULT_DATETIME_CONFIG,
-  ChronicaLocale,
   ChronicaTimeConfig,
   ChronicaTimeValue,
-  ChronicaCalendarConfig,
-  CHRONICA_LOCALES,
-  DEFAULT_TIME_CONFIG,
   DEFAULT_CALENDAR_CONFIG,
+  DEFAULT_DATETIME_CONFIG,
+  DEFAULT_TIME_CONFIG,
 } from '../../models/index';
 import { ChronicaCalendarUtils } from '../../utils/calendar.utils';
+import { ChronicaTimeUtils } from '../../utils/time.utils';
+import { ChronicaCalendarBase } from '../../shared/calendar.base';
+import { ChronicaPopupController, ChronicaPopupPosition } from '../../shared/popup.controller';
+import { ChronicaTriggerComponent } from '../../shared/trigger.component';
+import { ChronicaCalendarHeaderComponent } from '../../shared/calendar-header.component';
+import { ChronicaOptionColumnComponent } from '../../shared/option-column.component';
 
 @Component({
   selector: 'chronica-datetime-picker',
   standalone: true,
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [
+    FormsModule,
+    NgTemplateOutlet,
+    ChronicaTriggerComponent,
+    ChronicaCalendarHeaderComponent,
+    ChronicaOptionColumnComponent,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -51,15 +52,14 @@ import { ChronicaCalendarUtils } from '../../utils/calendar.utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChronicaDateTimePickerComponent
-  implements OnInit, OnChanges, ControlValueAccessor
+  extends ChronicaCalendarBase<ChronicaDateTimeValue>
+  implements OnInit, OnChanges
 {
   @Input() config: ChronicaDateTimeConfig = DEFAULT_DATETIME_CONFIG;
-  @Input() locale: ChronicaLocale | string = 'en-US';
   @Input() placeholder = 'Select date and time';
-  @Input() disabled = false;
   @Input() required = false;
   @Input() hideInput = false;
-  @Input() popupPosition: 'bottom' | 'top' | 'auto' = 'auto';
+  @Input() popupPosition: ChronicaPopupPosition = 'auto';
 
   readonly dateTimeChange = output<ChronicaDateTimeValue>();
   readonly dateSelected = output<Date>();
@@ -67,62 +67,54 @@ export class ChronicaDateTimePickerComponent
   readonly calendarOpened = output<void>();
   readonly calendarClosed = output<void>();
 
-  // ControlValueAccessor properties
-  private onChange = (_value: ChronicaDateTimeValue | null) => {};
-  private onTouched = () => {};
-
-  // Component state
   private _value: ChronicaDateTimeValue = { date: null, time: null };
-  isPopupOpen = false;
-  private overlayRef: OverlayRef | null = null;
-  private readonly destroyRef = inject(DestroyRef);
 
-  // Calendar state
-  currentMonth!: { year: number; month: number };
-  dayNames: string[] = [];
-  monthNames: string[] = [];
-  yearRange: number[] = [];
-  focusedDay: number | null = null;
-  liveAnnouncement = '';
-
-  // Time selection state
   selectedHour = 0;
   selectedMinute = 0;
   selectedSecond = 0;
   selectedPeriod: 'AM' | 'PM' = 'AM';
+
   hours: number[] = [];
   minutes: number[] = [];
   seconds: number[] = [];
 
-  // Layout state
   activeTab: 'date' | 'time' = 'date';
 
-  get layout(): string {
-    return this.config.layout ?? 'inline';
-  }
-
-  switchTab(tab: 'date' | 'time'): void {
-    this.activeTab = tab;
-  }
-
-  get formattedDate(): string {
-    return this._value.date ? this.formatDate(this._value.date) : '';
-  }
-
-  get formattedTimeDisplay(): string {
-    return this._value.time ? this.formatTime(this._value.time) : '';
-  }
+  private cachedTimeConfig: { source: unknown; value: ChronicaTimeConfig } | null = null;
+  private cachedCalendarConfig: { source: unknown; value: ChronicaCalendarConfig } | null = null;
 
   @ViewChild('datetimePickerTemplate', { static: true })
-  datetimePickerTemplate!: TemplateRef<any>;
+  datetimePickerTemplate!: TemplateRef<unknown>;
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private overlay: Overlay,
-    private viewContainerRef: ViewContainerRef,
-    private elementRef: ElementRef
-  ) {}
+  private readonly popup = new ChronicaPopupController({
+    template: () => this.datetimePickerTemplate,
+    isDisabled: () => this.disabled,
+    position: () => this.popupPosition,
+    initialFocus: '[data-day][tabindex="0"], .selected, button',
+    scrollSelected: '.chronica-option.selected',
+    touched: () => this.onTouched(),
+    beforeOpen: () => {
+      if (ChronicaCalendarUtils.isValidDate(this._value.date)) {
+        this.generateMonth(this._value.date.getFullYear(), this._value.date.getMonth());
+      }
+    },
+    afterOpen: () => this.calendarOpened.emit(),
+    afterClose: () => this.calendarClosed.emit(),
+  });
 
+  get isPopupOpen(): boolean {
+    return this.popup.isOpen;
+  }
+
+  openPopup(): void {
+    this.popup.open();
+  }
+
+  closePopup(): void {
+    this.popup.close();
+  }
+
+  // ── lifecycle ───────────────────────────────────────────────────────────────
   ngOnInit(): void {
     this.initializeComponent();
   }
@@ -141,47 +133,35 @@ export class ChronicaDateTimePickerComponent
     }
   }
 
-  private initializeCalendar(): void {
-    const now = new Date();
-    this.currentMonth = {
-      year: now.getFullYear(),
-      month: now.getMonth(),
-    };
-
-    // Initialize day names
-    const locale = this.getCurrentLocale();
-    this.dayNames = locale.dayNames.map((name: string) => name.substring(0, 3));
-    this.monthNames = locale.monthNames;
-
-    // Initialize year range
-    this.yearRange = ChronicaCalendarUtils.updateYearRange(now.getFullYear());
+  // ── calendar base hooks ─────────────────────────────────────────────────────
+  protected calendarConfig(): ChronicaCalendarConfig {
+    return this.effectiveCalendarConfig;
   }
 
+  protected getSelectedDate(): Date | null {
+    return this._value.date;
+  }
+
+  protected override popupElement(): HTMLElement | null {
+    return this.popup.overlayElement;
+  }
+
+  // ── layout ──────────────────────────────────────────────────────────────────
+  get layout(): string {
+    return this.config.layout ?? 'inline';
+  }
+
+  switchTab(tab: 'date' | 'time'): void {
+    this.activeTab = tab;
+  }
+
+  // ── time lists / selection ──────────────────────────────────────────────────
   private initializeTimeLists(): void {
-    // Initialize hours
-    this.hours = [];
-    const timeCfg = this.effectiveTimeConfig;
-    const maxHour = timeCfg.timeFormat === '24h' ? 23 : 12;
-    const minHour = timeCfg.timeFormat === '24h' ? 0 : 1;
-
-    for (let i = minHour; i <= maxHour; i++) {
-      this.hours.push(i);
-    }
-
-    // Initialize minutes
-    this.minutes = [];
-    const minuteStep = timeCfg.minuteStep || 1;
-    for (let i = 0; i < 60; i += minuteStep) {
-      this.minutes.push(i);
-    }
-
-    // Initialize seconds (if enabled)
-    if (timeCfg.showSeconds) {
-      this.seconds = [];
-      const secondStep = timeCfg.secondStep || 1;
-      for (let i = 0; i < 60; i += secondStep) {
-        this.seconds.push(i);
-      }
+    const cfg = this.effectiveTimeConfig;
+    this.hours = cfg.timeFormat === '24h' ? ChronicaTimeUtils.range(0, 23) : ChronicaTimeUtils.range(1, 12);
+    this.minutes = ChronicaTimeUtils.range(0, 59, cfg.minuteStep);
+    if (cfg.showSeconds) {
+      this.seconds = ChronicaTimeUtils.range(0, 59, cfg.secondStep);
     }
   }
 
@@ -195,249 +175,22 @@ export class ChronicaDateTimePickerComponent
   }
 
   private updateTimeSelection(time: ChronicaTimeValue): void {
-    const timeCfg = this.effectiveTimeConfig;
-    if (timeCfg.timeFormat === '24h') {
-      this.selectedHour = time.hours;
-    } else {
-      // Convert 24-hour to 12-hour format
-      if (time.hours === 0) {
-        this.selectedHour = 12;
-        this.selectedPeriod = 'AM';
-      } else if (time.hours < 12) {
-        this.selectedHour = time.hours;
-        this.selectedPeriod = 'AM';
-      } else if (time.hours === 12) {
-        this.selectedHour = 12;
-        this.selectedPeriod = 'PM';
-      } else {
-        this.selectedHour = time.hours - 12;
-        this.selectedPeriod = 'PM';
-      }
-    }
-
+    const is24h = this.format24Hour;
+    const { hour, period } = ChronicaTimeUtils.toSelection(time.hours, is24h);
+    this.selectedHour = hour;
+    if (!is24h) this.selectedPeriod = period;
     this.selectedMinute = time.minutes;
     this.selectedSecond = time.seconds || 0;
   }
 
-  // ControlValueAccessor implementation
-  writeValue(value: ChronicaDateTimeValue | null): void {
-    if (value) {
-      this._value = { ...value };
-      if (value.time) {
-        this.updateTimeSelection(value.time);
-      }
-    } else {
-      this._value = { date: null, time: null };
-      this.resetToCurrentDateTime();
-    }
-    this.cdr.markForCheck();
+  private buildTimeFromSelection(): ChronicaTimeValue {
+    return {
+      hours: ChronicaTimeUtils.fromSelection(this.selectedHour, this.selectedPeriod, this.format24Hour),
+      minutes: this.selectedMinute,
+      seconds: this.showSeconds ? this.selectedSecond : undefined,
+    };
   }
 
-  registerOnChange(fn: (value: ChronicaDateTimeValue | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.disabled = isDisabled;
-    this.cdr.markForCheck();
-  }
-
-  private formatDate(date: Date): string {
-    const locale = this.getCurrentLocale();
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear().toString();
-    return locale.dateFormat.replace('yyyy', year).replace('MM', month).replace('dd', day);
-  }
-
-  private formatTime(time: ChronicaTimeValue): string {
-    const timeCfg = this.effectiveTimeConfig;
-    const { hours, minutes, seconds } = time;
-
-    if (timeCfg.timeFormat === '24h') {
-      const timeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-      return timeCfg.showSeconds
-        ? `${timeStr}:${(seconds || 0).toString().padStart(2, '0')}`
-        : timeStr;
-    } else {
-      const displayHour = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
-      const period = hours < 12 ? 'AM' : 'PM';
-      const timeStr = `${displayHour}:${minutes.toString().padStart(2, '0')}`;
-      const fullTimeStr = timeCfg.showSeconds
-        ? `${timeStr}:${(seconds || 0).toString().padStart(2, '0')}`
-        : timeStr;
-      return `${fullTimeStr} ${period}`;
-    }
-  }
-
-  // Calendar methods
-  getDaysInMonth(): number[] {
-    const year = this.currentMonth.year;
-    const month = this.currentMonth.month;
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    return Array.from({ length: daysInMonth }, (_, i) => i + 1);
-  }
-
-  getFirstDayOffset(): number[] {
-    const year = this.currentMonth.year;
-    const month = this.currentMonth.month;
-    const firstDayOfMonth = new Date(year, month, 1).getDay();
-    const firstDayOfWeek = this.effectiveCalendarConfig.firstDayOfWeek ?? 0;
-    const offset = (firstDayOfMonth - firstDayOfWeek + 7) % 7;
-    return Array.from({ length: offset }, (_, i) => i);
-  }
-
-  selectDate(day: number): void {
-    if (this.isDateDisabled(day) || this.disabled) return;
-
-    const selectedDate = new Date(this.currentMonth.year, this.currentMonth.month, day);
-    this._value.date = selectedDate;
-
-    const locale = this.getCurrentLocale();
-    this.liveAnnouncement = `${selectedDate.toLocaleDateString('en-US', { weekday: 'long' })}, ${locale.monthNames[selectedDate.getMonth()]} ${day}, ${selectedDate.getFullYear()} selected`;
-    this.dateSelected.emit(new Date(selectedDate));
-    this.updateValue();
-  }
-
-  isSelectedDate(day: number): boolean {
-    if (!this._value.date) return false;
-    const date = this._value.date;
-    return (
-      date.getDate() === day &&
-      date.getMonth() === this.currentMonth.month &&
-      date.getFullYear() === this.currentMonth.year
-    );
-  }
-
-  isToday(day: number): boolean {
-    const today = new Date();
-    return (
-      today.getDate() === day &&
-      today.getMonth() === this.currentMonth.month &&
-      today.getFullYear() === this.currentMonth.year
-    );
-  }
-
-  isWeekend(day: number): boolean {
-    const date = new Date(this.currentMonth.year, this.currentMonth.month, day);
-    return ChronicaCalendarUtils.isWeekend(date);
-  }
-
-  isDateDisabled(day: number): boolean {
-    if (this.disabled) return true;
-
-    const date = new Date(this.currentMonth.year, this.currentMonth.month, day);
-    const cal = this.effectiveCalendarConfig;
-
-    if (cal.minDate && date < cal.minDate) {
-      return true;
-    }
-
-    if (cal.maxDate && date > cal.maxDate) {
-      return true;
-    }
-
-    if (cal.disabledDates) {
-      return cal.disabledDates.some(
-        (disabledDate) =>
-          disabledDate.getDate() === day &&
-          disabledDate.getMonth() === this.currentMonth.month &&
-          disabledDate.getFullYear() === this.currentMonth.year
-      );
-    }
-
-    return false;
-  }
-
-  onDayKeydown(event: KeyboardEvent, day: number): void {
-    const navKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
-    if (!navKeys.includes(event.key)) return;
-    event.preventDefault();
-
-    const date = new Date(this.currentMonth.year, this.currentMonth.month, day);
-    const weekStartsOn = this.getCurrentLocale().weekStartsOn;
-
-    switch (event.key) {
-      case 'ArrowLeft': date.setDate(date.getDate() - 1); break;
-      case 'ArrowRight': date.setDate(date.getDate() + 1); break;
-      case 'ArrowUp': date.setDate(date.getDate() - 7); break;
-      case 'ArrowDown': date.setDate(date.getDate() + 7); break;
-      case 'PageUp': date.setMonth(date.getMonth() - 1); break;
-      case 'PageDown': date.setMonth(date.getMonth() + 1); break;
-      case 'Home': { const dow = (date.getDay() - weekStartsOn + 7) % 7; date.setDate(date.getDate() - dow); break; }
-      case 'End': { const dow = (date.getDay() - weekStartsOn + 7) % 7; date.setDate(date.getDate() + (6 - dow)); break; }
-    }
-
-    const targetYear = date.getFullYear();
-    const targetMonth = date.getMonth();
-    const targetDay = date.getDate();
-    if (targetYear !== this.currentMonth.year || targetMonth !== this.currentMonth.month) {
-      this.currentMonth = { year: targetYear, month: targetMonth };
-      this.yearRange = ChronicaCalendarUtils.updateYearRange(targetYear);
-      this.cdr.markForCheck();
-    }
-    this.focusedDay = targetDay;
-    const locale = this.getCurrentLocale();
-    this.liveAnnouncement = `${date.toLocaleDateString('en-US', { weekday: 'long' })}, ${locale.monthNames[targetMonth]} ${targetDay}, ${targetYear}`;
-    setTimeout(() => {
-      const container = this.overlayRef?.overlayElement ?? this.elementRef.nativeElement;
-      (container.querySelector(`[data-day="${targetDay}"]`) as HTMLElement | null)?.focus();
-    });
-  }
-
-  previousMonth(): void {
-    if (this.currentMonth.month === 0) {
-      this.currentMonth = { year: this.currentMonth.year - 1, month: 11 };
-      this.yearRange = ChronicaCalendarUtils.updateYearRange(this.currentMonth.year);
-    } else {
-      this.currentMonth = { ...this.currentMonth, month: this.currentMonth.month - 1 };
-    }
-    this.cdr.markForCheck();
-  }
-
-  nextMonth(): void {
-    if (this.currentMonth.month === 11) {
-      this.currentMonth = { year: this.currentMonth.year + 1, month: 0 };
-      this.yearRange = ChronicaCalendarUtils.updateYearRange(this.currentMonth.year);
-    } else {
-      this.currentMonth = { ...this.currentMonth, month: this.currentMonth.month + 1 };
-    }
-    this.cdr.markForCheck();
-  }
-
-  changeMonth(monthIndex: number): void {
-    this.currentMonth = { ...this.currentMonth, month: monthIndex };
-    this.cdr.markForCheck();
-  }
-
-  changeYear(year: number | string): void {
-    const numericYear = typeof year === 'string' ? parseInt(year, 10) : year;
-    if (Number.isNaN(numericYear)) return;
-
-    this.currentMonth = { ...this.currentMonth, year: numericYear };
-    this.yearRange = ChronicaCalendarUtils.updateYearRange(numericYear);
-    this.cdr.markForCheck();
-  }
-
-  onMonthChange(event: Event): void {
-    this.changeMonth(+(event.target as HTMLSelectElement).value);
-  }
-
-  onYearChange(event: Event): void {
-    this.changeYear(+(event.target as HTMLSelectElement).value);
-  }
-
-  goToToday(): void {
-    const today = new Date();
-    this.currentMonth = { year: today.getFullYear(), month: today.getMonth() };
-    this.selectDate(today.getDate());
-  }
-
-  // Time picker methods
   onHourChange(hour: number): void {
     this.selectedHour = hour;
     this.updateTimeValue();
@@ -459,104 +212,145 @@ export class ChronicaDateTimePickerComponent
   }
 
   private updateTimeValue(): void {
-    let hours = this.selectedHour;
-
-    const timeCfg = this.effectiveTimeConfig;
-    if (!(timeCfg.timeFormat === '24h')) {
-      // Convert 12-hour to 24-hour format
-      if (this.selectedPeriod === 'AM' && hours === 12) {
-        hours = 0;
-      } else if (this.selectedPeriod === 'PM' && hours !== 12) {
-        hours += 12;
-      }
-    }
-
-    const newTimeValue: ChronicaTimeValue = {
-      hours,
-      minutes: this.selectedMinute,
-      seconds: timeCfg.showSeconds ? this.selectedSecond : undefined,
-    };
-
-    this._value.time = newTimeValue;
-    this.timeSelected.emit(newTimeValue);
+    const time = this.buildTimeFromSelection();
+    this._value.time = time;
+    this.timeSelected.emit(time);
     this.updateValue();
   }
 
   setCurrentTime(): void {
     const now = new Date();
-    const timeCfg2 = this.effectiveTimeConfig;
-    const currentTime: ChronicaTimeValue = {
+    const time: ChronicaTimeValue = {
       hours: now.getHours(),
       minutes: now.getMinutes(),
-      seconds: timeCfg2.showSeconds ? now.getSeconds() : undefined,
+      seconds: this.showSeconds ? now.getSeconds() : undefined,
     };
-
-    this.updateTimeSelection(currentTime);
-    this._value.time = currentTime;
-    this.timeSelected.emit(currentTime);
+    this.updateTimeSelection(time);
+    this._value.time = time;
+    this.timeSelected.emit(time);
     this.updateValue();
   }
 
   setCurrentDateTime(): void {
     const now = new Date();
-
-    // Set current date
-    this.currentMonth = { year: now.getFullYear(), month: now.getMonth() };
-    this._value.date = new Date(now);
-    this.dateSelected.emit(new Date(now));
-
-    // Set current time
-    const timeCfg3 = this.effectiveTimeConfig;
-    const currentTime: ChronicaTimeValue = {
-      hours: now.getHours(),
-      minutes: now.getMinutes(),
-      seconds: timeCfg3.showSeconds ? now.getSeconds() : undefined,
-    };
-
-    this.updateTimeSelection(currentTime);
-    this._value.time = currentTime;
-    this.timeSelected.emit(currentTime);
-
-    this.updateValue();
-    this.cdr.markForCheck();
+    this.generateMonth(now.getFullYear(), now.getMonth());
+    if (!this.isDateDisabled(now.getDate())) {
+      const today = ChronicaCalendarUtils.stripTime(now);
+      this._value.date = today;
+      this.dateSelected.emit(new Date(today));
+    }
+    this.setCurrentTime();
   }
 
   clearDateTime(): void {
     this._value = { date: null, time: null };
     this.onChange(null);
-    this.dateTimeChange.emit(this._value);
+    this.dateTimeChange.emit({ date: null, time: null });
     this.closePopup();
+  }
+
+  // ── date selection ──────────────────────────────────────────────────────────
+  selectDate(day: number): void {
+    if (this.isDateDisabled(day)) return;
+
+    const selectedDate = this.dateOf(day);
+    this._value.date = selectedDate;
+
+    // The time columns already display a time; commit it so the value is complete
+    if (!this._value.time) {
+      this._value.time = this.buildTimeFromSelection();
+      this.timeSelected.emit({ ...this._value.time });
+    }
+
+    this.liveAnnouncement = `${this.getDateLabel(day)} selected`;
+    this.dateSelected.emit(new Date(selectedDate));
+    this.updateValue();
+  }
+
+  isSelectedDate(day: number): boolean {
+    const date = this._value.date;
+    if (!date) return false;
+    return ChronicaCalendarUtils.isSameDate(date, this.dateOf(day));
+  }
+
+  goToToday(): void {
+    const today = new Date();
+    this.generateMonth(today.getFullYear(), today.getMonth());
+    this.selectDate(today.getDate());
+  }
+
+  // ── value plumbing ──────────────────────────────────────────────────────────
+  writeValue(value: ChronicaDateTimeValue | null): void {
+    if (value) {
+      this._value = {
+        ...value,
+        date: ChronicaCalendarUtils.isValidDate(value.date) ? value.date : null,
+      };
+      if (ChronicaCalendarUtils.isValidDate(this._value.date) && this.currentMonth) {
+        this.generateMonth(this._value.date.getFullYear(), this._value.date.getMonth());
+      }
+      if (value.time) {
+        this.updateTimeSelection(value.time);
+      }
+    } else {
+      this._value = { date: null, time: null };
+      this.resetToCurrentDateTime();
+    }
+    this.cdr.markForCheck();
   }
 
   private updateValue(): void {
     const requireBoth = this.config.requireBoth ?? true;
     const isComplete = !!this._value.date && !!this._value.time;
-    this.onChange(requireBoth && !isComplete ? null : this._value);
-    this.dateTimeChange.emit(this._value);
+    const snapshot: ChronicaDateTimeValue = {
+      ...this._value,
+      date: this._value.date ? new Date(this._value.date) : null,
+      time: this._value.time ? { ...this._value.time } : null,
+    };
+    this.onChange(requireBoth && !isComplete ? null : snapshot);
+    this.dateTimeChange.emit(snapshot);
+    this.cdr.markForCheck();
   }
 
-  getCurrentLocale(): ChronicaLocale {
-    if (typeof this.locale === 'string') {
-      return CHRONICA_LOCALES[this.locale] || CHRONICA_LOCALES['en-US'];
+  // ── formatting ──────────────────────────────────────────────────────────────
+  private formatDate(date: Date): string {
+    return ChronicaCalendarUtils.formatDate(date, this.getCurrentLocale());
+  }
+
+  private formatTime(time: ChronicaTimeValue): string {
+    const { hours, minutes, seconds } = time;
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const withSeconds = this.showSeconds ? `:${pad(seconds || 0)}` : '';
+
+    if (this.format24Hour) {
+      return `${pad(hours)}:${pad(minutes)}${withSeconds}`;
     }
-    return this.locale;
+    const { hour, period } = ChronicaTimeUtils.toSelection(hours, false);
+    return `${hour}:${pad(minutes)}${withSeconds} ${period}`;
   }
 
-  //#region Getters
-  get dateTimeValue(): ChronicaDateTimeValue {
-    return this._value;
+  get formattedDate(): string {
+    return this._value.date ? this.formatDate(this._value.date) : '';
+  }
+
+  get formattedTimeDisplay(): string {
+    return this._value.time ? this.formatTime(this._value.time) : '';
   }
 
   get formattedDateTime(): string {
     if (!this._value.date && !this._value.time) {
       return '';
     }
-
-    const datePart = this._value.date ? this.formatDate(this._value.date) : 'No date';
-    const timePart = this._value.time ? this.formatTime(this._value.time) : 'No time';
-
+    const labels = this.getCurrentLocale().labels;
+    const datePart = this._value.date ? this.formatDate(this._value.date) : (labels.noDate ?? 'No date');
+    const timePart = this._value.time ? this.formatTime(this._value.time) : (labels.noTime ?? 'No time');
     return `${datePart} ${timePart}`;
   }
+
+  get dateTimeValue(): ChronicaDateTimeValue {
+    return this._value;
+  }
+
   get format24Hour(): boolean {
     return this.effectiveTimeConfig.timeFormat === '24h';
   }
@@ -565,84 +359,25 @@ export class ChronicaDateTimePickerComponent
     return !!this.effectiveTimeConfig.showSeconds;
   }
 
-  // Effective merged configs (apply defaults + user config)
   get effectiveTimeConfig(): ChronicaTimeConfig {
-    return { ...(DEFAULT_TIME_CONFIG as ChronicaTimeConfig), ...(this.config.timeConfig || {}) };
+    const source = this.config.timeConfig;
+    if (!this.cachedTimeConfig || this.cachedTimeConfig.source !== source) {
+      this.cachedTimeConfig = {
+        source,
+        value: { ...(DEFAULT_TIME_CONFIG as ChronicaTimeConfig), ...(source || {}) },
+      };
+    }
+    return this.cachedTimeConfig.value;
   }
 
   get effectiveCalendarConfig(): ChronicaCalendarConfig {
-    return {
-      ...(DEFAULT_CALENDAR_CONFIG as ChronicaCalendarConfig),
-      ...(this.config.calendarConfig || {}),
-    };
-  }
-
-  get colorThemeClass(): string {
-    return `chronica-${this.config.colorTheme || 'blue'}`;
-  }
-
-  get themeClass(): string {
-    return `chronica-${this.config.theme || 'light'}`;
-  }
-
-  private getPositions(): ConnectedPosition[] {
-    const bottom: ConnectedPosition = {
-      originX: 'start',
-      originY: 'bottom',
-      overlayX: 'start',
-      overlayY: 'top',
-      offsetY: 14,
-    };
-    const top: ConnectedPosition = {
-      originX: 'start',
-      originY: 'top',
-      overlayX: 'start',
-      overlayY: 'bottom',
-      offsetY: -14,
-    };
-    if (this.popupPosition === 'bottom') return [bottom];
-    if (this.popupPosition === 'top') return [top];
-    return [bottom, top];
-  }
-
-  //#region Popup management
-  openPopup(): void {
-    if (this.disabled || this.isPopupOpen) return;
-
-    const positionStrategy = this.overlay
-      .position()
-      .flexibleConnectedTo(this.elementRef)
-      .withPositions(this.getPositions());
-
-    const overlayConfig = new OverlayConfig({
-      positionStrategy,
-      hasBackdrop: true,
-      backdropClass: 'cdk-overlay-transparent-backdrop',
-      scrollStrategy: this.overlay.scrollStrategies.reposition(),
-    });
-
-    this.overlayRef = this.overlay.create(overlayConfig);
-    const portal = new TemplatePortal(this.datetimePickerTemplate, this.viewContainerRef);
-    this.overlayRef.attach(portal);
-
-    this.overlayRef
-      .backdropClick()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.closePopup());
-
-    this.isPopupOpen = true;
-    this.calendarOpened.emit();
-    this.cdr.markForCheck();
-  }
-
-  closePopup(): void {
-    if (this.overlayRef) {
-      this.overlayRef.dispose();
-      this.overlayRef = null;
+    const source = this.config.calendarConfig;
+    if (!this.cachedCalendarConfig || this.cachedCalendarConfig.source !== source) {
+      this.cachedCalendarConfig = {
+        source,
+        value: { ...(DEFAULT_CALENDAR_CONFIG as ChronicaCalendarConfig), ...(source || {}) },
+      };
     }
-    this.isPopupOpen = false;
-    this.onTouched();
-    this.calendarClosed.emit();
-    this.cdr.markForCheck();
+    return this.cachedCalendarConfig.value;
   }
 }

@@ -1,6 +1,4 @@
 /* Import centralized variables */
-@import '../../../styles/_variables.css';
-@import '../../../styles/styles.css';
 
 /* Popup Styles */
 .duration-picker-popup {
@@ -12,21 +10,6 @@
   max-width: 500px;
   z-index: 1000;
   overflow: hidden;
-}
-
-.close-button {
-  background: none;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--chronica-text-muted-color, #9ca3af);
-  border-radius: 4px;
-  transition: all 0.2s ease;
-}
-
-.close-button:hover {
-  background: var(--chronica-hover-bg, #f1f5f9);
-  color: var(--chronica-text-color, #1f2937);
 }
 
 /* Quick Presets */
@@ -57,76 +40,11 @@
 
 /* Duration Selectors */
 .duration-selectors {
+  --chronica-option-list-max-height: 160px;
   display: flex;
   padding: 20px;
   gap: 16px;
   min-height: 200px;
-}
-
-.duration-column {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.duration-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--chronica-text-muted-color, #9ca3af);
-  margin-bottom: 8px;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.duration-scroll-container {
-  flex: 1;
-  overflow-y: auto;
-  border: 1px solid var(--chronica-border-color);
-  border-radius: 6px;
-  background: var(--chronica-bg-color);
-  max-height: 160px;
-}
-
-.duration-scroll-container::-webkit-scrollbar {
-  width: 6px;
-}
-
-.duration-scroll-container::-webkit-scrollbar-track {
-  background: var(--chronica-scrollbar-track);
-}
-
-.duration-scroll-container::-webkit-scrollbar-thumb {
-  background: var(--chronica-scrollbar-thumb);
-  border-radius: 3px;
-}
-
-.duration-scroll-container::-webkit-scrollbar-thumb:hover {
-  background: var(--chronica-scrollbar-thumb-hover);
-}
-
-.duration-option {
-  padding: 8px 12px;
-  text-align: center;
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--chronica-text-color);
-  transition: all 0.2s ease;
-  border-bottom: 1px solid var(--chronica-border-color-light);
-}
-
-.duration-option:last-child {
-  border-bottom: none;
-}
-
-.duration-option:hover {
-  background: var(--chronica-bg-hover);
-}
-
-.duration-option.selected {
-  background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse);
-  font-weight: 600;
 }
 
 /* Duration Summary */
@@ -158,7 +76,7 @@
   font-weight: 600;
 }
 
-.action-button {
+.chronica-action-button {
   flex: 1;
   padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
   border: 1px solid var(--chronica-border-color, #e2e8f0);
@@ -171,7 +89,7 @@
   color: var(--chronica-text-color, #1f2937);
 }
 
-.action-button:hover {
+.chronica-action-button:hover {
   background: var(--chronica-hover-bg, #f1f5f9);
 }
 
@@ -236,11 +154,7 @@
 
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .duration-picker-popup,
-  .duration-column,
-  .duration-item,
-  .action-btn,
-  .duration-input-trigger {
+.duration-picker-popup, .duration-item, .action-btn, .duration-input-trigger {
     animation: none;
     transition: none;
   }

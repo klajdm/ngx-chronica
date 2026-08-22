@@ -1,34 +1,14 @@
 <div class="chronica-input-container" [class]="colorThemeClass + ' ' + themeClass">
   <!-- Duration Input Trigger -->
-  <div
-    class="chronica-input-trigger"
-    (click)="openPopup()"
-    (keydown.enter)="openPopup()"
-    (keydown.space)="openPopup(); $event.preventDefault()"
-    tabindex="0"
-    role="button"
-    [attr.aria-expanded]="isPopupOpen"
-    aria-haspopup="true"
-    [attr.aria-label]="formattedDuration || placeholder"
-    [class.chronica-disabled]="disabled"
-  >
-    <span class="chronica-input-display" [class.chronica-placeholder]="!formattedDuration">
-      {{ formattedDuration || placeholder }}
-    </span>
-    <div class="chronica-input-icon">
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-      >
-        <circle cx="12" cy="12" r="10"></circle>
-        <polyline points="12,6 12,12 16,14"></polyline>
-      </svg>
-    </div>
-  </div>
+  <chronica-trigger
+    [text]="formattedDuration"
+    [placeholder]="placeholder"
+    icon="clock"
+    [disabled]="disabled"
+    [expanded]="isPopupOpen"
+    [required]="required"
+    (activate)="openPopup()"
+  />
 </div>
 
 <!-- Duration picker popup template -->
@@ -72,76 +52,37 @@
 
     <!-- Duration selectors -->
     <div class="duration-selectors">
-      <!-- Days selector -->
       @if (config.showDays) {
-        <div class="duration-column">
-          <label class="duration-label">{{ getCurrentLocale().labels.days }}</label>
-          <div class="duration-scroll-container">
-            @for (day of days; track day) {
-              <div
-                class="duration-option"
-                [class.selected]="selectedDays === day"
-                (click)="onDaysChange(day)"
-              >
-                {{ day }}
-              </div>
-            }
-          </div>
-        </div>
+        <chronica-option-column
+          [label]="getCurrentLocale().labels.days"
+          [options]="days"
+          [selected]="selectedDays"
+          (picked)="onDaysChange($any($event))"
+        />
       }
-
-      <!-- Hours selector -->
       @if (config.showHours) {
-        <div class="duration-column">
-          <label class="duration-label">{{ getCurrentLocale().labels.hours }}</label>
-          <div class="duration-scroll-container">
-            @for (hour of hours; track hour) {
-              <div
-                class="duration-option"
-                [class.selected]="selectedHours === hour"
-                (click)="onHoursChange(hour)"
-              >
-                {{ hour }}
-              </div>
-            }
-          </div>
-        </div>
+        <chronica-option-column
+          [label]="getCurrentLocale().labels.hours"
+          [options]="hours"
+          [selected]="selectedHours"
+          (picked)="onHoursChange($any($event))"
+        />
       }
-
-      <!-- Minutes selector -->
       @if (config.showMinutes) {
-        <div class="duration-column">
-          <label class="duration-label">{{ getCurrentLocale().labels.minutes }}</label>
-          <div class="duration-scroll-container">
-            @for (minute of minutes; track minute) {
-              <div
-                class="duration-option"
-                [class.selected]="selectedMinutes === minute"
-                (click)="onMinutesChange(minute)"
-              >
-                {{ minute }}
-              </div>
-            }
-          </div>
-        </div>
+        <chronica-option-column
+          [label]="getCurrentLocale().labels.minutes"
+          [options]="minutes"
+          [selected]="selectedMinutes"
+          (picked)="onMinutesChange($any($event))"
+        />
       }
-
-      <!-- Seconds selector -->
       @if (config.showSeconds) {
-        <div class="duration-column">
-          <label class="duration-label">{{ getCurrentLocale().labels.seconds }}</label>
-          <div class="duration-scroll-container">
-            @for (second of seconds; track second) {
-              <div
-                class="duration-option"
-                [class.selected]="selectedSeconds === second"
-                (click)="onSecondsChange(second)"
-              >
-                {{ second }}
-              </div>
-            }
-          </div>
-        </div>
+        <chronica-option-column
+          [label]="getCurrentLocale().labels.seconds"
+          [options]="seconds"
+          [selected]="selectedSeconds"
+          (picked)="onSecondsChange($any($event))"
+        />
       }
     </div>
 
@@ -169,10 +110,10 @@
 
     <!-- Popup Footer -->
     <div class="chronica-popup-footer">
-      <button type="button" class="action-button clear-button" (click)="clearDuration()">
+      <button type="button" class="chronica-action-button clear-button" (click)="clearDuration()">
         {{ getCurrentLocale().labels.clear }}
       </button>
-      <button type="button" class="action-button confirm-button" (click)="closePopup()">
+      <button type="button" class="chronica-action-button confirm-button" (click)="closePopup()">
         {{ getCurrentLocale().labels.ok }}
       </button>
     </div>

@@ -1,7 +1,4 @@
 /* Import centralized variables */
-@import '../../../styles/_variables.css';
-@import '../../../styles/styles.css';
-
 
 /* Popup Styles */
 .time-picker-popup {
@@ -13,21 +10,6 @@
   max-width: 400px;
   z-index: 1000;
   overflow: hidden;
-}
-
-.close-button {
-  background: none;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--chronica-text-muted-color, #9ca3af);
-  border-radius: 4px;
-  transition: all 0.2s ease;
-}
-
-.close-button:hover {
-  background: var(--chronica-hover-bg, #f1f5f9);
-  color: var(--chronica-text-color, #1f2937);
 }
 
 .time-picker-body {
@@ -58,111 +40,14 @@
   justify-content: center;
 }
 
-.time-column {
-  flex: 1;
-  min-width: 60px;
-}
-
-.time-column-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--chronica-text-muted-color, #9ca3af);
-  margin-bottom: 8px;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.time-scroll-container {
-  max-height: 120px;
-  overflow-y: auto;
-  border: 1px solid var(--chronica-border-color);
-  border-radius: 6px;
-  background: var(--chronica-bg-color);
-}
-
-.time-scroll-container::-webkit-scrollbar {
-  width: 6px;
-}
-
-.time-scroll-container::-webkit-scrollbar-track {
-  background: var(--chronica-scrollbar-track);
-}
-
-.time-scroll-container::-webkit-scrollbar-thumb {
-  background: var(--chronica-scrollbar-thumb);
-  border-radius: 3px;
-}
-
-.time-scroll-container::-webkit-scrollbar-thumb:hover {
-  background: var(--chronica-scrollbar-thumb-hover);
-}
-
-.time-option {
-  padding: 8px 12px;
-  text-align: center;
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--chronica-text-color);
-  transition: all 0.2s ease;
-  border-bottom: 1px solid var(--chronica-border-color-light);
-}
-
-.time-option:last-child {
-  border-bottom: none;
-}
-
-.time-option:hover {
-  background: var(--chronica-bg-hover);
-}
-
-.time-option.selected {
-  background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse);
-  font-weight: 600;
-}
-
-.action-button {
-  padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
-  border: 1px solid var(--chronica-border-color);
-  border-radius: 6px;
-  font-size: var(--chronica-font-size-small, 12px);
-  font-weight: var(--chronica-font-weight, 500);
-  cursor: pointer;
-  transition: var(--chronica-transition, all 0.2s ease);
-  background: var(--chronica-bg-color);
-  color: var(--chronica-text-color);
-}
-
-.action-button:hover {
-  background: var(--chronica-bg-hover);
-}
-
-.action-button.primary {
-  background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse);
-  border-color: var(--chronica-primary);
-}
-
-.action-button.primary:hover {
-  background: var(--chronica-primary-hover);
-  border-color: var(--chronica-primary-hover);
-}
-
-.action-button.secondary {
+.chronica-action-button.secondary {
   background: transparent;
   color: var(--chronica-text-color-muted);
 }
 
-.action-button.secondary:hover {
-  background: var(--chronica-bg-hover);
-  color: var(--chronica-text-color);
-}
-
 /* Responsive Design */
 @media (max-width: 480px) {
-  .time-picker-popup {
+.time-picker-popup {
     min-width: 280px;
     max-width: 90vw;
   }
@@ -171,9 +56,7 @@
     gap: 8px;
   }
   
-  .time-column {
-    min-width: 50px;
-  }
+  
   
   .time-display-text {
     font-size: 20px;
@@ -198,11 +81,7 @@
 
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .time-picker-popup,
-  .time-column,
-  .time-item,
-  .action-btn,
-  .time-input-trigger {
+.time-picker-popup, .time-item, .action-btn, .time-input-trigger {
     animation: none;
     transition: none;
   }

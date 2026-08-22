@@ -1,6 +1,4 @@
 /* Import centralized variables */
-@import '../../../styles/_variables.css';
-@import '../../../styles/styles.css';
 
 /* Chronica Inline Calendar Styles */
 .chronica-inline-calendar {
@@ -68,8 +66,7 @@
   color: var(--chronica-text-color-light);
 }
 
-
-.action-button {
+.chronica-action-button {
   background: var(--chronica-primary);
   color: var(--chronica-selected-text, white);
   border: none;
@@ -83,19 +80,7 @@
   min-width: 80px;
 }
 
-.action-button:hover {
-  background: var(--chronica-primary-hover);
-}
-
-.action-button:focus {
-  box-shadow: 0 0 0 3px var(--chronica-focus);
-}
-
-.action-button:active {
-  box-shadow: 0 1px 2px var(--chronica-focus);
-}
-
-.action-button:disabled {
+.chronica-action-button:disabled {
   opacity: var(--chronica-disabled-opacity);
   cursor: not-allowed;
 }
