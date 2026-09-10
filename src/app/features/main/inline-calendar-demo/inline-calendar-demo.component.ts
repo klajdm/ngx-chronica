@@ -217,7 +217,7 @@ preSelectedDate: Date | null = new Date();`,
   }
 
   onMonthChanged(event: { month: number; year: number }): void {
-    console.log('Month changed:', event);
+    void event;
   }
 
   private generateWeekendDates(): Date[] {

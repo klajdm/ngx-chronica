@@ -222,7 +222,8 @@ export class DurationPickerDemoComponent {
   );
 
   onDurationChange(duration: ChronicaDurationValue | null, demo: string): void {
-    console.log(`${demo} duration changed:`, duration);
+    void demo;
+    void duration;
   }
 
   // Utility method to format duration for display
