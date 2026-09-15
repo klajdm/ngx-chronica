@@ -19,7 +19,6 @@ import {
   Validator,
 } from '@angular/forms';
 import {
-  ChronicaLocale,
   ChronicaTimeConfig,
   ChronicaTimeValue,
   DEFAULT_TIME_CONFIG,
@@ -27,6 +26,7 @@ import {
 import { ChronicaTimeUtils } from '../../utils/time.utils';
 import { ChronicaFormControlBase } from '../../shared/form-control.base';
 import { ChronicaPopupController } from '../../shared/popup.controller';
+import { ChronicaTimeSelection } from '../../shared/time-selection';
 
 export interface TimePickerConfig extends Partial<ChronicaTimeConfig> {
   format24Hour?: boolean;
@@ -80,14 +80,47 @@ export class ChronicaTimePickerComponent
 
   private _timeValue: ChronicaTimeValue | null = null;
 
-  selectedHour = 0;
-  selectedMinute = 0;
-  selectedSecond = 0;
-  selectedPeriod: 'AM' | 'PM' = 'AM';
+  private readonly selection = new ChronicaTimeSelection(() => ({
+    is24h: this.isFormat24Hour,
+    showSeconds: !!this.config.showSeconds,
+    minuteStep: this.config.minuteStep,
+    secondStep: this.config.secondStep,
+  }));
 
-  hours: number[] = [];
-  minutes: number[] = [];
-  seconds: number[] = [];
+  // Column state lives in the shared selection helper; these keep the public surface unchanged
+  get selectedHour(): number {
+    return this.selection.hour;
+  }
+  set selectedHour(value: number) {
+    this.selection.hour = value;
+  }
+  get selectedMinute(): number {
+    return this.selection.minute;
+  }
+  set selectedMinute(value: number) {
+    this.selection.minute = value;
+  }
+  get selectedSecond(): number {
+    return this.selection.second;
+  }
+  set selectedSecond(value: number) {
+    this.selection.second = value;
+  }
+  get selectedPeriod(): 'AM' | 'PM' {
+    return this.selection.period;
+  }
+  set selectedPeriod(value: 'AM' | 'PM') {
+    this.selection.period = value;
+  }
+  get hours(): number[] {
+    return this.selection.hours;
+  }
+  get minutes(): number[] {
+    return this.selection.minutes;
+  }
+  get seconds(): number[] {
+    return this.selection.seconds;
+  }
 
   @ViewChild('timePickerTemplate', { static: true }) timePickerTemplate!: TemplateRef<unknown>;
 
@@ -125,11 +158,7 @@ export class ChronicaTimePickerComponent
   }
 
   private initializeTimeLists(): void {
-    this.hours = this.isFormat24Hour ? ChronicaTimeUtils.range(0, 23) : ChronicaTimeUtils.range(1, 12);
-    this.minutes = ChronicaTimeUtils.range(0, 59, this.config.minuteStep);
-    if (this.config.showSeconds) {
-      this.seconds = ChronicaTimeUtils.range(0, 59, this.config.secondStep);
-    }
+    this.selection.buildLists();
   }
 
   writeValue(value: ChronicaTimeValue | null): void {
@@ -143,7 +172,7 @@ export class ChronicaTimePickerComponent
       value.minutes <= 59
     ) {
       this._timeValue = { ...value };
-      this.updateSelectedTime(value);
+      this.selection.set(value);
     } else {
       this._timeValue = null;
       this.resetToCurrentTime();
@@ -166,17 +195,9 @@ export class ChronicaTimePickerComponent
     return null;
   }
 
-  private updateSelectedTime(time: ChronicaTimeValue): void {
-    const { hour, period } = ChronicaTimeUtils.toSelection(time.hours, this.isFormat24Hour);
-    this.selectedHour = hour;
-    if (!this.isFormat24Hour) this.selectedPeriod = period;
-    this.selectedMinute = time.minutes;
-    this.selectedSecond = time.seconds || 0;
-  }
-
   private resetToCurrentTime(): void {
     const now = new Date();
-    this.updateSelectedTime(
+    this.selection.set(
       this.clampTime({ hours: now.getHours(), minutes: now.getMinutes(), seconds: now.getSeconds() })
     );
   }
@@ -202,22 +223,12 @@ export class ChronicaTimePickerComponent
   }
 
   private updateTimeValue(): void {
-    const hours = ChronicaTimeUtils.fromSelection(
-      this.selectedHour,
-      this.selectedPeriod,
-      this.isFormat24Hour
-    );
-
-    let result: ChronicaTimeValue = {
-      hours,
-      minutes: this.selectedMinute,
-      seconds: this.config.showSeconds ? this.selectedSecond : undefined,
-    };
+    let result = this.selection.current();
 
     // Out-of-range picks are clamped to min/max so the UI and the model never diverge
     if (!this.isTimeValid(result)) {
       result = this.clampTime(result);
-      this.updateSelectedTime(result);
+      this.selection.set(result);
     }
     if (!this.config.showSeconds) {
       result = { hours: result.hours, minutes: result.minutes };

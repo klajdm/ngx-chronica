@@ -26,6 +26,7 @@ import { ChronicaCalendarUtils } from '../../utils/calendar.utils';
 import { ChronicaTimeUtils } from '../../utils/time.utils';
 import { ChronicaCalendarBase } from '../../shared/calendar.base';
 import { ChronicaPopupController, ChronicaPopupPosition } from '../../shared/popup.controller';
+import { ChronicaTimeSelection } from '../../shared/time-selection';
 import { ChronicaTriggerComponent } from '../../shared/trigger.component';
 import { ChronicaCalendarHeaderComponent } from '../../shared/calendar-header.component';
 import { ChronicaOptionColumnComponent } from '../../shared/option-column.component';
@@ -69,14 +70,50 @@ export class ChronicaDateTimePickerComponent
 
   private _value: ChronicaDateTimeValue = { date: null, time: null };
 
-  selectedHour = 0;
-  selectedMinute = 0;
-  selectedSecond = 0;
-  selectedPeriod: 'AM' | 'PM' = 'AM';
+  private readonly selection = new ChronicaTimeSelection(() => {
+    const cfg = this.effectiveTimeConfig;
+    return {
+      is24h: cfg.timeFormat === '24h',
+      showSeconds: !!cfg.showSeconds,
+      minuteStep: cfg.minuteStep,
+      secondStep: cfg.secondStep,
+    };
+  });
 
-  hours: number[] = [];
-  minutes: number[] = [];
-  seconds: number[] = [];
+  // Column state lives in the shared selection helper; these keep the public surface unchanged
+  get selectedHour(): number {
+    return this.selection.hour;
+  }
+  set selectedHour(value: number) {
+    this.selection.hour = value;
+  }
+  get selectedMinute(): number {
+    return this.selection.minute;
+  }
+  set selectedMinute(value: number) {
+    this.selection.minute = value;
+  }
+  get selectedSecond(): number {
+    return this.selection.second;
+  }
+  set selectedSecond(value: number) {
+    this.selection.second = value;
+  }
+  get selectedPeriod(): 'AM' | 'PM' {
+    return this.selection.period;
+  }
+  set selectedPeriod(value: 'AM' | 'PM') {
+    this.selection.period = value;
+  }
+  get hours(): number[] {
+    return this.selection.hours;
+  }
+  get minutes(): number[] {
+    return this.selection.minutes;
+  }
+  get seconds(): number[] {
+    return this.selection.seconds;
+  }
 
   activeTab: 'date' | 'time' = 'date';
 
@@ -157,12 +194,7 @@ export class ChronicaDateTimePickerComponent
 
   // ── time lists / selection ──────────────────────────────────────────────────
   private initializeTimeLists(): void {
-    const cfg = this.effectiveTimeConfig;
-    this.hours = cfg.timeFormat === '24h' ? ChronicaTimeUtils.range(0, 23) : ChronicaTimeUtils.range(1, 12);
-    this.minutes = ChronicaTimeUtils.range(0, 59, cfg.minuteStep);
-    if (cfg.showSeconds) {
-      this.seconds = ChronicaTimeUtils.range(0, 59, cfg.secondStep);
-    }
+    this.selection.buildLists();
   }
 
   private resetToCurrentDateTime(): void {
@@ -175,20 +207,11 @@ export class ChronicaDateTimePickerComponent
   }
 
   private updateTimeSelection(time: ChronicaTimeValue): void {
-    const is24h = this.format24Hour;
-    const { hour, period } = ChronicaTimeUtils.toSelection(time.hours, is24h);
-    this.selectedHour = hour;
-    if (!is24h) this.selectedPeriod = period;
-    this.selectedMinute = time.minutes;
-    this.selectedSecond = time.seconds || 0;
+    this.selection.set(time);
   }
 
   private buildTimeFromSelection(): ChronicaTimeValue {
-    return {
-      hours: ChronicaTimeUtils.fromSelection(this.selectedHour, this.selectedPeriod, this.format24Hour),
-      minutes: this.selectedMinute,
-      seconds: this.showSeconds ? this.selectedSecond : undefined,
-    };
+    return this.selection.current();
   }
 
   onHourChange(hour: number): void {
@@ -262,7 +285,7 @@ export class ChronicaDateTimePickerComponent
       this.timeSelected.emit({ ...this._value.time });
     }
 
-    this.liveAnnouncement = `${this.getDateLabel(day)} selected`;
+    this.announceSelected(this.getDateLabel(day));
     this.dateSelected.emit(new Date(selectedDate));
     this.updateValue();
   }
