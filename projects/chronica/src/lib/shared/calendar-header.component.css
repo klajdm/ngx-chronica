@@ -75,7 +75,7 @@
 
 .chronica-month-select:hover,
 .chronica-year-select:hover {
-  border-color: #9ca3af;
+  border-color: var(--chronica-border-color-hover, #9ca3af);
 }
 
 .chronica-month-select:focus,

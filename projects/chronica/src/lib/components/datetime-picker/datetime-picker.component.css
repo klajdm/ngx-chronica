@@ -5,26 +5,11 @@
   background: var(--chronica-bg-color);
   border: 1px solid var(--chronica-border-color);
   border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--chronica-shadow-lg, 0 10px 25px rgba(0, 0, 0, 0.1));
   min-width: 380px;
   max-width: 95vw;
   z-index: 1000;
   overflow: hidden;
-}
-
-.chronica-close-button {
-  background: none;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--chronica-text-color-secondary);
-  border-radius: 4px;
-  transition: all 0.2s ease;
-}
-
-.chronica-close-button:hover {
-  background: var(--chronica-bg-hover);
-  color: var(--chronica-text-color);
 }
 
 .datetime-picker-body {
@@ -55,14 +40,8 @@
   flex-direction: column;
 }
 
-.day-names {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  margin-bottom: 4px;
-  gap: 4px;
-}
-
 .day-name {
+  margin-bottom: 2px;
   padding: 4px;
   text-align: center;
   font-size: 12px;
@@ -106,7 +85,7 @@
 .date.disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  color: var(--chronica-text-muted-color, #9ca3af);
+  color: var(--chronica-text-color-muted, #9ca3af);
 }
 
 .date.today {
@@ -116,7 +95,7 @@
 
 .date.selected {
   background: var(--chronica-primary-color, #3b82f6);
-  color: #fff !important;
+  color: var(--chronica-text-color-inverse, #fff) !important;
   font-weight: 700;
 }
 

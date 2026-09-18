@@ -46,10 +46,10 @@
 }
 
 .chronica-input-trigger.chronica-disabled {
-  background-color: var(--chronica-disabled-bg, #f9fafb);
-  color: var(--chronica-disabled-text, #9ca3af);
+  background-color: var(--chronica-bg-disabled, #f9fafb);
+  color: var(--chronica-text-color-disabled, #9ca3af);
   cursor: not-allowed;
-  border-color: var(--chronica-disabled-border, #e5e7eb);
+  border-color: var(--chronica-border-color-disabled, #e5e7eb);
 }
 
 .chronica-input-trigger.chronica-required-error {

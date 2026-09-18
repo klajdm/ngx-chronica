@@ -5,7 +5,7 @@
   background: var(--chronica-bg-color, #ffffff);
   border: 1px solid var(--chronica-border-color, #e2e8f0);
   border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--chronica-shadow-lg, 0 10px 25px rgba(0, 0, 0, 0.1));
   min-width: 320px;
   max-width: 500px;
   z-index: 1000;
@@ -34,7 +34,7 @@
 
 .preset-button:hover {
   background: var(--chronica-primary-color, #3b82f6);
-  color: white;
+  color: var(--chronica-text-color-inverse, #fff);
   border-color: var(--chronica-primary-color, #3b82f6);
 }
 
@@ -66,7 +66,7 @@
 
 .summary-label {
   font-size: 12px;
-  color: var(--chronica-text-muted-color, #9ca3af);
+  color: var(--chronica-text-color-muted, #9ca3af);
   font-weight: 500;
 }
 
@@ -81,7 +81,7 @@
   padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
   border: 1px solid var(--chronica-border-color, #e2e8f0);
   border-radius: 6px;
-  font-size: var(--chronica-font-size-small, 12px);
+  font-size: var(--chronica-font-size-sm, 12px);
   font-weight: var(--chronica-font-weight, 500);
   cursor: pointer;
   transition: var(--chronica-transition, all 0.2s ease);
@@ -90,7 +90,7 @@
 }
 
 .chronica-action-button:hover {
-  background: var(--chronica-hover-bg, #f1f5f9);
+  background: var(--chronica-bg-hover, #f1f5f9);
 }
 
 .clear-button {
@@ -100,12 +100,12 @@
 
 .clear-button:hover {
   background: var(--chronica-error, #ef4444);
-  color: white;
+  color: var(--chronica-text-color-inverse, #fff);
 }
 
 .confirm-button {
   background: var(--chronica-primary-color, #3b82f6);
-  color: white;
+  color: var(--chronica-text-color-inverse, #fff);
   border-color: var(--chronica-primary-color, #3b82f6);
 }
 

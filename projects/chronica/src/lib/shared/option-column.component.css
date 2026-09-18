@@ -10,7 +10,7 @@
   display: block;
   font-size: var(--chronica-option-label-size, 12px);
   font-weight: 600;
-  color: var(--chronica-text-muted-color, #9ca3af);
+  color: var(--chronica-text-color-muted, #9ca3af);
   margin-bottom: 6px;
   text-align: center;
   text-transform: uppercase;

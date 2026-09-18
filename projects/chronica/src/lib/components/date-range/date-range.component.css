@@ -5,7 +5,7 @@
   background: var(--chronica-bg-color, #ffffff);
   border: 1px solid var(--chronica-border-color, #e5e7eb);
   border-radius: 8px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--chronica-shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05));
   padding: var(--chronica-spacing, 16px);
   min-width: 320px;
   max-width: 400px;
@@ -50,80 +50,9 @@
 /* Header styles (reuse from datepicker) */
 
 /* Day names */
-.chronica-day-names {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: var(--chronica-spacing-xs, 2px);
-  margin-bottom: var(--chronica-spacing-sm, 8px);
-}
-
-.chronica-day-name {
-  text-align: center;
-  font-size: var(--chronica-font-size-sm, 12px);
-  font-weight: 600;
-  color: var(--chronica-primary, #3b82f6);
-  padding: var(--chronica-spacing-xs, 4px);
-}
-
 /* Calendar grid */
-.chronica-calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: var(--chronica-spacing-xs, 2px);
-  margin-bottom: var(--chronica-spacing, 12px);
-}
-
-.chronica-date {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  font-size: var(--chronica-font-size-sm, 12px);
-  font-weight: 500;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.chronica-date.chronica-empty {
-  pointer-events: none;
-}
-
-.chronica-date.chronica-clickable {
-  cursor: pointer;
-  color: var(--chronica-text-color, #374151);
-}
-
-.chronica-date.chronica-clickable:hover:not(.chronica-disabled) {
-  background: var(--chronica-bg-hover, #f3f4f6);
-  color: var(--chronica-primary, #3b82f6);
-  border-radius: 50%;
-}
-
-.chronica-date.chronica-today {
-  font-weight: 700;
-  color: var(--chronica-primary, #3b82f6);
-  border-radius: 50%;
-}
-
 .chronica-date.chronica-start-date,
 .chronica-date.chronica-end-date {
-  background: var(--chronica-primary, #3b82f6);
-  color: white !important;
-  font-weight: 600;
-  border-radius: 50%;
-}
-
-.chronica-date.chronica-start-date {
-  border-radius: 50%;
-}
-
-.chronica-date.chronica-end-date {
-  border-radius: 50%;
-}
-
-.chronica-date.chronica-start-date.chronica-end-date {
   border-radius: 50%;
 }
 
@@ -138,17 +67,6 @@
   color: var(--chronica-primary-dark, #1d4ed8);
   opacity: 0.7;
   border-radius: 50%;
-}
-
-.chronica-date.chronica-disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  color: var(--chronica-disabled-text, #9ca3af);
-}
-
-.chronica-date:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--chronica-focus, rgba(59, 130, 246, 0.2));
 }
 
 /* Range footer */
@@ -190,7 +108,7 @@
 
 .chronica-clear-btn:hover {
   background: var(--chronica-error, #ef4444);
-  color: white;
+  color: var(--chronica-text-color-inverse, #fff);
 }
 
 .chronica-quick-select-btn:focus-visible {
@@ -222,4 +140,13 @@
     animation: none;
     transition: none;
   }
+}
+
+/* Date-range cells are slightly larger than the datepicker's */
+.chronica-date-range-popup {
+  --chronica-date-size: 36px;
+}
+
+.chronica-date-range-popup .chronica-calendar-grid {
+  margin-bottom: var(--chronica-spacing, 12px);
 }
