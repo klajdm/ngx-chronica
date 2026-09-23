@@ -145,6 +145,37 @@ export abstract class ChronicaCalendarBase<T> extends ChronicaFormControlBase<T>
     return Array.from({ length: offset }, (_, i) => i);
   }
 
+  private weekRowsCache: { key: string; rows: (number | null)[][] } | null = null;
+
+  /** The visible month as rows of 7 cells (`null` = padding), for `role="row"` markup */
+  get weekRows(): (number | null)[][] {
+    const { year, month } = this.currentMonth;
+    const offset = this.getFirstDayOffset().length;
+    const key = `${year}-${month}-${offset}`;
+    if (this.weekRowsCache?.key === key) return this.weekRowsCache.rows;
+
+    const cells: (number | null)[] = [
+      ...Array.from({ length: offset }, () => null),
+      ...this.getDaysInMonth(),
+    ];
+    while (cells.length % 7 !== 0) cells.push(null);
+    const rows: (number | null)[][] = [];
+    for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
+
+    this.weekRowsCache = { key, rows };
+    return rows;
+  }
+
+  /** Accessible name of the day grid, e.g. "March 2025" */
+  get gridLabel(): string {
+    return `${this.monthNames[this.currentMonth.month] ?? ''} ${this.currentMonth.year}`.trim();
+  }
+
+  /** Screen-reader announcement after a date was chosen, e.g. "March 5, 2025 selected" */
+  protected announceSelected(dateLabel: string): void {
+    this.liveAnnouncement = `${dateLabel} ${this.getCurrentLocale().labels.selected ?? 'selected'}`;
+  }
+
   protected dateOf(day: number): Date {
     return new Date(this.currentMonth.year, this.currentMonth.month, day);
   }

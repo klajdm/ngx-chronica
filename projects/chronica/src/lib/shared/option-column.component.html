@@ -1,15 +1,19 @@
-<label class="chronica-option-label">{{ label }}</label>
-<div class="chronica-option-list" role="group" [attr.aria-label]="label">
-  @for (option of options; track option) {
+<div class="chronica-option-label" [attr.id]="label ? labelId : null">{{ label }}</div>
+<div
+  class="chronica-option-list"
+  role="listbox"
+  [attr.aria-labelledby]="label ? labelId : null"
+  [attr.aria-label]="label ? null : ariaLabel"
+>
+  @for (option of options; track option; let i = $index) {
     <div
       class="chronica-option"
       [class.selected]="option === selected"
-      role="button"
-      tabindex="0"
-      [attr.aria-pressed]="option === selected"
+      role="option"
+      [attr.aria-selected]="option === selected"
+      [attr.tabindex]="tabIndexFor(option, i)"
       (click)="pick(option)"
-      (keydown.enter)="pick(option, $event)"
-      (keydown.space)="pick(option, $event)"
+      (keydown)="onKeydown($event, option, i)"
     >
       {{ display(option) }}
     </div>

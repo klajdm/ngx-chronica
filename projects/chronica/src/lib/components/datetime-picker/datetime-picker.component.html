@@ -71,42 +71,50 @@
     [nextDisabled]="isNextMonthDisabled()"
     [previousLabel]="getCurrentLocale().labels.previousMonth ?? 'Previous month'"
     [nextLabel]="getCurrentLocale().labels.nextMonth ?? 'Next month'"
-  [compact]="true"
+    [monthLabel]="getCurrentLocale().labels.selectMonth ?? 'Select month'"
+    [yearLabel]="getCurrentLocale().labels.selectYear ?? 'Select year'"
+    [compact]="true"
     (previous)="previousMonth()"
     (next)="nextMonth()"
     (monthChange)="changeMonth($event)"
     (yearChange)="changeYear($event)"
   />
 
-  <div class="day-names" aria-hidden="true">
-    @for (dayName of dayNames; track dayName) {
-      <div class="day-name">{{ dayName }}</div>
-    }
-  </div>
-  <div class="calendar-grid">
-    @for (_ of getFirstDayOffset(); track _) {
-      <div class="date empty"></div>
-    }
-    @for (day of getDaysInMonth(); track day) {
-      <div
-        class="date clickable"
-        [class.today]="isToday(day)"
-        [class.selected]="isSelectedDate(day)"
-        [class.disabled]="isDateDisabled(day)"
-        [class.weekend]="isWeekend(day)"
-        (click)="selectDate(day)"
-        (keydown.enter)="selectDate(day)"
-        (keydown.space)="selectDate(day); $event.preventDefault()"
-        (keydown)="onDayKeydown($event, day)"
-        [attr.tabindex]="getDayTabIndex(day)"
-        role="button"
-        [attr.data-day]="day"
-        [attr.aria-label]="getDateLabel(day)"
-        [attr.aria-pressed]="isSelectedDate(day)"
-        [attr.aria-current]="isToday(day) ? 'date' : null"
-        [attr.aria-disabled]="isDateDisabled(day)"
-      >
-        {{ day }}
+  <div class="calendar-grid" role="grid" [attr.aria-label]="gridLabel">
+    <div class="chronica-grid-row" role="row">
+      @for (dayName of dayNames; track dayName) {
+        <div class="day-name" role="columnheader">{{ dayName }}</div>
+      }
+    </div>
+
+    @for (week of weekRows; track $index) {
+      <div class="chronica-grid-row" role="row">
+        @for (day of week; track $index) {
+          @if (day === null) {
+            <div class="date empty" role="gridcell" aria-hidden="true"></div>
+          } @else {
+            <div
+              class="date clickable"
+              [class.today]="isToday(day)"
+              [class.selected]="isSelectedDate(day)"
+              [class.disabled]="isDateDisabled(day)"
+              [class.weekend]="isWeekend(day)"
+              (click)="selectDate(day)"
+              (keydown.enter)="selectDate(day)"
+              (keydown.space)="selectDate(day); $event.preventDefault()"
+              (keydown)="onDayKeydown($event, day)"
+              [attr.tabindex]="getDayTabIndex(day)"
+              role="gridcell"
+              [attr.data-day]="day"
+              [attr.aria-label]="getDateLabel(day)"
+              [attr.aria-selected]="isSelectedDate(day)"
+              [attr.aria-current]="isToday(day) ? 'date' : null"
+              [attr.aria-disabled]="isDateDisabled(day)"
+            >
+              {{ day }}
+            </div>
+          }
+        }
       </div>
     }
   </div>
@@ -154,11 +162,11 @@
 
 <!-- ── DateTime Picker Popup Template ── -->
 <ng-template #datetimePickerTemplate>
-  <div class="datetime-picker-popup" role="dialog" aria-label="Choose date and time" [class]="themeClass + ' ' + colorThemeClass">
+  <div class="datetime-picker-popup" role="dialog" [attr.aria-label]="getCurrentLocale().labels.chooseDateTime ?? 'Choose date and time'" [class]="themeClass + ' ' + colorThemeClass">
     <div class="datetime-picker-body">
       <!-- Tab strip (tabs layout only) -->
       @if (layout === 'tabs') {
-        <div class="datetime-tab-strip" role="tablist" aria-label="Date and time">
+        <div class="datetime-tab-strip" role="tablist" [attr.aria-label]="getCurrentLocale().labels.dateAndTime ?? 'Date and time'">
           <button
             type="button"
             class="datetime-tab"

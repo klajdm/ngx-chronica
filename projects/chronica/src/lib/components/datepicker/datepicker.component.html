@@ -37,7 +37,7 @@
   <div
     class="chronica-datepicker-popup"
     role="dialog"
-    aria-label="Choose date"
+    [attr.aria-label]="getCurrentLocale().labels.chooseDate ?? 'Choose date'"
     [class]="colorThemeClass + ' ' + themeClass"
     (click)="$event.stopPropagation()"
   >
@@ -52,49 +52,50 @@
         [nextDisabled]="isNextMonthDisabled()"
         [previousLabel]="getCurrentLocale().labels.previousMonth ?? 'Previous month'"
         [nextLabel]="getCurrentLocale().labels.nextMonth ?? 'Next month'"
+        [monthLabel]="getCurrentLocale().labels.selectMonth ?? 'Select month'"
+        [yearLabel]="getCurrentLocale().labels.selectYear ?? 'Select year'"
         (previous)="previousMonth()"
         (next)="nextMonth()"
         (monthChange)="changeMonth($event)"
         (yearChange)="changeYear($event)"
       />
 
-      <!-- Day names header -->
-      <div class="chronica-day-names" aria-hidden="true">
-        @for (dayName of dayNames; track dayName) {
-          <div class="chronica-day-name">
-            {{ dayName }}
-          </div>
-        }
-      </div>
+      <div class="chronica-calendar-grid" role="grid" [attr.aria-label]="gridLabel">
+        <!-- Day names header -->
+        <div class="chronica-grid-row" role="row">
+          @for (dayName of dayNames; track dayName) {
+            <div class="chronica-day-name" role="columnheader">{{ dayName }}</div>
+          }
+        </div>
 
-      <!-- Calendar grid -->
-      <div class="chronica-calendar-grid" role="group" aria-label="Calendar">
-        <!-- Empty cells for days before the first day of month -->
-        @for (_ of getFirstDayOffset(); track _) {
-          <div class="chronica-date chronica-empty" aria-hidden="true"></div>
-        }
-
-        <!-- Days of month -->
-        @for (day of getDaysInMonth(); track day) {
-          <div
-            class="chronica-date chronica-clickable"
-            [class.chronica-today]="isToday(day)"
-            [class.chronica-selected]="isSelectedDate(day)"
-            [class.chronica-disabled]="isDateDisabled(day)"
-            [class.chronica-weekend]="isWeekend(day)"
-            (click)="selectDate(day)"
-            (keydown.enter)="selectDate(day)"
-            (keydown.space)="selectDate(day); $event.preventDefault()"
-            (keydown)="onDayKeydown($event, day)"
-            [attr.tabindex]="getDayTabIndex(day)"
-            role="button"
-            [attr.data-day]="day"
-            [attr.aria-label]="getDateLabel(day)"
-            [attr.aria-pressed]="isSelectedDate(day)"
-            [attr.aria-current]="isToday(day) ? 'date' : null"
-            [attr.aria-disabled]="isDateDisabled(day)"
-          >
-            {{ day }}
+        @for (week of weekRows; track $index) {
+          <div class="chronica-grid-row" role="row">
+            @for (day of week; track $index) {
+              @if (day === null) {
+                <div class="chronica-date chronica-empty" role="gridcell" aria-hidden="true"></div>
+              } @else {
+                <div
+                  class="chronica-date chronica-clickable"
+                  [class.chronica-today]="isToday(day)"
+                  [class.chronica-selected]="isSelectedDate(day)"
+                  [class.chronica-disabled]="isDateDisabled(day)"
+                  [class.chronica-weekend]="isWeekend(day)"
+                  (click)="selectDate(day)"
+                  (keydown.enter)="selectDate(day)"
+                  (keydown.space)="selectDate(day); $event.preventDefault()"
+                  (keydown)="onDayKeydown($event, day)"
+                  [attr.tabindex]="getDayTabIndex(day)"
+                  role="gridcell"
+                  [attr.data-day]="day"
+                  [attr.aria-label]="getDateLabel(day)"
+                  [attr.aria-selected]="isSelectedDate(day)"
+                  [attr.aria-current]="isToday(day) ? 'date' : null"
+                  [attr.aria-disabled]="isDateDisabled(day)"
+                >
+                  {{ day }}
+                </div>
+              }
+            }
           </div>
         }
       </div>

@@ -19,7 +19,7 @@
   <div
     class="chronica-date-range-popup"
     role="dialog"
-    aria-label="Choose date range"
+    [attr.aria-label]="getCurrentLocale().labels.chooseDateRange ?? 'Choose date range'"
     [class]="themeClass + ' ' + colorThemeClass"
     (click)="$event.stopPropagation()"
   >
@@ -44,53 +44,54 @@
       [nextDisabled]="isNextMonthDisabled()"
       [previousLabel]="getCurrentLocale().labels.previousMonth ?? 'Previous month'"
       [nextLabel]="getCurrentLocale().labels.nextMonth ?? 'Next month'"
+      [monthLabel]="getCurrentLocale().labels.selectMonth ?? 'Select month'"
+      [yearLabel]="getCurrentLocale().labels.selectYear ?? 'Select year'"
       (previous)="previousMonth()"
       (next)="nextMonth()"
       (monthChange)="changeMonth($event)"
       (yearChange)="changeYear($event)"
     />
 
-    <!-- Day names header -->
-    <div class="chronica-day-names" aria-hidden="true">
-      @for (dayName of dayNames; track dayName) {
-        <div class="chronica-day-name">
-          {{ dayName }}
-        </div>
-      }
-    </div>
+    <div class="chronica-calendar-grid" role="grid" [attr.aria-label]="gridLabel" (mouseleave)="onDateLeave()">
+      <!-- Day names header -->
+      <div class="chronica-grid-row" role="row">
+        @for (dayName of dayNames; track dayName) {
+          <div class="chronica-day-name" role="columnheader">{{ dayName }}</div>
+        }
+      </div>
 
-    <!-- Calendar grid -->
-    <div class="chronica-calendar-grid" (mouseleave)="onDateLeave()">
-      <!-- Empty cells for days before the first day of month -->
-      @for (_ of getFirstDayOffset(); track _) {
-        <div class="chronica-date chronica-empty"></div>
-      }
-
-      <!-- Days of month -->
-      @for (day of getDaysInMonth(); track day) {
-        <div
-          class="chronica-date chronica-clickable"
-          [class.chronica-today]="isToday(day)"
-          [class.chronica-start-date]="isStartDate(day)"
-          [class.chronica-end-date]="isEndDate(day)"
-          [class.chronica-in-range]="isInRange(day)"
-          [class.chronica-in-hover-range]="isInHoverRange(day)"
-          [class.chronica-disabled]="isDayDisabled(day)"
-          [class.chronica-weekend]="isWeekend(day)"
-          (click)="selectDate(day)"
-          (mouseenter)="!isDayDisabled(day) && onDateHover(day)"
-          (keydown.enter)="selectDate(day)"
-          (keydown.space)="selectDate(day); $event.preventDefault()"
-          (keydown)="onDayKeydown($event, day)"
-          [attr.data-day]="day"
-          [attr.tabindex]="getDayTabIndex(day)"
-          role="button"
-          [attr.aria-label]="getDayLabel(day)"
-          [attr.aria-pressed]="isStartDate(day) || isEndDate(day)"
-          [attr.aria-current]="isToday(day) ? 'date' : null"
-          [attr.aria-disabled]="isDayDisabled(day)"
-        >
-          {{ day }}
+      @for (week of weekRows; track $index) {
+        <div class="chronica-grid-row" role="row">
+          @for (day of week; track $index) {
+            @if (day === null) {
+              <div class="chronica-date chronica-empty" role="gridcell" aria-hidden="true"></div>
+            } @else {
+              <div
+                class="chronica-date chronica-clickable"
+                [class.chronica-today]="isToday(day)"
+                [class.chronica-start-date]="isStartDate(day)"
+                [class.chronica-end-date]="isEndDate(day)"
+                [class.chronica-in-range]="isInRange(day)"
+                [class.chronica-in-hover-range]="isInHoverRange(day)"
+                [class.chronica-disabled]="isDayDisabled(day)"
+                [class.chronica-weekend]="isWeekend(day)"
+                (click)="selectDate(day)"
+                (mouseenter)="!isDayDisabled(day) && onDateHover(day)"
+                (keydown.enter)="selectDate(day)"
+                (keydown.space)="selectDate(day); $event.preventDefault()"
+                (keydown)="onDayKeydown($event, day)"
+                [attr.data-day]="day"
+                [attr.tabindex]="getDayTabIndex(day)"
+                role="gridcell"
+                [attr.aria-label]="getDayLabel(day)"
+                [attr.aria-selected]="isStartDate(day) || isEndDate(day) || isInRange(day)"
+                [attr.aria-current]="isToday(day) ? 'date' : null"
+                [attr.aria-disabled]="isDayDisabled(day)"
+              >
+                {{ day }}
+              </div>
+            }
+          }
         </div>
       }
     </div>
