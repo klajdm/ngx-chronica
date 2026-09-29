@@ -10,13 +10,13 @@
   </button>
 
   <div class="chronica-month-year-selectors">
-    <select class="chronica-month-select" aria-label="Select month" [value]="month" (change)="onMonth($event)">
+    <select class="chronica-month-select" [attr.aria-label]="monthLabel" [value]="month" (change)="onMonth($event)">
       @for (name of monthNames; track name; let i = $index) {
         <option [value]="i" [selected]="i === month">{{ name }}</option>
       }
     </select>
 
-    <select class="chronica-year-select" aria-label="Select year" [value]="year" (change)="onYear($event)">
+    <select class="chronica-year-select" [attr.aria-label]="yearLabel" [value]="year" (change)="onYear($event)">
       @for (y of years; track y) {
         <option [value]="y" [selected]="y === year">{{ y }}</option>
       }

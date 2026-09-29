@@ -216,7 +216,7 @@ export class ChronicaDateRangeComponent
       this.closePopup();
     }
 
-    this.liveAnnouncement = `${this.getDateLabel(day)} selected`;
+    this.announceSelected(this.getDateLabel(day));
     this.emitRange();
     this.calendarEvent.emit({
       type: 'dateSelect',
@@ -273,11 +273,12 @@ export class ChronicaDateRangeComponent
   }
 
   getDayLabel(day: number): string {
+    const labels = this.getCurrentLocale().labels;
     return (
       this.getDateLabel(day) +
-      (this.isDayDisabled(day) ? ' (disabled)' : '') +
-      (this.isStartDate(day) ? ' (start date)' : '') +
-      (this.isEndDate(day) ? ' (end date)' : '')
+      (this.isDayDisabled(day) ? ` (${labels.disabled ?? 'disabled'})` : '') +
+      (this.isStartDate(day) ? ` (${labels.startDate ?? 'start date'})` : '') +
+      (this.isEndDate(day) ? ` (${labels.endDate ?? 'end date'})` : '')
     );
   }
 

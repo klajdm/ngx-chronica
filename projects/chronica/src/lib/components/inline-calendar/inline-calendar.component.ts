@@ -114,7 +114,7 @@ export class ChronicaInlineCalendarComponent
       timestamp: Date.now(),
     });
 
-    this.liveAnnouncement = `${ChronicaCalendarUtils.getDateLabel(date.date, this.getCurrentLocale())} selected`;
+    this.announceSelected(ChronicaCalendarUtils.getDateLabel(date.date, this.getCurrentLocale()));
     this.updateSelectedDate();
   }
 

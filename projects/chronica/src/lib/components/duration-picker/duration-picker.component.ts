@@ -18,8 +18,14 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ChronicaBaseConfig, ChronicaDurationValue, DEFAULT_CHRONICA_CONFIG } from '../../models/index';
-import { ChronicaCalendarUtils } from '../../utils/calendar.utils';
+import {
+  ChronicaBaseConfig,
+  ChronicaDurationUnits,
+  ChronicaDurationValue,
+  ChronicaUnitNames,
+  DEFAULT_CHRONICA_CONFIG,
+} from '../../models/index';
+import { ChronicaTimeUtils } from '../../utils/time.utils';
 import { ChronicaFormControlBase } from '../../shared/form-control.base';
 import { ChronicaPopupController } from '../../shared/popup.controller';
 
@@ -39,10 +45,61 @@ export interface DurationPickerConfig extends Partial<ChronicaBaseConfig> {
   allowZero?: boolean;
 }
 
-
-import { ChronicaStyleLoader } from '../../shared/chronica-styles';
 import { ChronicaTriggerComponent } from '../../shared/trigger.component';
 import { ChronicaOptionColumnComponent } from '../../shared/option-column.component';
+
+type DurationUnit = 'days' | 'hours' | 'minutes' | 'seconds';
+
+const SECONDS_PER_UNIT: Record<DurationUnit, number> = {
+  days: 86400,
+  hours: 3600,
+  minutes: 60,
+  seconds: 1,
+};
+
+/** Per-unit wiring between config flags, generated lists and selected values */
+const UNITS: readonly {
+  key: DurationUnit;
+  show: 'showDays' | 'showHours' | 'showMinutes' | 'showSeconds';
+  max: 'maxDays' | 'maxHours' | 'maxMinutes' | 'maxSeconds';
+  step: 'stepDays' | 'stepHours' | 'stepMinutes' | 'stepSeconds';
+  fallbackMax: number;
+}[] = [
+  { key: 'days', show: 'showDays', max: 'maxDays', step: 'stepDays', fallbackMax: 365 },
+  { key: 'hours', show: 'showHours', max: 'maxHours', step: 'stepHours', fallbackMax: 23 },
+  { key: 'minutes', show: 'showMinutes', max: 'maxMinutes', step: 'stepMinutes', fallbackMax: 59 },
+  { key: 'seconds', show: 'showSeconds', max: 'maxSeconds', step: 'stepSeconds', fallbackMax: 59 },
+];
+
+interface DurationPreset {
+  label: string;
+  unit: 'minutes' | 'hours' | 'days';
+  value: number;
+}
+
+const PRESET_DEFS: readonly Omit<DurationPreset, 'label'>[] = [
+  { unit: 'minutes', value: 15 },
+  { unit: 'minutes', value: 30 },
+  { unit: 'hours', value: 1 },
+  { unit: 'hours', value: 2 },
+  { unit: 'hours', value: 8 },
+  { unit: 'days', value: 1 },
+];
+
+const SINGULAR: Record<DurationUnit, keyof ChronicaDurationUnits> = {
+  days: 'day',
+  hours: 'hour',
+  minutes: 'minute',
+  seconds: 'second',
+};
+
+const DEFAULT_UNIT_NAMES: ChronicaDurationUnits = {
+  day: { one: 'day', other: 'days' },
+  hour: { one: 'hour', other: 'hours' },
+  minute: { one: 'minute', other: 'minutes' },
+  second: { one: 'second', other: 'seconds' },
+  minuteShort: 'min',
+};
 
 @Component({
   selector: 'chronica-duration-picker',
@@ -143,26 +200,14 @@ export class ChronicaDurationPickerComponent
   /** Build [0..max] stepping by `step`; always terminates and always includes 0 */
   private buildList(max: number | undefined, fallbackMax: number, step: number | undefined): number[] {
     const safeMax = Number.isFinite(Number(max)) && Number(max) >= 0 ? Math.floor(Number(max)) : fallbackMax;
-    const safeStep = ChronicaCalendarUtils.safeStep(step);
-    const list: number[] = [];
-    for (let i = 0; i <= safeMax; i += safeStep) {
-      list.push(i);
-    }
-    return list;
+    return ChronicaTimeUtils.range(0, safeMax, step);
   }
 
   private initializeDurationLists(): void {
-    if (this.config.showDays) {
-      this.days = this.buildList(this.config.maxDays, 365, this.config.stepDays);
-    }
-    if (this.config.showHours) {
-      this.hours = this.buildList(this.config.maxHours, 23, this.config.stepHours);
-    }
-    if (this.config.showMinutes) {
-      this.minutes = this.buildList(this.config.maxMinutes, 59, this.config.stepMinutes);
-    }
-    if (this.config.showSeconds) {
-      this.seconds = this.buildList(this.config.maxSeconds, 59, this.config.stepSeconds);
+    for (const unit of UNITS) {
+      if (this.config[unit.show]) {
+        this[unit.key] = this.buildList(this.config[unit.max], unit.fallbackMax, this.config[unit.step]);
+      }
     }
   }
 
@@ -227,22 +272,17 @@ export class ChronicaDurationPickerComponent
   }
 
   private updateDurationValue(): void {
+    const selected: Record<DurationUnit, number> = {
+      days: this.selectedDays,
+      hours: this.selectedHours,
+      minutes: this.selectedMinutes,
+      seconds: this.selectedSeconds,
+    };
     const newDurationValue: ChronicaDurationValue = {};
-
-    if (this.config.showDays) {
-      newDurationValue.days = this.selectedDays;
-    }
-
-    if (this.config.showHours) {
-      newDurationValue.hours = this.selectedHours;
-    }
-
-    if (this.config.showMinutes) {
-      newDurationValue.minutes = this.selectedMinutes;
-    }
-
-    if (this.config.showSeconds) {
-      newDurationValue.seconds = this.selectedSeconds;
+    for (const unit of UNITS) {
+      if (this.config[unit.show]) {
+        newDurationValue[unit.key] = selected[unit.key];
+      }
     }
 
     // Zero is only a "no value" when it is not allowed
@@ -299,8 +339,7 @@ export class ChronicaDurationPickerComponent
   }
 
   private calculateTotalSeconds(duration: ChronicaDurationValue): number {
-    const { days = 0, hours = 0, minutes = 0, seconds = 0 } = duration;
-    return days * 24 * 60 * 60 + hours * 60 * 60 + minutes * 60 + seconds;
+    return UNITS.reduce((sum, { key }) => sum + (duration[key] || 0) * SECONDS_PER_UNIT[key], 0);
   }
 
   clearDuration(): void {
@@ -317,23 +356,39 @@ export class ChronicaDurationPickerComponent
     this.durationChange.emit(value);
   }
 
-  // Common preset durations
-  setQuickDuration(type: 'minutes' | 'hours' | 'days', value: number): void {
-    const preset: ChronicaDurationValue = {};
+  /** Presets shown in the popup (localized), limited to the units this picker displays */
+  get presets(): readonly DurationPreset[] {
+    const units = this.unitNames;
+    return PRESET_DEFS.filter((p) => this.config[UNITS.find((u) => u.key === p.unit)!.show]).map((p) => ({
+      ...p,
+      label:
+        p.unit === 'minutes' && units.minuteShort
+          ? `${p.value}${units.separator ?? ' '}${units.minuteShort}`
+          : this.formatUnit(p.unit, p.value),
+    }));
+  }
 
-    switch (type) {
-      case 'minutes':
-        preset.minutes = value;
-        break;
-      case 'hours':
-        preset.hours = value;
-        break;
-      case 'days':
-        preset.days = value;
-        break;
+  private get unitNames(): ChronicaDurationUnits {
+    return this.getCurrentLocale().labels.durationUnits ?? DEFAULT_UNIT_NAMES;
+  }
+
+  /** e.g. "1 hour", "2 hours", "5 часов" - honours the locale's plural rules */
+  private formatUnit(unit: DurationUnit, count: number): string {
+    const units = this.unitNames;
+    const names = units[SINGULAR[unit]] as ChronicaUnitNames;
+    let category: Intl.LDMLPluralRule = 'other';
+    try {
+      const tag = typeof this.locale === 'string' ? this.locale : 'en';
+      category = new Intl.PluralRules(tag).select(count);
+    } catch {
+      /* unknown locale tag: fall back to "other" */
     }
+    const name = names[category as keyof ChronicaUnitNames] ?? names.other;
+    return `${count}${units.separator ?? ' '}${name}`;
+  }
 
-    this.setPresetDuration(preset);
+  setQuickDuration(type: 'minutes' | 'hours' | 'days', value: number): void {
+    this.setPresetDuration({ [type]: value });
   }
 
   //#region Getters
@@ -345,25 +400,16 @@ export class ChronicaDurationPickerComponent
     if (!this._durationValue) return '';
 
     const parts: string[] = [];
-    const { days, hours, minutes, seconds } = this._durationValue;
-
-    if (this.config.showDays && days && days > 0) {
-      parts.push(`${days} ${days === 1 ? 'day' : 'days'}`);
+    for (const { key, show } of UNITS) {
+      const value = this._durationValue[key];
+      // Days are skipped at zero; smaller units show their zero ("0 minutes")
+      const visible = key === 'days' ? !!value && value > 0 : value !== undefined && value >= 0;
+      if (this.config[show] && visible) {
+        parts.push(this.formatUnit(key, value as number));
+      }
     }
 
-    if (this.config.showHours && hours !== undefined && hours >= 0) {
-      parts.push(`${hours} ${hours === 1 ? 'hour' : 'hours'}`);
-    }
-
-    if (this.config.showMinutes && minutes !== undefined && minutes >= 0) {
-      parts.push(`${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`);
-    }
-
-    if (this.config.showSeconds && seconds !== undefined && seconds >= 0) {
-      parts.push(`${seconds} ${seconds === 1 ? 'second' : 'seconds'}`);
-    }
-
-    return parts.length > 0 ? parts.join(' ') : '0 minutes';
+    return parts.length > 0 ? parts.join(' ') : this.formatUnit('minutes', 0);
   }
 
   get totalMinutes(): number {
@@ -374,9 +420,6 @@ export class ChronicaDurationPickerComponent
   }
 
   get totalSeconds(): number {
-    if (!this._durationValue) return 0;
-
-    const { days = 0, hours = 0, minutes = 0, seconds = 0 } = this._durationValue;
-    return days * 24 * 60 * 60 + hours * 60 * 60 + minutes * 60 + seconds;
+    return this._durationValue ? this.calculateTotalSeconds(this._durationValue) : 0;
   }
 }

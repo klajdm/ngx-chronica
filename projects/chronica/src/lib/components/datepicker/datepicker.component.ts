@@ -162,7 +162,7 @@ export class ChronicaDatepickerComponent
       timestamp: Date.now(),
     });
 
-    this.liveAnnouncement = `${this.getDateLabel(validDay)} selected`;
+    this.announceSelected(this.getDateLabel(validDay));
     this.closePopup();
   }
 

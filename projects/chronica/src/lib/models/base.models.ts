@@ -27,6 +27,31 @@ export interface ChronicaBaseConfig {
 }
 
 /**
+ * Singular / plural forms of a duration unit. Forms are looked up by the CLDR plural
+ * category of the count (`Intl.PluralRules`), falling back to `other`.
+ */
+export interface ChronicaUnitNames {
+  one: string;
+  other: string;
+  few?: string;
+  many?: string;
+}
+
+/**
+ * Unit names used by the duration picker (summary text and preset buttons)
+ */
+export interface ChronicaDurationUnits {
+  day: ChronicaUnitNames;
+  hour: ChronicaUnitNames;
+  minute: ChronicaUnitNames;
+  second: ChronicaUnitNames;
+  /** Abbreviation used on preset buttons instead of the minute name (e.g. "min") */
+  minuteShort?: string;
+  /** Text between the number and the unit (default a space; use '' for CJK languages) */
+  separator?: string;
+}
+
+/**
  * Translatable UI labels for Chronica components
  */
 export interface ChronicaLocaleLabels {
@@ -70,6 +95,34 @@ export interface ChronicaLocaleLabels {
   previousMonth?: string;
   /** Next-month button label (optional, defaults to English) */
   nextMonth?: string;
+  /** Unit names for formatted durations and presets (optional, defaults to English) */
+  durationUnits?: ChronicaDurationUnits;
+  /** Duration summary label (optional, defaults to English) */
+  duration?: string;
+  /** Duration summary "total minutes" label (optional, defaults to English) */
+  totalMinutes?: string;
+  /** Duration summary "total seconds" label (optional, defaults to English) */
+  totalSeconds?: string;
+  /** Accessible name of the datepicker popup (optional, defaults to English) */
+  chooseDate?: string;
+  /** Accessible name of the date-range popup (optional, defaults to English) */
+  chooseDateRange?: string;
+  /** Accessible name of the date-time popup (optional, defaults to English) */
+  chooseDateTime?: string;
+  /** Accessible name of the date / time tab strip (optional, defaults to English) */
+  dateAndTime?: string;
+  /** Spoken after a date is chosen: "June 5, 2025 selected" (optional, defaults to English) */
+  selected?: string;
+  /** Appended to the accessible name of unavailable days (optional, defaults to English) */
+  disabled?: string;
+  /** Appended to the first day of a range (optional, defaults to English) */
+  startDate?: string;
+  /** Appended to the last day of a range (optional, defaults to English) */
+  endDate?: string;
+  /** Month dropdown accessible name (optional, defaults to English) */
+  selectMonth?: string;
+  /** Year dropdown accessible name (optional, defaults to English) */
+  selectYear?: string;
 }
 
 /**
@@ -95,6 +148,7 @@ export interface ChronicaLocale {
 /**
  * Event emitted by Chronica components
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- kept for backwards compatibility
 export interface ChronicaEvent<T = any> {
   /** Type of event */
   type: string;

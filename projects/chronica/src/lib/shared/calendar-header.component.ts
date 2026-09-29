@@ -20,6 +20,8 @@ export class ChronicaCalendarHeaderComponent {
   @Input() nextDisabled = false;
   @Input() previousLabel = 'Previous month';
   @Input() nextLabel = 'Next month';
+  @Input() monthLabel = 'Select month';
+  @Input() yearLabel = 'Select year';
   @Input() compact = false;
 
   readonly previous = output<void>();

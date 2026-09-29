@@ -15,36 +15,11 @@
 <ng-template #durationPickerTemplate>
   <div class="duration-picker-popup" [class]="colorThemeClass + ' ' + themeClass">
     <!-- Quick presets -->
-    @if (config.showMinutes || config.showHours) {
+    @if (presets.length) {
       <div class="duration-presets">
-        @if (config.showMinutes) {
-          <button type="button" class="preset-button" (click)="setQuickDuration('minutes', 15)">
-            15 min
-          </button>
-        }
-        @if (config.showMinutes) {
-          <button type="button" class="preset-button" (click)="setQuickDuration('minutes', 30)">
-            30 min
-          </button>
-        }
-        @if (config.showHours) {
-          <button type="button" class="preset-button" (click)="setQuickDuration('hours', 1)">
-            1 hour
-          </button>
-        }
-        @if (config.showHours) {
-          <button type="button" class="preset-button" (click)="setQuickDuration('hours', 2)">
-            2 hours
-          </button>
-        }
-        @if (config.showHours) {
-          <button type="button" class="preset-button" (click)="setQuickDuration('hours', 8)">
-            8 hours
-          </button>
-        }
-        @if (config.showDays) {
-          <button type="button" class="preset-button" (click)="setQuickDuration('days', 1)">
-            1 day
+        @for (preset of presets; track preset.label) {
+          <button type="button" class="preset-button" (click)="setQuickDuration(preset.unit, preset.value)">
+            {{ preset.label }}
           </button>
         }
       </div>
@@ -90,18 +65,18 @@
     @if (durationValue) {
       <div class="duration-summary">
         <div class="summary-item">
-          <span class="summary-label">Duration:</span>
+          <span class="summary-label">{{ getCurrentLocale().labels.duration ?? 'Duration' }}:</span>
           <span class="summary-value">{{ formattedDuration }}</span>
         </div>
         @if (totalMinutes > 0) {
           <div class="summary-item">
-            <span class="summary-label">Total minutes:</span>
+            <span class="summary-label">{{ getCurrentLocale().labels.totalMinutes ?? 'Total minutes' }}:</span>
             <span class="summary-value">{{ totalMinutes }}</span>
           </div>
         }
         @if (config.showSeconds && totalSeconds > 0) {
           <div class="summary-item">
-            <span class="summary-label">Total seconds:</span>
+            <span class="summary-label">{{ getCurrentLocale().labels.totalSeconds ?? 'Total seconds' }}:</span>
             <span class="summary-value">{{ totalSeconds }}</span>
           </div>
         }
