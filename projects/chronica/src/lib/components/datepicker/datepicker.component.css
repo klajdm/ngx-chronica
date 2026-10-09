@@ -25,20 +25,6 @@
   padding: var(--chronica-spacing-lg, 16px);
 }
 
-.chronica-action-button {
-  background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse, #fff);
-  border: none;
-  border-radius: var(--chronica-border-radius-md, 6px);
-  padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
-  font-size: var(--chronica-font-size-sm, 12px);
-  font-weight: var(--chronica-font-weight, 500);
-  cursor: pointer;
-  transition: var(--chronica-transition, all 0.2s ease);
-  outline: none;
-  min-width: 80px;
-}
-
 @media (max-width: 320px) {
   .chronica-datepicker-popup {
     width: 100%;

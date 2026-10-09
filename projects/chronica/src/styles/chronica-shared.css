@@ -20,47 +20,50 @@
   outline: none;
 }
 
-.chronica-action-button:hover {
-  background: var(--chronica-primary-hover);
+/* Action buttons: filled with the theme colour by default (`primary` is explicit),
+   `secondary` is the neutral variant. Hover colours always stay readable. */
+.chronica-action-button {
+  min-width: 80px;
+  padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
+  border: 1px solid var(--chronica-primary);
+  border-radius: var(--chronica-border-radius-md, 6px);
+  background: var(--chronica-primary);
+  color: var(--chronica-text-color-inverse, #fff);
+  font-size: var(--chronica-font-size-sm, 12px);
+  font-weight: var(--chronica-font-weight-medium, 500);
+  cursor: pointer;
+  transition: var(--chronica-transition, all 0.2s ease);
+  outline: none;
 }
 
-.chronica-action-button:focus {
+.chronica-action-button:hover:not(:disabled) {
+  background: var(--chronica-primary-hover);
+  border-color: var(--chronica-primary-hover);
+  color: var(--chronica-text-color-inverse, #fff);
+}
+
+.chronica-action-button:focus-visible {
   box-shadow: 0 0 0 3px var(--chronica-focus);
 }
 
-.chronica-action-button:active {
+.chronica-action-button:active:not(:disabled) {
   box-shadow: 0 1px 2px var(--chronica-focus);
 }
 
-.chronica-action-button {
-  padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
-  border: 1px solid var(--chronica-border-color);
-  border-radius: 6px;
-  font-size: var(--chronica-font-size-sm, 12px);
-  font-weight: var(--chronica-font-weight, 500);
-  cursor: pointer;
-  transition: var(--chronica-transition, all 0.2s ease);
+.chronica-action-button:disabled {
+  opacity: var(--chronica-disabled-opacity, 0.4);
+  cursor: not-allowed;
+}
+
+.chronica-action-button.secondary {
   background: var(--chronica-bg-color);
+  border-color: var(--chronica-border-color);
   color: var(--chronica-text-color);
 }
 
-.chronica-action-button:hover {
+.chronica-action-button.secondary:hover:not(:disabled) {
   background: var(--chronica-bg-hover);
-}
-
-.chronica-action-button.primary {
-  background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse);
-  border-color: var(--chronica-primary);
-}
-
-.chronica-action-button.primary:hover {
-  background: var(--chronica-primary-hover);
-  border-color: var(--chronica-primary-hover);
-}
-
-.chronica-action-button.secondary:hover {
-  background: var(--chronica-bg-hover);
+  border-color: var(--chronica-border-color);
   color: var(--chronica-text-color);
 }
 
@@ -123,7 +126,7 @@
   cursor: pointer;
 }
 
-.chronica-date.chronica-clickable:hover:not(.chronica-selected):not(.chronica-disabled) {
+.chronica-date.chronica-clickable:hover:not(.chronica-selected):not(.chronica-disabled):not(.chronica-start-date):not(.chronica-end-date) {
   background: var(--chronica-hover-background, #f3f4f6);
 }
 

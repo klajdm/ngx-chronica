@@ -66,25 +66,6 @@
   color: var(--chronica-text-color-light);
 }
 
-.chronica-action-button {
-  background: var(--chronica-primary);
-  color: var(--chronica-selected-text, white);
-  border: none;
-  border-radius: var(--chronica-button-border-radius, 6px);
-  padding: var(--chronica-button-padding-y, 8px) var(--chronica-button-padding-x, 16px);
-  font-size: var(--chronica-button-font-size, 12px);
-  font-weight: var(--chronica-button-font-weight, 500);
-  cursor: pointer;
-  transition: var(--chronica-button-transition, all 0.2s ease);
-  outline: none;
-  min-width: 80px;
-}
-
-.chronica-action-button:disabled {
-  opacity: var(--chronica-disabled-opacity);
-  cursor: not-allowed;
-}
-
 /* Calendar Grid */
 .chronica-calendar-grid {
   display: grid;

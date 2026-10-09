@@ -78,40 +78,18 @@
 
 .chronica-action-button {
   flex: 1;
-  padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
-  border: 1px solid var(--chronica-border-color, #e2e8f0);
-  border-radius: 6px;
-  font-size: var(--chronica-font-size-sm, 12px);
-  font-weight: var(--chronica-font-weight, 500);
-  cursor: pointer;
-  transition: var(--chronica-transition, all 0.2s ease);
-  background: var(--chronica-bg-color, #ffffff);
-  color: var(--chronica-text-color, #1f2937);
 }
 
-.chronica-action-button:hover {
-  background: var(--chronica-bg-hover, #f1f5f9);
-}
-
-.clear-button {
+/* Destructive secondary action: red text, filled red on hover */
+.chronica-action-button.clear-button {
   color: var(--chronica-error, #ef4444);
   border-color: var(--chronica-error, #ef4444);
 }
 
-.clear-button:hover {
+.chronica-action-button.clear-button:hover:not(:disabled) {
   background: var(--chronica-error, #ef4444);
+  border-color: var(--chronica-error, #ef4444);
   color: var(--chronica-text-color-inverse, #fff);
-}
-
-.confirm-button {
-  background: var(--chronica-primary-color, #3b82f6);
-  color: var(--chronica-text-color-inverse, #fff);
-  border-color: var(--chronica-primary-color, #3b82f6);
-}
-
-.confirm-button:hover {
-  background: var(--chronica-primary-hover-color, #2563eb);
-  border-color: var(--chronica-primary-hover-color, #2563eb);
 }
 
 /* Responsive Design */
