@@ -51,11 +51,6 @@
 
 /* Day names */
 /* Calendar grid */
-.chronica-date.chronica-start-date,
-.chronica-date.chronica-end-date {
-  border-radius: 50%;
-}
-
 .chronica-date.chronica-in-range {
   background: var(--chronica-primary-light, #dbeafe);
   color: var(--chronica-primary-dark, #1d4ed8);
@@ -66,6 +61,15 @@
   background: var(--chronica-primary-light, #dbeafe);
   color: var(--chronica-primary-dark, #1d4ed8);
   opacity: 0.7;
+  border-radius: 50%;
+}
+
+/* Range endpoints sit after the in-range styles so they always win */
+.chronica-date.chronica-start-date,
+.chronica-date.chronica-end-date {
+  background: var(--chronica-primary, #3b82f6);
+  color: var(--chronica-text-color-inverse, #fff) !important;
+  font-weight: var(--chronica-font-weight-semibold, 600);
   border-radius: 50%;
 }
 

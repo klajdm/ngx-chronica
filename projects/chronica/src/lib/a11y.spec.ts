@@ -148,3 +148,39 @@ describe('Accessibility: calendar grid semantics', () => {
     f.componentInstance.closePopup();
   });
 });
+
+describe('Date-range endpoint styling', () => {
+  afterEach(() => TestBed.inject(OverlayContainer).ngOnDestroy());
+
+  const bg = (el: Element) => getComputedStyle(el).backgroundColor;
+  const transparent = 'rgba(0, 0, 0, 0)';
+
+  function open(value: { startDate: Date | null; endDate: Date | null }) {
+    TestBed.configureTestingModule({ imports: [OverlayModule] });
+    const f = TestBed.createComponent(ChronicaDateRangeComponent);
+    f.componentInstance.initialMonth = 2;
+    f.componentInstance.initialYear = 2025;
+    f.componentInstance.writeValue(value);
+    f.detectChanges();
+    f.componentInstance.openPopup();
+    f.detectChanges();
+    const root = TestBed.inject(OverlayContainer).getContainerElement();
+    return { f, cell: (d: number) => root.querySelector(`[data-day="${d}"]`) as HTMLElement };
+  }
+
+  it('fills the start date even before an end date is chosen', () => {
+    const { f, cell } = open({ startDate: new Date(2025, 2, 10), endDate: null });
+    expect(bg(cell(10))).not.toBe(transparent);
+    expect(bg(cell(11))).toBe(transparent);
+    f.componentInstance.closePopup();
+  });
+
+  it('fills both endpoints with a stronger colour than the days between', () => {
+    const { f, cell } = open({ startDate: new Date(2025, 2, 10), endDate: new Date(2025, 2, 14) });
+    expect(bg(cell(10))).not.toBe(transparent);
+    expect(bg(cell(14))).toBe(bg(cell(10)));
+    expect(bg(cell(12))).not.toBe(transparent);
+    expect(bg(cell(12))).not.toBe(bg(cell(10)));
+    f.componentInstance.closePopup();
+  });
+});
