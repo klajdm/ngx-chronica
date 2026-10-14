@@ -87,6 +87,73 @@
         }
       </div>
 
+      <!-- Light / dark / system mode -->
+      <div class="relative mode-selector">
+        <button
+          type="button"
+          (click)="toggleModeDropdown()"
+          class="flex cursor-pointer items-center px-2 py-2 lg:px-3 text-gray-600 hover:text-gray-900 text-sm font-medium rounded-md hover:bg-gray-100 transition-colors"
+          [attr.aria-expanded]="isModeDropdownOpen()"
+          aria-haspopup="menu"
+          [attr.aria-label]="'Color mode, current: ' + modePreference() + (modePreference() === 'system' ? ' (' + resolvedMode() + ')' : '')"
+        >
+          @switch (modePreference()) {
+            @case ('light') {
+              <svg lucideSun class="w-5 h-5"></svg>
+            }
+            @case ('dark') {
+              <svg lucideMoon class="w-5 h-5"></svg>
+            }
+            @default {
+              <svg lucideMonitor class="w-5 h-5"></svg>
+            }
+          }
+        </button>
+
+        @if (isModeDropdownOpen()) {
+          <div
+            class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 py-2"
+            role="menu"
+            aria-label="Color mode options"
+          >
+            <div class="px-3 py-2 border-b border-gray-100">
+              <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Appearance</div>
+            </div>
+
+            @for (option of modeOptions; track option.value) {
+              <button
+                type="button"
+                (click)="selectMode(option.value)"
+                class="w-full cursor-pointer px-3 py-2 text-left hover:bg-gray-50 transition-colors flex items-center space-x-3"
+                [class.text-blue-600]="modePreference() === option.value"
+                [class.text-gray-700]="modePreference() !== option.value"
+                role="menuitemradio"
+                [attr.aria-checked]="modePreference() === option.value"
+              >
+                @switch (option.value) {
+                  @case ('light') {
+                    <svg lucideSun class="w-4 h-4 flex-shrink-0"></svg>
+                  }
+                  @case ('dark') {
+                    <svg lucideMoon class="w-4 h-4 flex-shrink-0"></svg>
+                  }
+                  @default {
+                    <svg lucideMonitor class="w-4 h-4 flex-shrink-0"></svg>
+                  }
+                }
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-medium">{{ option.label }}</div>
+                  <div class="text-xs text-gray-500 truncate">{{ option.description }}</div>
+                </div>
+                @if (modePreference() === option.value) {
+                  <svg lucideCheck class="w-4 h-4 flex-shrink-0"></svg>
+                }
+              </button>
+            }
+          </div>
+        }
+      </div>
+
       <!-- Support and GitHub Links (desktop only) -->
       <div class="hidden lg:flex items-center space-x-6">
         <!-- Support Link -->
