@@ -76,7 +76,7 @@
 
 .chronica-option.selected {
   background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse);
+  color: var(--chronica-selected-text, #fff);
   font-weight: 600;
 }
 

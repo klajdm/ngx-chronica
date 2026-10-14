@@ -203,7 +203,7 @@
 
 .chronica-month-cell.chronica-selected {
   background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse, #fff);
+  color: var(--chronica-selected-text, #fff);
   font-weight: 600;
 }
 
@@ -239,7 +239,7 @@
 
 .chronica-year-cell.chronica-selected {
   background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse, #fff);
+  color: var(--chronica-selected-text, #fff);
   font-weight: 600;
 }
 

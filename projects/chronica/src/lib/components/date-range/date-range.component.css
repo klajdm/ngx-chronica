@@ -68,7 +68,7 @@
 .chronica-date.chronica-start-date,
 .chronica-date.chronica-end-date {
   background: var(--chronica-primary, #3b82f6);
-  color: var(--chronica-text-color-inverse, #fff) !important;
+  color: var(--chronica-selected-text, #fff) !important;
   font-weight: var(--chronica-font-weight-semibold, 600);
   border-radius: 50%;
 }
@@ -112,7 +112,7 @@
 
 .chronica-clear-btn:hover {
   background: var(--chronica-error, #ef4444);
-  color: var(--chronica-text-color-inverse, #fff);
+  color: var(--chronica-selected-text, #fff);
 }
 
 .chronica-quick-select-btn:focus-visible {

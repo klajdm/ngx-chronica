@@ -95,7 +95,7 @@
 
 .date.selected {
   background: var(--chronica-primary-color, #3b82f6);
-  color: var(--chronica-text-color-inverse, #fff) !important;
+  color: var(--chronica-selected-text, #fff) !important;
   font-weight: 700;
 }
 

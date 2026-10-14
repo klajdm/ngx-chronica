@@ -28,7 +28,7 @@
   border: 1px solid var(--chronica-primary);
   border-radius: var(--chronica-border-radius-md, 6px);
   background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse, #fff);
+  color: var(--chronica-selected-text, #fff);
   font-size: var(--chronica-font-size-sm, 12px);
   font-weight: var(--chronica-font-weight-medium, 500);
   cursor: pointer;
@@ -39,7 +39,7 @@
 .chronica-action-button:hover:not(:disabled) {
   background: var(--chronica-primary-hover);
   border-color: var(--chronica-primary-hover);
-  color: var(--chronica-text-color-inverse, #fff);
+  color: var(--chronica-selected-text, #fff);
 }
 
 .chronica-action-button:focus-visible {
@@ -137,7 +137,7 @@
 
 .chronica-date.chronica-selected {
   background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse, #fff) !important;
+  color: var(--chronica-selected-text, #fff) !important;
   font-weight: var(--chronica-font-weight-bold, 700);
 }
 

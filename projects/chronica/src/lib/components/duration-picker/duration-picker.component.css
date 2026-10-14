@@ -34,7 +34,7 @@
 
 .preset-button:hover {
   background: var(--chronica-primary-color, #3b82f6);
-  color: var(--chronica-text-color-inverse, #fff);
+  color: var(--chronica-selected-text, #fff);
   border-color: var(--chronica-primary-color, #3b82f6);
 }
 
@@ -89,7 +89,7 @@
 .chronica-action-button.clear-button:hover:not(:disabled) {
   background: var(--chronica-error, #ef4444);
   border-color: var(--chronica-error, #ef4444);
-  color: var(--chronica-text-color-inverse, #fff);
+  color: var(--chronica-selected-text, #fff);
 }
 
 /* Responsive Design */
