@@ -193,34 +193,6 @@
       <app-code-preview [code]="codeSnippets.timeTracking" />
     </div>
 
-    <!-- Demo 7: Dark Theme -->
-    <div class="bg-gray-800 rounded-xl p-6 mb-8 shadow-md border border-gray-600">
-      <h3 class="text-xl font-semibold text-white mb-2">7. Dark Theme</h3>
-      <p class="text-gray-300 mb-5 leading-relaxed">
-        Modern dark theme for night-time applications.
-      </p>
-
-      <div class="mb-6 p-5 bg-gray-900 rounded-lg border border-gray-600">
-        <chronica-duration-picker
-          [(ngModel)]="darkDuration"
-          [config]="darkConfig()"
-          placeholder="Select duration (dark theme)"
-          (durationChange)="onDurationChange($event, 'Dark')"
-        ></chronica-duration-picker>
-
-        @if (darkDuration) {
-          <div class="py-3">
-            <strong class="text-gray-300">Selected: </strong>
-            <span class="text-gray-300">{{ formatDuration(darkDuration) }}</span
-            ><br />
-            <strong class="text-gray-300">Total Minutes: </strong>
-            <span class="text-gray-300">{{ getTotalMinutes(darkDuration) }}</span>
-          </div>
-        }
-      </div>
-
-      <app-code-preview [code]="codeSnippets.darkTheme" />
-    </div>
   </div>
 
   <!-- Configuration Options -->

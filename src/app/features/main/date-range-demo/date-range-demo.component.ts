@@ -144,13 +144,6 @@ export class DateRangeDemoComponent {
   placeholder="Select or use presets"
   (dateRangeChange)="onPresetRangeChanged($event)">
 </chronica-date-range>`,
-    darkTheme: `<chronica-date-range
-  [(ngModel)]="darkThemeRange"
-  [config]="{
-    theme: 'dark',
-    colorTheme: 'blue'
-  }">
-</chronica-date-range>`,
   } as const;
 
   private readonly _themeService = inject(ThemeService);
@@ -160,7 +153,7 @@ export class DateRangeDemoComponent {
   basicConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -170,7 +163,7 @@ export class DateRangeDemoComponent {
   restrictedConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -185,7 +178,7 @@ export class DateRangeDemoComponent {
   formConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -195,7 +188,7 @@ export class DateRangeDemoComponent {
   businessDaysConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       disabledDates: this.generateWeekendDates(),
     })
@@ -206,17 +199,7 @@ export class DateRangeDemoComponent {
   presetConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
-      colorTheme: this._themeService.currentTheme(),
-    })
-  );
-
-  // Dark theme date range
-  darkThemeRange: ChronicaDateRange = { startDate: null, endDate: null };
-  darkThemeConfig = computed(
-    (): ChronicaCalendarConfig => ({
-      ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'dark',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -239,10 +222,6 @@ export class DateRangeDemoComponent {
 
   onPresetRangeChanged(range: ChronicaDateRange): void {
     this.presetRange = range;
-  }
-
-  onDarkThemeRangeChanged(range: ChronicaDateRange): void {
-    this.darkThemeRange = range;
   }
 
   getDaysDifference(range: ChronicaDateRange): number {

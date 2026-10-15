@@ -52,7 +52,7 @@
           (dateSelected)="onCustomDateSelected($event)"
         >
           <div
-            class="inline-flex items-center px-4 py-2 bg-white text-zinc-800 rounded-lg cursor-pointer hover:bg-zinc-100 transition-colors shadow-sm"
+            class="inline-flex items-center px-4 py-2 bg-white text-gray-800 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors shadow-sm"
           >
             <svg lucideCalendar class="w-4 h-4 mr-2"></svg>
             {{
@@ -184,39 +184,9 @@
       <app-code-preview [code]="codeSnippets.formIntegration" />
     </div>
 
-    <!-- Demo 5: Dark Theme -->
-    <div class="bg-gray-800 rounded-xl p-6 mb-8 shadow-md border border-gray-600">
-      <h3 class="text-xl font-semibold text-white mb-2">5. Dark Theme</h3>
-      <p class="text-gray-300 mb-5 leading-relaxed">
-        Dark theme variant. Perfect for dark mode applications and night-time interfaces with
-        consistent styling.
-      </p>
-
-      <div class="mb-6 p-5 bg-gray-900 rounded-lg border border-gray-600">
-        <chronica-datepicker
-          [selectedDate]="darkThemeDate"
-          [config]="darkThemeConfig()"
-          [placeholder]="'Select date (dark theme)'"
-          (dateSelected)="onDarkThemeDateSelected($event)"
-        ></chronica-datepicker>
-
-        @if (darkThemeDate) {
-          <div class="py-3">
-            <strong class="text-gray-300">Selected Date: </strong>
-            <span class="text-gray-300">{{ darkThemeDate | date: 'mediumDate' }}</span
-            ><br />
-            <strong class="text-gray-300">Theme: </strong>
-            <span class="text-gray-300">Dark mode</span>
-          </div>
-        }
-      </div>
-
-      <app-code-preview [code]="codeSnippets.darkTheme" />
-    </div>
-
-    <!-- Demo 7: Popup Position -->
+    <!-- Demo 5: Popup Position -->
     <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
-      <h3 class="text-xl font-semibold text-gray-800 mb-2">7. Popup Position</h3>
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">5. Popup Position</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Control where the calendar popup appears relative to the trigger using the
         <code class="bg-gray-100 px-1 rounded text-sm font-mono">popupPosition</code> input.

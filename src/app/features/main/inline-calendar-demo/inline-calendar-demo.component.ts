@@ -87,14 +87,6 @@ export class InlineCalendarDemoComponent {
 
 // Component initialization
 preSelectedDate: Date | null = new Date();`,
-    darkMode: `<chronica-inline-calendar
-  [selectedDate]="darkModeSelectedDate"
-  [config]="{
-    theme: 'dark',
-    colorTheme: 'blue'
-  }"
-  (dateSelected)="onDarkModeSelected($event)">
-</chronica-inline-calendar>`,
     multiView: `<chronica-inline-calendar
   [selectedDate]="decadeViewSelectedDate"
   [config]="{
@@ -117,7 +109,7 @@ preSelectedDate: Date | null = new Date();`,
   basicConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -127,7 +119,7 @@ preSelectedDate: Date | null = new Date();`,
   compactConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       showTodayButton: false,
     })
@@ -138,7 +130,7 @@ preSelectedDate: Date | null = new Date();`,
   restrictedConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       minDate: new Date(2024, 0, 1),
       maxDate: new Date(2024, 11, 31),
@@ -150,7 +142,7 @@ preSelectedDate: Date | null = new Date();`,
   weekendDisabledConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       disabledDates: this.generateWeekendDates(),
     })
@@ -161,17 +153,7 @@ preSelectedDate: Date | null = new Date();`,
   preSelectedConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
-      colorTheme: this._themeService.currentTheme(),
-    })
-  );
-
-  // Dark mode calendar
-  darkModeSelectedDate: Date | null = null;
-  darkModeConfig = computed(
-    (): ChronicaCalendarConfig => ({
-      ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'dark',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -181,7 +163,7 @@ preSelectedDate: Date | null = new Date();`,
   decadeViewConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       minDate: new Date(2020, 0, 1),
       maxDate: new Date(2029, 11, 31),
@@ -210,10 +192,6 @@ preSelectedDate: Date | null = new Date();`,
 
   onPreSelectedDateSelected(date: Date): void {
     this.preSelectedDate = date;
-  }
-
-  onDarkModeSelected(date: Date): void {
-    this.darkModeSelectedDate = date;
   }
 
   onMonthChanged(event: { month: number; year: number }): void {

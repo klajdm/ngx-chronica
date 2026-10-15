@@ -23,7 +23,7 @@ export class GettingStartedComponent {
   exampleConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );

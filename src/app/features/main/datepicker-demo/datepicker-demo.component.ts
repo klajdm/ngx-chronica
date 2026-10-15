@@ -96,13 +96,6 @@ disabledDatesConfig = {
   name="appointmentDate"
   required>
 </chronica-datepicker>`,
-    darkTheme: `<chronica-datepicker
-  [selectedDate]="darkThemeDate"
-  [config]="{
-    theme: 'dark',
-    colorTheme: 'blue'
-  }">
-</chronica-datepicker>`,
     popupPosition: `<!-- Always open below the input -->
 <chronica-datepicker
   [(ngModel)]="date"
@@ -129,7 +122,7 @@ disabledDatesConfig = {
   defaultConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -139,7 +132,7 @@ disabledDatesConfig = {
   customConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -149,7 +142,7 @@ disabledDatesConfig = {
   restrictedConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       minDate: new Date(2024, 0, 1), // January 1, 2024
       maxDate: new Date(2024, 11, 31), // December 31, 2024
@@ -161,7 +154,7 @@ disabledDatesConfig = {
   formConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -171,7 +164,7 @@ disabledDatesConfig = {
   disabledDatesConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       disabledDates: [
         new Date(2024, 11, 25), // Christmas
@@ -181,22 +174,12 @@ disabledDatesConfig = {
     })
   );
 
-  // Dark theme datepicker
-  darkThemeDate: Date | null = null;
-  darkThemeConfig = computed(
-    (): ChronicaCalendarConfig => ({
-      ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'dark',
-      colorTheme: this._themeService.currentTheme(),
-    })
-  );
-
   // Popup position datepicker
   popupPositionDate: Date | null = null;
   popupTopConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -225,7 +208,4 @@ disabledDatesConfig = {
     this.disabledDatesSelected = date;
   }
 
-  onDarkThemeDateSelected(date: Date): void {
-    this.darkThemeDate = date;
-  }
 }

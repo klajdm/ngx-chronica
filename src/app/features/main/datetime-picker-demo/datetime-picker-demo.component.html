@@ -131,7 +131,7 @@
           (dateTimeChange)="onCustomTriggerDateTimeChanged($event)"
         >
           <div
-            class="inline-flex items-center px-4 py-2 bg-white text-zinc-800 rounded-lg cursor-pointer hover:bg-zinc-100 transition-colors shadow-sm"
+            class="inline-flex items-center px-4 py-2 bg-white text-gray-800 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors shadow-sm"
           >
             <svg lucideCalendarClock class="w-4 h-4 mr-2"></svg>
             {{
@@ -345,35 +345,6 @@
       <app-code-preview [code]="codeSnippets.partialSelection" />
     </div>
 
-    <!-- Demo 10: Dark Theme -->
-    <div class="bg-gray-800 rounded-xl p-6 mb-8 shadow-md border border-gray-600">
-      <h3 class="text-xl font-semibold text-white mb-2">10. Dark Theme</h3>
-      <p class="text-gray-300 mb-5 leading-relaxed">
-        Dark theme variant for datetime picker. Perfect for dark mode applications and night-time
-        interfaces with consistent styling across calendar and time controls.
-      </p>
-
-      <div class="mb-6 p-5 bg-gray-900 rounded-lg border border-gray-600">
-        <chronica-datetime-picker
-          [(ngModel)]="darkThemeDateTime"
-          [config]="darkThemeConfig()"
-          [placeholder]="'Select datetime (dark theme)'"
-          (dateTimeChange)="onDarkThemeDateTimeChanged($event)"
-        ></chronica-datetime-picker>
-
-        @if (darkThemeDateTime) {
-          <div class="py-3">
-            <strong class="text-gray-300">Selected DateTime: </strong>
-            <span class="text-gray-300">{{ formatDateTimeDisplay(darkThemeDateTime) }}</span
-            ><br />
-            <strong class="text-gray-300">Theme: </strong>
-            <span class="text-gray-300">Dark mode with unified styling</span>
-          </div>
-        }
-      </div>
-
-      <app-code-preview [code]="codeSnippets.darkTheme" />
-    </div>
   </div>
 
   <!-- Configuration Options -->

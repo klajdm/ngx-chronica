@@ -102,14 +102,6 @@ export class TimePickerDemoComponent {
     colorTheme: 'blue'
   }">
 </chronica-time-picker>`,
-    darkTheme: `<chronica-time-picker
-  [(ngModel)]="darkThemeTime"
-  [config]="{
-    theme: 'dark',
-    colorTheme: 'blue',
-    format24Hour: true
-  }">
-</chronica-time-picker>`,
   } as const;
 
   private readonly _themeService = inject(ThemeService);
@@ -119,7 +111,7 @@ export class TimePickerDemoComponent {
   basicConfig = computed(
     (): TimePickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       format24Hour: true,
       showSeconds: false,
@@ -131,7 +123,7 @@ export class TimePickerDemoComponent {
   twelveHourConfig = computed(
     (): TimePickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       format24Hour: false,
       showSeconds: false,
@@ -143,7 +135,7 @@ export class TimePickerDemoComponent {
   secondsConfig = computed(
     (): TimePickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       format24Hour: true,
       showSeconds: true,
@@ -155,7 +147,7 @@ export class TimePickerDemoComponent {
   restrictedConfig = computed(
     (): TimePickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       format24Hour: true,
       showSeconds: false,
@@ -169,7 +161,7 @@ export class TimePickerDemoComponent {
   formConfig = computed(
     (): TimePickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       format24Hour: false,
       showSeconds: false,
@@ -181,24 +173,12 @@ export class TimePickerDemoComponent {
   customStepConfig = computed(
     (): TimePickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       format24Hour: true,
       showSeconds: true,
       minuteStep: 15, // 15-minute intervals
       secondStep: 30, // 30-second intervals
-    })
-  );
-
-  // Dark theme
-  darkThemeTime: ChronicaTimeValue | null = null;
-  darkThemeConfig = computed(
-    (): TimePickerConfig => ({
-      ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'dark',
-      colorTheme: this._themeService.currentTheme(),
-      format24Hour: true,
-      showSeconds: false,
     })
   );
 
@@ -224,10 +204,6 @@ export class TimePickerDemoComponent {
 
   onCustomStepTimeChanged(time: ChronicaTimeValue | null): void {
     this.customStepTime = time;
-  }
-
-  onDarkThemeTimeChanged(time: ChronicaTimeValue | null): void {
-    this.darkThemeTime = time;
   }
 
   formatTimeDisplay(

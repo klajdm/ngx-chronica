@@ -142,13 +142,6 @@ export class DateTimePickerDemoComponent {
   }"
   (dateTimeChange)="onPartialDateTimeChanged($event)">
 </chronica-datetime-picker>`,
-    darkTheme: `<chronica-datetime-picker
-  [dateTimeValue]="darkThemeDateTime"
-  [config]="{
-    theme: 'dark',
-    colorTheme: 'blue'
-  }">
-</chronica-datetime-picker>`,
   } as const;
 
   private readonly _themeService = inject(ThemeService);
@@ -158,7 +151,7 @@ export class DateTimePickerDemoComponent {
   basicConfig = computed(
     (): DateTimePickerConfig => ({
       ...DEFAULT_DATETIME_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -168,7 +161,7 @@ export class DateTimePickerDemoComponent {
   twelveHourConfig = computed(
     (): DateTimePickerConfig => ({
       ...DEFAULT_DATETIME_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       timeConfig: { timeFormat: '12h', showSeconds: false },
     })
@@ -179,7 +172,7 @@ export class DateTimePickerDemoComponent {
   secondsConfig = computed(
     (): DateTimePickerConfig => ({
       ...DEFAULT_DATETIME_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       timeConfig: { timeFormat: '24h', showSeconds: true },
     })
@@ -190,7 +183,7 @@ export class DateTimePickerDemoComponent {
   customTriggerConfig = computed(
     (): DateTimePickerConfig => ({
       ...DEFAULT_DATETIME_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -200,7 +193,7 @@ export class DateTimePickerDemoComponent {
   restrictedConfig = computed(
     (): DateTimePickerConfig => ({
       ...DEFAULT_DATETIME_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       calendarConfig: { minDate: new Date(2024, 0, 1), maxDate: new Date(2024, 11, 31) },
     })
@@ -214,19 +207,9 @@ export class DateTimePickerDemoComponent {
   formConfig = computed(
     (): DateTimePickerConfig => ({
       ...DEFAULT_DATETIME_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       timeConfig: { timeFormat: '12h', showSeconds: false },
-    })
-  );
-
-  // Dark theme
-  darkThemeDateTime: DateTimeValue | null = null;
-  darkThemeConfig = computed(
-    (): DateTimePickerConfig => ({
-      ...DEFAULT_DATETIME_CONFIG,
-      theme: 'dark',
-      colorTheme: this._themeService.currentTheme(),
     })
   );
 
@@ -235,7 +218,7 @@ export class DateTimePickerDemoComponent {
   tabsConfig = computed(
     (): DateTimePickerConfig => ({
       ...DEFAULT_DATETIME_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       layout: 'tabs',
     })
@@ -246,7 +229,7 @@ export class DateTimePickerDemoComponent {
   separateInputsConfig = computed(
     (): DateTimePickerConfig => ({
       ...DEFAULT_DATETIME_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       showSeparateInputs: true,
     })
@@ -257,7 +240,7 @@ export class DateTimePickerDemoComponent {
   partialConfig = computed(
     (): DateTimePickerConfig => ({
       ...DEFAULT_DATETIME_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       requireBoth: false,
     })
@@ -297,10 +280,6 @@ export class DateTimePickerDemoComponent {
 
   onFormDateTimeChanged(dateTime: DateTimeValue): void {
     this.formSelectedDateTime = dateTime;
-  }
-
-  onDarkThemeDateTimeChanged(dateTime: DateTimeValue): void {
-    this.darkThemeDateTime = dateTime;
   }
 
   formatDateTimeDisplay(dateTime: DateTimeValue | null): string {

@@ -156,38 +156,10 @@
       </div>
     </div>
 
-    <!-- Demo 6: Dark Mode -->
-    <div class="bg-gray-800 rounded-xl p-6 mb-8 shadow-md border border-gray-600">
-      <h3 class="text-xl font-semibold text-white mb-2">6. Dark Mode</h3>
-      <p class="text-gray-300 mb-5 leading-relaxed">
-        Dark theme version with elegant dark styling. Perfect for dark mode interfaces and modern
-        applications that support multiple themes.
-      </p>
-
-      <div class="grid lg:grid-cols-2 gap-8">
-        <app-code-preview [code]="codeSnippets.darkMode" />
-
-        <div class="p-5 bg-gray-900 rounded-lg border border-gray-700">
-          <chronica-inline-calendar
-            [selectedDate]="darkModeSelectedDate"
-            [config]="darkModeConfig()"
-            (dateSelected)="onDarkModeSelected($event)"
-          ></chronica-inline-calendar>
-
-          @if (darkModeSelectedDate) {
-            <div class="py-3 text-gray-300">
-              <strong>Selected Date: </strong>
-              <span>{{ darkModeSelectedDate | date: 'mediumDate' }}</span>
-            </div>
-          }
-        </div>
-      </div>
-    </div>
-
-    <!-- Demo 7: Multi-View Navigation & Nav Guards -->
+    <!-- Demo 6: Multi-View Navigation & Nav Guards -->
     <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">
-        7. Multi-View Navigation &amp; Navigation Guards
+        6. Multi-View Navigation &amp; Navigation Guards
       </h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Click the <strong>month/year header button</strong> to cycle through three views:
