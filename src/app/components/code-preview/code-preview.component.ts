@@ -5,8 +5,8 @@ import { Component, input } from '@angular/core';
   standalone: true,
   imports: [],
   template: `
-    <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-      <pre class="text-gray-200 text-sm"><code [textContent]="code()"></code></pre>
+    <div class="bg-slate-950 rounded-lg p-4 overflow-x-auto">
+      <pre class="text-slate-200 text-sm"><code [textContent]="code()"></code></pre>
     </div>
   `,
 })
