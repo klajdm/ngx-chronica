@@ -24,13 +24,13 @@
     <!-- Theme Selector (always visible) and Desktop Links -->
     <div class="flex items-center lg:space-x-6">
       <!-- Theme Selector -->
-      <div class="relative theme-selector">
+      <div class="relative theme-selector hidden lg:block">
         <button
           (click)="toggleThemeDropdown()"
           class="flex cursor-pointer items-center space-x-2 px-2 py-2 lg:px-3 text-gray-600 hover:text-gray-900 text-sm font-medium rounded-md hover:bg-gray-100 transition-colors"
           [attr.aria-expanded]="isThemeDropdownOpen()"
           aria-haspopup="menu"
-          [attr.aria-label]="'Select color theme, current: ' + currentThemeOption().label"
+          [attr.aria-label]="'Select accent color, current: ' + currentThemeOption().label"
         >
           <svg lucidePaintBucket class="w-5 h-5"></svg>
 
@@ -49,11 +49,11 @@
           <div
             class="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 z-50 py-2"
             role="menu"
-            aria-label="Color theme options"
+            aria-label="Accent color options"
           >
             <div class="px-3 py-2 border-b border-gray-100">
               <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                Color Theme
+                Accent color
               </div>
             </div>
 
@@ -88,7 +88,7 @@
       </div>
 
       <!-- Light / dark / system mode -->
-      <div class="relative mode-selector">
+      <div class="relative mode-selector hidden lg:block">
         <button
           type="button"
           (click)="toggleModeDropdown()"

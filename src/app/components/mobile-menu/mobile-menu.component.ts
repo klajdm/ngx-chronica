@@ -1,9 +1,19 @@
-import { Component, EventEmitter, Output, OnInit, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Output, OnInit, OnDestroy, inject } from '@angular/core';
 import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { AppMenuItems } from '../models/menuItems';
-import { LucideX, LucideChevronDown, LucideExternalLink } from '@lucide/angular';
+import { ColorTheme, ThemeService } from '../../services/theme.service';
+import { ColorModePreference, ColorModeService } from '../../services/color-mode.service';
+import {
+  LucideX,
+  LucideChevronDown,
+  LucideExternalLink,
+  LucideCheck,
+  LucideSun,
+  LucideMoon,
+  LucideMonitor,
+} from '@lucide/angular';
 
 interface MenuItem {
   label: string;
@@ -14,13 +24,42 @@ interface MenuItem {
 @Component({
   selector: 'app-mobile-menu',
   templateUrl: './mobile-menu.component.html',
-  imports: [RouterModule, LucideX, LucideChevronDown, LucideExternalLink],
+  imports: [
+    RouterModule,
+    LucideX,
+    LucideChevronDown,
+    LucideExternalLink,
+    LucideCheck,
+    LucideSun,
+    LucideMoon,
+    LucideMonitor,
+  ],
 })
 export class MobileMenuComponent implements OnInit, OnDestroy {
   // Output event to close the mobile menu
   @Output() closeMenu = new EventEmitter<void>();
 
   menuItems: MenuItem[] = AppMenuItems.items;
+
+  // Appearance (light / dark / system) and accent color: inline here because the navbar menus are desktop-only
+  private readonly themeService = inject(ThemeService);
+  private readonly colorMode = inject(ColorModeService);
+  readonly accentOptions = this.themeService.themeOptions;
+  readonly currentAccent = this.themeService.currentTheme;
+  readonly modePreference = this.colorMode.preference;
+  readonly modeOptions: readonly { value: ColorModePreference; label: string }[] = [
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+    { value: 'system', label: 'System' },
+  ];
+
+  selectMode(preference: ColorModePreference): void {
+    this.colorMode.setPreference(preference);
+  }
+
+  selectAccent(theme: ColorTheme): void {
+    this.themeService.setTheme(theme);
+  }
 
   // track open/closed state for groups by label
   openGroups: Record<string, boolean> = {};
