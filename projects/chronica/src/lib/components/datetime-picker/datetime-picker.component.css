@@ -46,7 +46,7 @@
   text-align: center;
   font-size: 12px;
   font-weight: 600;
-  color: var(--chronica-primary-color, #3b82f6);
+  color: var(--chronica-primary, #3b82f6);
   text-transform: uppercase;
 }
 
@@ -90,11 +90,11 @@
 
 .date.today {
   font-weight: 700;
-  color: var(--chronica-primary-color, #3b82f6);
+  color: var(--chronica-primary, #3b82f6);
 }
 
 .date.selected {
-  background: var(--chronica-primary-color, #3b82f6);
+  background: var(--chronica-primary, #3b82f6);
   color: var(--chronica-selected-text, #fff) !important;
   font-weight: 700;
 }

@@ -79,4 +79,19 @@
 
   /* ── Status ───────────────────────────────────────────────────────────────── */
   --chronica-error: var(--mat-app-error, #ef4444);
+
+  /* ── Interaction & disabled states ────────────────────────────────────────── */
+  --chronica-primary-color: var(--mat-app-primary, #3b82f6);
+  --chronica-primary-hover-color: color-mix(in srgb, var(--mat-app-primary, #3b82f6) 85%, black);
+  --chronica-primary-color-alpha: color-mix(in srgb, var(--mat-app-primary, #3b82f6) 10%, transparent);
+  --chronica-bg-hover: var(--mat-app-surface-container-highest, var(--mat-app-surface-variant, #f3f4f6));
+  --chronica-bg-active: var(--mat-app-surface-container-high, var(--mat-app-surface-variant, #e5e7eb));
+  --chronica-bg-disabled: var(--mat-app-surface-container-low, #f9fafb);
+  --chronica-text-color-disabled: color-mix(in srgb, var(--mat-app-on-surface, #1f2937) 38%, transparent);
+  --chronica-border-color-disabled: color-mix(in srgb, var(--mat-app-outline-variant, #e5e7eb) 60%, transparent);
+
+  /* ── Elevation ────────────────────────────────────────────────────────────── */
+  --chronica-shadow-sm: 0 1px 2px color-mix(in srgb, var(--mat-app-shadow, #000) 18%, transparent);
+  --chronica-shadow-md: 0 2px 6px color-mix(in srgb, var(--mat-app-shadow, #000) 20%, transparent);
+  --chronica-shadow-lg: 0 4px 12px color-mix(in srgb, var(--mat-app-shadow, #000) 24%, transparent);
 }

@@ -31,14 +31,14 @@ The Angular ecosystem lacks robust, production-ready **Date & Time Picker** comp
 
 ## 📦 Components
 
-| Component          | Description                      | Use Case                            |
-| ------------------ | -------------------------------- | ----------------------------------- |
-| **DatePicker**     | Single date selection with popup | Forms, filters, date inputs         |
-| **DateRange**      | Start/end date selection         | Booking systems, reports, analytics |
-| **InlineCalendar** | Always-visible calendar with Month/Months/Year views | Dashboards, embedded calendars |
-| **TimePicker**     | Time selection (12h/24h)         | Appointments, schedules             |
-| **DateTimePicker** | Combined date + time             | Event scheduling, timestamps        |
-| **DurationPicker** | Time span selection              | Task estimation, timers             |
+| Component          | Description                                          | Use Case                            |
+| ------------------ | ---------------------------------------------------- | ----------------------------------- |
+| **DatePicker**     | Single date selection with popup                     | Forms, filters, date inputs         |
+| **DateRange**      | Start/end date selection                             | Booking systems, reports, analytics |
+| **InlineCalendar** | Always-visible calendar with Month/Months/Year views | Dashboards, embedded calendars      |
+| **TimePicker**     | Time selection (12h/24h)                             | Appointments, schedules             |
+| **DateTimePicker** | Combined date + time                                 | Event scheduling, timestamps        |
+| **DurationPicker** | Time span selection                                  | Task estimation, timers             |
 
 ## 🎯 Key Features
 
@@ -429,14 +429,14 @@ export class AppModule {}
 
 ## 🆕 What's New in v1.2.0
 
-- **DateTimePicker tabs layout** — `config = { layout: 'tabs' }` renders date and time in separate tabs with ARIA `tablist`/`tabpanel`
-- **DateTimePicker separate inputs** — `config = { showSeparateInputs: true }` shows side-by-side date and time trigger buttons
-- **DateTimePicker `requireBoth`** — `config = { requireBoth: false }` emits a value even when only date or time is selected
-- **InlineCalendar multi-view** — click the month/year header to cycle: Month → Months (12-month grid) → Year (decade grid)
-- **InlineCalendar nav guards** — prev/next arrows disabled when `minDate`/`maxDate` would be exceeded
-- **`popupPosition` input** — `'top'`, `'bottom'`, or `'auto'` (default) in DatePicker and DateTimePicker
-- **Bug fixes** — `selectThisWeek` firstDayOfWeek, range highlight endpoints, backdrop memory leaks, and more
-- **Accessibility** — `role="grid"`, `aria-selected`, `:focus-visible`, `prefers-reduced-motion`, high-contrast support
+- **DateTimePicker tabs layout** - `config = { layout: 'tabs' }` renders date and time in separate tabs with ARIA `tablist`/`tabpanel`
+- **DateTimePicker separate inputs** - `config = { showSeparateInputs: true }` shows side-by-side date and time trigger buttons
+- **DateTimePicker `requireBoth`** - `config = { requireBoth: false }` emits a value even when only date or time is selected
+- **InlineCalendar multi-view** - click the month/year header to cycle: Month → Months (12-month grid) → Year (decade grid)
+- **InlineCalendar nav guards** - prev/next arrows disabled when `minDate`/`maxDate` would be exceeded
+- **`popupPosition` input** - `'top'`, `'bottom'`, or `'auto'` (default) in DatePicker and DateTimePicker
+- **Bug fixes** - `selectThisWeek` firstDayOfWeek, range highlight endpoints, backdrop memory leaks, and more
+- **Accessibility** - `role="grid"`, `aria-selected`, `:focus-visible`, `prefers-reduced-motion`, high-contrast support
 
 ## 🤝 Contributing
 
