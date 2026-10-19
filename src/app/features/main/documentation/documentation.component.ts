@@ -10,6 +10,7 @@ import {
   LucideGraduationCap,
   LucideChevronDown,
 } from '@lucide/angular';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 
 interface FeatureCard {
   title: string;
@@ -69,6 +70,7 @@ interface UseCase {
 @Component({
   selector: 'app-documentation',
   imports: [
+    CodeBlockComponent,
     CommonModule,
     LucidePin,
     LucideCalendarDays,
@@ -557,34 +559,34 @@ export class DocumentationComponent {
   typeDefinitions: TypeDefinition[] = [
     {
       name: 'ChronicaTimeValue',
-      code: `<span class="text-purple-400">interface</span> <span class="text-blue-300">ChronicaTimeValue</span> {
-  <span class="text-cyan-300">hours</span>: <span class="text-blue-300">number</span>;      <span class="text-gray-500">// 0-23</span>
-  <span class="text-cyan-300">minutes</span>: <span class="text-blue-300">number</span>;    <span class="text-gray-500">// 0-59</span>
-  <span class="text-cyan-300">seconds</span>?: <span class="text-blue-300">number</span>;   <span class="text-gray-500">// 0-59 (optional)</span>
-  <span class="text-cyan-300">period</span>?: <span class="text-green-400">'AM'</span> | <span class="text-green-400">'PM'</span>; <span class="text-gray-500">// For 12h format</span>
+      code: `interface ChronicaTimeValue {
+  hours: number;      // 0-23
+  minutes: number;    // 0-59
+  seconds?: number;   // 0-59 (optional)
+  period?: 'AM' | 'PM'; // For 12h format
 }`,
     },
     {
       name: 'ChronicaDurationValue',
-      code: `<span class="text-purple-400">interface</span> <span class="text-blue-300">ChronicaDurationValue</span> {
-  <span class="text-cyan-300">days</span>?: <span class="text-blue-300">number</span>;
-  <span class="text-cyan-300">hours</span>?: <span class="text-blue-300">number</span>;
-  <span class="text-cyan-300">minutes</span>?: <span class="text-blue-300">number</span>;
-  <span class="text-cyan-300">seconds</span>?: <span class="text-blue-300">number</span>;
+      code: `interface ChronicaDurationValue {
+  days?: number;
+  hours?: number;
+  minutes?: number;
+  seconds?: number;
 }`,
     },
     {
       name: 'ChronicaDateRange',
-      code: `<span class="text-purple-400">interface</span> <span class="text-blue-300">ChronicaDateRange</span> {
-  <span class="text-cyan-300">startDate</span>: <span class="text-blue-300">Date</span> | <span class="text-orange-400">null</span>;
-  <span class="text-cyan-300">endDate</span>: <span class="text-blue-300">Date</span> | <span class="text-orange-400">null</span>;
+      code: `interface ChronicaDateRange {
+  startDate: Date | null;
+  endDate: Date | null;
 }`,
     },
     {
       name: 'ChronicaDateTimeValue',
-      code: `<span class="text-purple-400">interface</span> <span class="text-blue-300">ChronicaDateTimeValue</span> {
-  <span class="text-cyan-300">date</span>: <span class="text-blue-300">Date</span> | <span class="text-orange-400">null</span>;
-  <span class="text-cyan-300">time</span>: <span class="text-blue-300">ChronicaTimeValue</span> | <span class="text-orange-400">null</span>;
+      code: `interface ChronicaDateTimeValue {
+  date: Date | null;
+  time: ChronicaTimeValue | null;
 }`,
     },
   ];

@@ -9,13 +9,13 @@ import {
 import { ThemeService } from '../../../services/theme.service';
 import { KeyFeaturesComponent } from '../../../components/key-features/key-features.component';
 import { ConfigOptionsComponent, ConfigOption } from '../../../components/config-options/config-options.component';
-import { CodePreviewComponent } from '../../../components/code-preview/code-preview.component';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 import { LucideCheck } from '@lucide/angular';
 
 @Component({
   selector: 'app-inline-calendar-demo',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChronicaInlineCalendarComponent, KeyFeaturesComponent, ConfigOptionsComponent, CodePreviewComponent, LucideCheck],
+  imports: [CommonModule, FormsModule, ChronicaInlineCalendarComponent, KeyFeaturesComponent, ConfigOptionsComponent, CodeBlockComponent, LucideCheck],
   templateUrl: './inline-calendar-demo.component.html',
 })
 export class InlineCalendarDemoComponent {

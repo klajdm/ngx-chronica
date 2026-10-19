@@ -10,14 +10,14 @@
 
   <div class="mb-12">
     <!-- Demo 1: Basic Time Picker (24-hour) -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">1. Basic Time Picker (24-hour)</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Simple 24-hour time picker with hours and minutes. Click the input to open the time
         selection popup.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-time-picker
           [(ngModel)]="basicSelectedTime"
           [config]="basicConfig()"
@@ -36,18 +36,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.basic" />
+      <app-code-block [code]="codeSnippets.basic" />
     </div>
 
     <!-- Demo 2: 12-Hour Format with AM/PM -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">2. 12-Hour Format with AM/PM</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         12-hour format with AM/PM selection. Perfect for user-friendly time input in everyday
         applications.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-time-picker
           [(ngModel)]="twelveHourTime"
           [config]="twelveHourConfig()"
@@ -66,18 +66,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.twelveHour" />
+      <app-code-block [code]="codeSnippets.twelveHour" />
     </div>
 
     <!-- Demo 3: Time Picker with Seconds -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">3. Precision Time with Seconds</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Precise time selection including seconds. Useful for scheduling, time tracking, and
         scientific applications.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-time-picker
           [(ngModel)]="timeWithSeconds"
           [config]="secondsConfig()"
@@ -96,18 +96,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.withSeconds" />
+      <app-code-block [code]="codeSnippets.withSeconds" />
     </div>
 
     <!-- Demo 4: Time Range Restrictions -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">4. Business Hours Restrictions</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Restrict time selection to business hours or specific time ranges. Perfect for appointment
         booking systems.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-time-picker
           [(ngModel)]="restrictedTime"
           [config]="restrictedConfig()"
@@ -128,17 +128,17 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.businessHours" />
+      <app-code-block [code]="codeSnippets.businessHours" />
     </div>
 
     <!-- Demo 5: Form Integration -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">5. Form Integration</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Seamless integration with Angular forms using ngModel and ControlValueAccessor pattern.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <form #timeForm="ngForm">
           <label for="meetingTime" class="block text-sm font-medium text-gray-700 mb-2"
             >Meeting Time:</label
@@ -166,18 +166,18 @@
         </form>
       </div>
 
-      <app-code-preview [code]="codeSnippets.formIntegration" />
+      <app-code-block [code]="codeSnippets.formIntegration" />
     </div>
 
     <!-- Demo 6: Custom Step Intervals -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">6. Custom Step Intervals</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Customize minute and second intervals for specific use cases like appointment scheduling or
         time tracking.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-time-picker
           [(ngModel)]="customStepTime"
           [config]="customStepConfig()"
@@ -196,7 +196,7 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.customStep" />
+      <app-code-block [code]="codeSnippets.customStep" />
     </div>
 
   </div>

@@ -10,17 +10,17 @@
 
   <div class="mb-12">
     <!-- Demo 1: Basic Inline Calendar -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">1. Basic Inline Calendar</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Simple inline calendar with default blue theme. Always visible and ready for interaction
         without any popup overlay.
       </p>
 
-      <div class="grid lg:grid-cols-2 gap-8">
-        <app-code-preview [code]="codeSnippets.basic" />
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-8">
+        <app-code-block [code]="codeSnippets.basic" />
 
-        <div class="p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div class="p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200 flex flex-col items-center justify-center">
           <chronica-inline-calendar
             [selectedDate]="basicSelectedDate"
             [config]="basicConfig()"
@@ -39,17 +39,17 @@
     </div>
 
     <!-- Demo 2: Compact Version -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">2. Compact Version</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Compact version without the "Today" button for minimal space usage. Perfect for tight
         layouts and mobile interfaces.
       </p>
 
-      <div class="grid lg:grid-cols-2 gap-8">
-        <app-code-preview [code]="codeSnippets.compact" />
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-8">
+        <app-code-block [code]="codeSnippets.compact" />
 
-        <div class="p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div class="p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200 flex flex-col items-center justify-center">
           <chronica-inline-calendar
             [selectedDate]="compactSelectedDate"
             [config]="compactConfig()"
@@ -67,17 +67,17 @@
     </div>
 
     <!-- Demo 3: Date Range Restrictions -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">3. Date Range Restrictions</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Restrict date selection to a specific range. Dates outside the allowed range are disabled
         and cannot be selected.
       </p>
 
-      <div class="grid lg:grid-cols-2 gap-8">
-        <app-code-preview [code]="codeSnippets.dateRestrictions" />
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-8">
+        <app-code-block [code]="codeSnippets.dateRestrictions" />
 
-        <div class="p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div class="p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200 flex flex-col items-center justify-center">
           <chronica-inline-calendar
             [selectedDate]="restrictedSelectedDate"
             [config]="restrictedConfig()"
@@ -98,17 +98,17 @@
     </div>
 
     <!-- Demo 4: Weekend Disabled -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">4. Weekend Disabled</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Disable weekends for business applications where only weekdays are selectable. Perfect for
         scheduling work events.
       </p>
 
-      <div class="grid lg:grid-cols-2 gap-8">
-        <app-code-preview [code]="codeSnippets.weekendDisabled" />
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-8">
+        <app-code-block [code]="codeSnippets.weekendDisabled" />
 
-        <div class="p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div class="p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200 flex flex-col items-center justify-center">
           <chronica-inline-calendar
             [selectedDate]="weekendDisabledSelected"
             [config]="weekendDisabledConfig()"
@@ -129,17 +129,17 @@
     </div>
 
     <!-- Demo 5: Pre-selected Date -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">5. Pre-selected Date</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Calendar with today's date pre-selected. Useful for forms with default values and quick date
         selection workflows.
       </p>
 
-      <div class="grid lg:grid-cols-2 gap-8">
-        <app-code-preview [code]="codeSnippets.preSelected" />
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-8">
+        <app-code-block [code]="codeSnippets.preSelected" />
 
-        <div class="p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div class="p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200 flex flex-col items-center justify-center">
           <chronica-inline-calendar
             [selectedDate]="preSelectedDate"
             [config]="preSelectedConfig()"
@@ -157,7 +157,7 @@
     </div>
 
     <!-- Demo 6: Multi-View Navigation & Nav Guards -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">
         6. Multi-View Navigation &amp; Navigation Guards
       </h3>
@@ -170,10 +170,10 @@
         the example below restricts selection to the 2020s.
       </p>
 
-      <div class="grid lg:grid-cols-2 gap-8">
-        <app-code-preview [code]="codeSnippets.multiView" />
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-8">
+        <app-code-block [code]="codeSnippets.multiView" />
 
-        <div class="p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div class="p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200 flex flex-col items-center justify-center">
           <chronica-inline-calendar
             [selectedDate]="decadeViewSelectedDate"
             [config]="decadeViewConfig()"
@@ -198,8 +198,8 @@
   <app-config-options [options]="options" />
 
   <!-- Use Cases -->
-  <div class="grid md:grid-cols-2 gap-8 mb-6 lg:mb-12">
-    <div class="bg-green-50 rounded-lg p-6">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6 lg:mb-12">
+    <div class="bg-green-50 rounded-lg p-4 sm:p-6">
       <h2 class="text-xl font-semibold mb-4 text-green-900">Perfect For</h2>
       <ul class="space-y-2 text-sm text-green-800">
         <li class="flex items-center">

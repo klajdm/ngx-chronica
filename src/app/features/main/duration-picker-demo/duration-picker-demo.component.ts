@@ -10,13 +10,13 @@ import { DEFAULT_CALENDAR_CONFIG } from '../../../../../projects/chronica/src/li
 import { ThemeService } from '../../../services/theme.service';
 import { KeyFeaturesComponent } from '../../../components/key-features/key-features.component';
 import { ConfigOptionsComponent, ConfigOption } from '../../../components/config-options/config-options.component';
-import { CodePreviewComponent } from '../../../components/code-preview/code-preview.component';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 import { LucideCircleCheck, LucideCircleX } from '@lucide/angular';
 
 @Component({
   selector: 'app-duration-picker-demo',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChronicaDurationPickerComponent, KeyFeaturesComponent, ConfigOptionsComponent, CodePreviewComponent, LucideCircleCheck, LucideCircleX],
+  imports: [CommonModule, FormsModule, ChronicaDurationPickerComponent, KeyFeaturesComponent, ConfigOptionsComponent, CodeBlockComponent, LucideCircleCheck, LucideCircleX],
   templateUrl: './duration-picker-demo.component.html',
 })
 export class DurationPickerDemoComponent {

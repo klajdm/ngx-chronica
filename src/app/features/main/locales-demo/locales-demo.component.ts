@@ -11,19 +11,26 @@ import {
 } from '../../../../../projects/chronica/src/lib/models/index';
 import { ThemeService } from '../../../services/theme.service';
 import { KeyFeaturesComponent } from '../../../components/key-features/key-features.component';
-import { CodePreviewComponent } from '../../../components/code-preview/code-preview.component';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 
 @Component({
   selector: 'app-locales-demo',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChronicaInlineCalendarComponent, ChronicaDatepickerComponent, KeyFeaturesComponent, CodePreviewComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ChronicaInlineCalendarComponent,
+    ChronicaDatepickerComponent,
+    KeyFeaturesComponent,
+    CodeBlockComponent,
+  ],
   templateUrl: './locales-demo.component.html',
 })
 export class LocalesDemoComponent {
   protected readonly features: string[] = [
     '11 built-in locale configurations, zero setup',
     'Pass a string code or a full ChronicaLocale object',
-    'Dynamic locale switching — change at runtime',
+    'Dynamic locale switching - change at runtime',
     'Locale-aware date format in the input field',
     'Localized month and day names in the calendar grid',
     'Per-locale week-start day (Sunday vs Monday)',
@@ -100,17 +107,21 @@ const myLocale: ChronicaLocale = {
   switcherDate: Date | null = new Date();
   formatDemoDate: Date | null = new Date();
 
-  switcherConfig = computed((): ChronicaCalendarConfig => ({
-    ...DEFAULT_CALENDAR_CONFIG,
-    theme: this._themeService.resolvedMode(),
-    colorTheme: this._themeService.currentTheme(),
-  }));
+  switcherConfig = computed(
+    (): ChronicaCalendarConfig => ({
+      ...DEFAULT_CALENDAR_CONFIG,
+      theme: this._themeService.resolvedMode(),
+      colorTheme: this._themeService.currentTheme(),
+    })
+  );
 
-  formatConfig = computed((): ChronicaCalendarConfig => ({
-    ...DEFAULT_CALENDAR_CONFIG,
-    theme: this._themeService.resolvedMode(),
-    colorTheme: this._themeService.currentTheme(),
-  }));
+  formatConfig = computed(
+    (): ChronicaCalendarConfig => ({
+      ...DEFAULT_CALENDAR_CONFIG,
+      theme: this._themeService.resolvedMode(),
+      colorTheme: this._themeService.currentTheme(),
+    })
+  );
 
   setLocale(code: string): void {
     this.selectedLocaleCode.set(code);

@@ -13,7 +13,7 @@ import {
   ConfigOptionsComponent,
   ConfigOption,
 } from '../../../components/config-options/config-options.component';
-import { CodePreviewComponent } from '../../../components/code-preview/code-preview.component';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 import { LucideCircleCheck, LucideCircleX } from '@lucide/angular';
 
 @Component({
@@ -25,7 +25,7 @@ import { LucideCircleCheck, LucideCircleX } from '@lucide/angular';
     ChronicaDateRangeComponent,
     KeyFeaturesComponent,
     ConfigOptionsComponent,
-    CodePreviewComponent,
+    CodeBlockComponent,
     LucideCircleCheck,
     LucideCircleX,
   ],

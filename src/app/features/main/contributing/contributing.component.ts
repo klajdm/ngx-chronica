@@ -10,10 +10,12 @@ import {
   LucideBookOpen,
   LucideCheck,
 } from '@lucide/angular';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 
 @Component({
   selector: 'app-contributing',
   imports: [
+    CodeBlockComponent,
     LucideBug,
     LucideLightbulb,
     LucideFileText,

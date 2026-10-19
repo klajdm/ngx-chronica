@@ -55,34 +55,31 @@
   <!-- Quick Preview Section -->
   <div class="mb-6 lg:mb-12">
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Quick Preview</h2>
-    <div class="bg-gray-50 border border-gray-200 rounded-lg p-6 lg:p-8">
+    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 sm:p-6 lg:p-8">
       <!-- Code Example -->
-      <div class="bg-slate-950 rounded-lg p-4 overflow-x-auto">
-        <div class="text-xs text-slate-400 mb-2">./MyCalendar.component.ts</div>
-        <pre
-          class="text-sm"
-        ><code class="text-slate-100"><span class="text-purple-400">import</span> <span class="text-yellow-300">&#123;</span> Component <span class="text-yellow-300">&#125;</span> <span class="text-purple-400">from</span> <span class="text-green-400">'@angular/core'</span>;
-<span class="text-purple-400">import</span> <span class="text-yellow-300">&#123;</span> ChronicaInlineCalendarComponent <span class="text-yellow-300">&#125;</span> <span class="text-purple-400">from</span> <span class="text-green-400">'ngx-chronica'</span>;
+      <app-code-block
+        code="import { Component } from &#x27;@angular/core&#x27;;
+import { ChronicaInlineCalendarComponent } from &#x27;ngx-chronica&#x27;;
 
-<span class="text-blue-400">@Component</span>(<span class="text-yellow-300">&#123;</span>
-  <span class="text-cyan-300">selector</span>: <span class="text-green-400">'app-my-calendar'</span>,
-  <span class="text-cyan-300">standalone</span>: <span class="text-orange-400">true</span>,
-  <span class="text-cyan-300">imports</span>: [ChronicaInlineCalendarComponent],
-  <span class="text-cyan-300">template</span>: <span class="text-green-400">`
+@Component({
+  selector: &#x27;app-my-calendar&#x27;,
+  standalone: true,
+  imports: [ChronicaInlineCalendarComponent],
+  template: `
     &lt;chronica-inline-calendar
-      [selectedDate]="selected"
-      (dateSelected)="onDateSelected($event)"
+      [selectedDate]=&quot;selected&quot;
+      (dateSelected)=&quot;onDateSelected($event)&quot;
     /&gt;
-  `</span>
-<span class="text-yellow-300">&#125;</span>)
-<span class="text-purple-400">export class</span> <span class="text-blue-300">MyCalendarComponent</span> <span class="text-yellow-300">&#123;</span>
-  selected: <span class="text-blue-300">Date</span> | <span class="text-orange-400">null</span> = <span class="text-purple-400">new</span> <span class="text-blue-300">Date</span>();
+  `
+})
+export class MyCalendarComponent {
+  selected: Date | null = new Date();
 
-  <span class="text-blue-300">onDateSelected</span>(date: <span class="text-blue-300">Date</span>) <span class="text-yellow-300">&#123;</span>
-    <span class="text-cyan-300">console</span>.<span class="text-blue-300">log</span>(<span class="text-green-400">'Selected:'</span>, date);
-  <span class="text-yellow-300">&#125;</span>
-<span class="text-yellow-300">&#125;</span></code></pre>
-      </div>
+  onDateSelected(date: Date) {
+    console.log(&#x27;Selected:&#x27;, date);
+  }
+}"
+      />
 
       <!-- Calendar Preview -->
       <div class="flex justify-center mt-6">

@@ -7,11 +7,12 @@ import {
 } from '../../../../../projects/chronica/src/public-api';
 import { ThemeService } from '../../../services/theme.service';
 import { LucideCheck } from '@lucide/angular';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 
 @Component({
   selector: 'app-introduction',
   standalone: true,
-  imports: [ChronicaInlineCalendarComponent, DatePipe, LucideCheck],
+  imports: [CodeBlockComponent, ChronicaInlineCalendarComponent, DatePipe, LucideCheck],
   templateUrl: './introduction.component.html',
   styleUrls: ['./introduction.component.css'],
 })

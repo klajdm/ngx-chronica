@@ -11,7 +11,7 @@
 
   <div class="mb-12">
     <!-- Demo 1: Basic DateTime Picker (24-hour format) -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">
         1. Basic DateTime Picker (24-hour format)
       </h3>
@@ -20,7 +20,7 @@
         unified interface with side-by-side calendar and time controls.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-datetime-picker
           [(ngModel)]="basicSelectedDateTime"
           [config]="basicConfig()"
@@ -42,18 +42,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.basic" />
+      <app-code-block [code]="codeSnippets.basic" />
     </div>
 
     <!-- Demo 2: 12-Hour Format -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">2. 12-Hour Format with AM/PM</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         DateTime picker configured for 12-hour time format with AM/PM selector. Ideal for
         applications targeting users familiar with standard clock format.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-datetime-picker
           [(ngModel)]="twelveHourDateTime"
           [config]="twelveHourConfig()"
@@ -79,18 +79,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.twelveHour" />
+      <app-code-block [code]="codeSnippets.twelveHour" />
     </div>
 
     <!-- Demo 3: With Seconds Display -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">3. Precise Time with Seconds</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         DateTime picker with seconds precision for applications requiring exact timing. Includes
         additional time column for second selection with configurable step intervals.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-datetime-picker
           [(ngModel)]="dateTimeWithSeconds"
           [config]="secondsConfig()"
@@ -112,18 +112,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.withSeconds" />
+      <app-code-block [code]="codeSnippets.withSeconds" />
     </div>
 
     <!-- Demo 4: Custom Trigger Element -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">4. Custom Trigger Element</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Hide the default input and use any custom element as a trigger for the datetime picker
         popup. Perfect for integrating with custom designs and button styles.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-datetime-picker
           [(ngModel)]="customTriggerDateTime"
           [config]="customTriggerConfig()"
@@ -153,18 +153,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.customTrigger" />
+      <app-code-block [code]="codeSnippets.customTrigger" />
     </div>
 
     <!-- Demo 5: Date Restrictions -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">5. Date Restrictions</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         DateTime picker with date range restrictions. Limit selectable dates to specific periods for
         booking systems, appointment scheduling, or availability-based applications.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-datetime-picker
           [(ngModel)]="restrictedDateTime"
           [config]="restrictedConfig()"
@@ -185,18 +185,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.restrictions" />
+      <app-code-block [code]="codeSnippets.restrictions" />
     </div>
 
     <!-- Demo 6: Form Integration -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">6. Form Integration</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Seamless integration with Angular forms using ngModel and ControlValueAccessor pattern.
         Perfect for complex forms requiring datetime input with validation and data binding.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <form #datetimeForm="ngForm">
           <div class="space-y-4">
             <div>
@@ -251,11 +251,11 @@
         </form>
       </div>
 
-      <app-code-preview [code]="codeSnippets.formIntegration" />
+      <app-code-block [code]="codeSnippets.formIntegration" />
     </div>
 
     <!-- Demo 7: Tabs Layout -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">7. Tabs Layout</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Set <code class="bg-gray-100 px-1 rounded text-sm font-mono">layout: 'tabs'</code> to render
@@ -265,7 +265,7 @@
         screen reader support.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-datetime-picker
           [(ngModel)]="tabsDateTime"
           [config]="tabsConfig()"
@@ -281,11 +281,11 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.tabsLayout" />
+      <app-code-block [code]="codeSnippets.tabsLayout" />
     </div>
 
     <!-- Demo 8: Separate Inputs -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">8. Separate Inputs</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Set
@@ -293,7 +293,7 @@
         display distinct date and time trigger buttons side by side instead of one combined input.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-datetime-picker
           [(ngModel)]="separateInputsDateTime"
           [config]="separateInputsConfig()"
@@ -309,11 +309,11 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.separateInputs" />
+      <app-code-block [code]="codeSnippets.separateInputs" />
     </div>
 
     <!-- Demo 9: Optional Date-Only / Time-Only (requireBoth: false) -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">
         9. Partial Selection (requireBoth: false)
       </h3>
@@ -326,7 +326,7 @@
         fields.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-datetime-picker
           [(ngModel)]="partialDateTime"
           [config]="partialConfig()"
@@ -342,7 +342,7 @@
         </div>
       </div>
 
-      <app-code-preview [code]="codeSnippets.partialSelection" />
+      <app-code-block [code]="codeSnippets.partialSelection" />
     </div>
 
   </div>
