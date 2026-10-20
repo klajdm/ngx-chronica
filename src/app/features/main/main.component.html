@@ -20,7 +20,7 @@
     <!-- Main Content Column -->
     <div #scrollContainer class="flex-1 overflow-auto" (scroll)="onContentScroll($event)">
       <!-- Scrollable main content -->
-      <main id="main-content" tabindex="-1" class="p-4 lg:p-6 max-w-4xl min-h-screen mx-auto focus:outline-none">
+      <main id="main-content" tabindex="-1" class="px-3 py-4 lg:p-6 max-w-4xl min-h-screen mx-auto focus:outline-none">
         <router-outlet></router-outlet>
       </main>
 
@@ -48,7 +48,7 @@
 
       <!-- panel with slide animation -->
       <aside
-        class="relative z-50 w-64 max-w-full h-full bg-white shadow-xl transform transition-transform duration-300 ease-in-out"
+        class="relative z-50 w-72 max-w-full h-full bg-white shadow-xl transform transition-transform duration-300 ease-in-out"
         [class.-translate-x-full]="!mobileDrawerOpen"
         [class.translate-x-0]="mobileDrawerOpen"
       >
