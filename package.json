@@ -9,6 +9,10 @@
     "LICENSE"
   ],
   "scripts": {
+    "search-index": "node scripts/build-search-index.mjs",
+    "prebuild": "npm run search-index",
+    "prestart": "npm run search-index",
+    "start": "ng serve chronica-demo",
     "build": "ng build chronica-demo --configuration=production",
     "build:lib": "ng build chronica",
     "build:lib:watch": "ng build chronica --watch",

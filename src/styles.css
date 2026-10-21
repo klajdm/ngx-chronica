@@ -182,3 +182,36 @@ button:disabled,
  	transform: none;
  	background-position: 0% 0%;
 }
+
+/* Section links added to every h2/h3 by OutlineService */
+main h2[id],
+main h3[id] {
+  scroll-margin-top: 1rem;
+}
+
+.heading-anchor {
+  margin-left: 0.5rem;
+  color: var(--color-gray-500);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+h2:hover > .heading-anchor,
+h3:hover > .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .heading-anchor {
+    opacity: 0.5;
+  }
+}
+
+/* One visible focus style for everything keyboard-reachable */
+:focus-visible {
+  outline: 2px solid var(--color-blue-500);
+  outline-offset: 2px;
+}

@@ -2,6 +2,7 @@ import { Component, EventEmitter, Output, signal, inject, HostListener } from '@
 
 import { RouterModule } from '@angular/router';
 import { ThemeService, ColorTheme } from '../../services/theme.service';
+import { SearchService } from '../../services/search.service';
 import { ColorModeService, ColorModePreference } from '../../services/color-mode.service';
 import {
   LucideMenu,
@@ -12,6 +13,7 @@ import {
   LucideSun,
   LucideMoon,
   LucideMonitor,
+  LucideSearch,
 } from '@lucide/angular';
 
 @Component({
@@ -27,12 +29,14 @@ import {
     LucideSun,
     LucideMoon,
     LucideMonitor,
+    LucideSearch,
   ],
   templateUrl: './header.component.html',
 })
 export class HeaderComponent {
   private readonly themeService = inject(ThemeService);
   private readonly colorMode = inject(ColorModeService);
+  protected readonly search = inject(SearchService);
 
   // Output event for mobile menu toggle
   @Output() toggleMobileMenu = new EventEmitter<void>();

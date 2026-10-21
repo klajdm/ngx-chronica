@@ -4,6 +4,7 @@
   class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-gray-900 focus:shadow-lg"
   >Skip to main content</a
 >
+<app-search-palette></app-search-palette>
 <div class="h-screen bg-white flex flex-col">
   <!-- Header at the very top -->
   <header class="z-40 shadow-sm border-b border-gray-200">
@@ -20,9 +21,15 @@
     <!-- Main Content Column -->
     <div #scrollContainer class="flex-1 overflow-auto" (scroll)="onContentScroll($event)">
       <!-- Scrollable main content -->
-      <main id="main-content" tabindex="-1" class="px-3 py-4 lg:p-6 max-w-4xl min-h-screen mx-auto focus:outline-none">
-        <router-outlet></router-outlet>
-      </main>
+      <div class="mx-auto flex max-w-[78rem] justify-center xl:gap-8 xl:px-6">
+        <main #mainContent id="main-content" tabindex="-1" class="px-3 py-4 lg:p-6 w-full min-w-0 max-w-4xl min-h-screen focus:outline-none">
+          <router-outlet></router-outlet>
+          <app-page-nav></app-page-nav>
+        </main>
+        <aside class="hidden xl:block w-56 shrink-0 py-6" aria-label="Page outline">
+          <app-page-outline class="sticky top-6 block"></app-page-outline>
+        </aside>
+      </div>
 
       <!-- Footer (scrolls with content)-->
       <footer class="border-t border-gray-200">

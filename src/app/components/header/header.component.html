@@ -23,6 +23,19 @@
 
     <!-- Theme Selector (always visible) and Desktop Links -->
     <div class="flex items-center lg:space-x-6">
+      <!-- Search (Ctrl/Cmd + K) -->
+      <button
+        type="button"
+        (click)="search.open()"
+        class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 lg:border lg:border-gray-300 lg:px-3"
+        aria-label="Search the documentation (Ctrl or Command plus K)"
+        aria-keyshortcuts="Control+K Meta+K"
+      >
+        <svg lucideSearch class="h-5 w-5" aria-hidden="true"></svg>
+        <span class="hidden lg:inline">Search</span>
+        <kbd class="hidden rounded border border-gray-300 px-1.5 text-xs text-gray-500 lg:inline">Ctrl K</kbd>
+      </button>
+
       <!-- Theme Selector -->
       <div class="relative theme-selector hidden lg:block">
         <button
