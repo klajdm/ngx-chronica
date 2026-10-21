@@ -52,7 +52,7 @@ function escapeHtml(text: string): string {
   template: `
     <div class="code-block relative my-4 rounded-lg border border-slate-800 bg-slate-950 text-slate-200">
       @if (title()) {
-        <div class="flex h-10 items-center border-b border-slate-800 px-4 pr-24 text-xs font-medium text-slate-400">{{ title() }}</div>
+        <div class="flex h-10 items-center border-b border-slate-800 px-4 text-xs font-medium text-slate-400">{{ title() }}</div>
       }
       <button
         type="button"
@@ -72,7 +72,6 @@ export class CodeBlockComponent implements OnDestroy {
   readonly code = input.required<string>();
   readonly language = input<CodeLanguage>('auto');
   readonly title = input<string>('');
-
   readonly copied = signal(false);
 
   protected readonly html = computed(() => {
