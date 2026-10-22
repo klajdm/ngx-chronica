@@ -69,6 +69,10 @@
 }
 
 .chronica-input-icon {
+  /* inline-flex + zero line-height: the surrounding text strut must not push the svg off-centre */
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
   color: var(--chronica-text-color-light, #6b7280);
   flex-shrink: 0;
   margin-left: var(--chronica-spacing-xs, 4px);
