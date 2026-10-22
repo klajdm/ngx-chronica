@@ -43,6 +43,19 @@ export class AppComponent {
 
     this.meta.updateTag({ property: 'og:url', content: canonicalUrl });
     this.meta.updateTag({ property: 'twitter:url', content: canonicalUrl });
+    // page specific description and social preview text
+    const leaf = this.deepest(this.router.routerState.snapshot.root);
+    const description = leaf.data['description'] as string | undefined;
+    const title = typeof leaf.routeConfig?.title === 'string' ? leaf.routeConfig.title : undefined;
+    if (description && !isNotFound) {
+      this.meta.updateTag({ name: 'description', content: description });
+      this.meta.updateTag({ property: 'og:description', content: description });
+      this.meta.updateTag({ property: 'twitter:description', content: description });
+    }
+    if (title) {
+      this.meta.updateTag({ property: 'og:title', content: title });
+      this.meta.updateTag({ property: 'twitter:title', content: title });
+    }
     this.meta.updateTag({ name: 'robots', content: isNotFound ? 'noindex, follow' : 'index, follow' });
   }
 
