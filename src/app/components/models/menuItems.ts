@@ -24,6 +24,7 @@ export class AppMenuItems {
         children: [
           { label: 'Contributing', route: '/development/contributing' },
           { label: 'Code of Conduct', route: '/development/code-of-conduct' },
+          { label: 'Changelog', route: '/changelog' },
         ],
       },
       { label: 'License', route: '/license' },

@@ -53,7 +53,11 @@
             "index": "src/index.html",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
-            "assets": ["src/assets", { "glob": "**/*", "input": "src/public" }],
+            "assets": [
+              "src/assets",
+              { "glob": "**/*", "input": "src/public" },
+              { "glob": "CHANGELOG.md", "input": ".", "output": "assets" }
+            ],
             "styles": ["src/styles.css"],
             "scripts": [],
             "browser": "src/main.ts"
