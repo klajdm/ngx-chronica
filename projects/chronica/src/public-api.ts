@@ -13,6 +13,9 @@ export * from './lib/components/duration-picker/duration-picker.component';
 // Model exports - New organized structure
 export * from './lib/models/index';
 
+// App-wide defaults
+export * from './lib/shared/chronica-defaults';
+
 // Utilities
 export * from './lib/utils/calendar.utils';
 export * from './lib/utils/time.utils';

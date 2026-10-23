@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Directive, Input, inject } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 import { ChronicaBaseConfig, ChronicaLocale, CHRONICA_LOCALES } from '../models';
 import { ChronicaStyleLoader } from './chronica-styles';
+import { CHRONICA_DEFAULTS, ChronicaGlobalDefaults } from './chronica-defaults';
 
 /**
  * Behaviour shared by every Chronica component: shared stylesheet registration,
@@ -9,7 +10,10 @@ import { ChronicaStyleLoader } from './chronica-styles';
  */
 @Directive()
 export abstract class ChronicaFormControlBase<T> implements ControlValueAccessor {
-  @Input() locale: ChronicaLocale | string = 'en-US';
+  /** App-wide defaults from `provideChronica()`, if any */
+  protected readonly globalDefaults: ChronicaGlobalDefaults | null = inject(CHRONICA_DEFAULTS, { optional: true });
+
+  @Input() locale: ChronicaLocale | string = this.globalDefaults?.locale ?? 'en-US';
   @Input() disabled = false;
 
   /** Every component exposes a config that extends the base config */
@@ -38,6 +42,18 @@ export abstract class ChronicaFormControlBase<T> implements ControlValueAccessor
   setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
     this.cdr.markForCheck();
+  }
+
+  /** A component's built-in default config, with the app-wide defaults layered on top of it */
+  protected layerOverDefaults<C extends ChronicaBaseConfig>(libraryDefault: C): C {
+    const global = this.globalDefaults?.config;
+    return global ? ({ ...libraryDefault, ...global } as C) : libraryDefault;
+  }
+
+  /** A config passed by the consumer: app-wide defaults only fill the keys it leaves out */
+  protected layerUnderConfig<C extends ChronicaBaseConfig>(config: C): C {
+    const global = this.globalDefaults?.config;
+    return global && config ? ({ ...global, ...config } as C) : config;
   }
 
   getCurrentLocale(): ChronicaLocale {

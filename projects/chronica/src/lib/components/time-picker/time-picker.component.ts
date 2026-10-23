@@ -64,13 +64,19 @@ export class ChronicaTimePickerComponent
   extends ChronicaFormControlBase<ChronicaTimeValue>
   implements OnInit, OnChanges, Validator
 {
-  @Input() config: TimePickerConfig = {
+  @Input() set config(value: TimePickerConfig) {
+    this._config = this.layerUnderConfig(value);
+  }
+  get config(): TimePickerConfig {
+    return this._config;
+  }
+  private _config: TimePickerConfig = this.layerOverDefaults({
     ...DEFAULT_TIME_CONFIG,
     format24Hour: true,
     showSeconds: false,
     minuteStep: 1,
     secondStep: 1,
-  };
+  });
   @Input() placeholder = 'Select time';
   @Input() required = false;
   @Input() minTime: ChronicaTimeValue | null = null;

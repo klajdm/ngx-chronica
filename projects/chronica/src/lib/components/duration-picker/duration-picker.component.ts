@@ -125,7 +125,13 @@ export class ChronicaDurationPickerComponent
   extends ChronicaFormControlBase<ChronicaDurationValue>
   implements OnInit, OnChanges, Validator
 {
-  @Input() config: DurationPickerConfig = {
+  @Input() set config(value: DurationPickerConfig) {
+    this._config = this.layerUnderConfig(value);
+  }
+  get config(): DurationPickerConfig {
+    return this._config;
+  }
+  private _config: DurationPickerConfig = this.layerOverDefaults({
     ...DEFAULT_CHRONICA_CONFIG,
     showDays: false,
     showHours: true,
@@ -140,7 +146,7 @@ export class ChronicaDurationPickerComponent
     stepMinutes: 1,
     stepSeconds: 1,
     allowZero: true,
-  };
+  });
 
   @Input() placeholder = 'Select duration';
   @Input() required = false;

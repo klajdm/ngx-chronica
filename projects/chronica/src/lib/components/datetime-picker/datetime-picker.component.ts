@@ -56,7 +56,13 @@ export class ChronicaDateTimePickerComponent
   extends ChronicaCalendarBase<ChronicaDateTimeValue>
   implements OnInit, OnChanges
 {
-  @Input() config: ChronicaDateTimeConfig = DEFAULT_DATETIME_CONFIG;
+  @Input() set config(value: ChronicaDateTimeConfig) {
+    this._config = this.layerUnderConfig(value);
+  }
+  get config(): ChronicaDateTimeConfig {
+    return this._config;
+  }
+  private _config: ChronicaDateTimeConfig = this.layerOverDefaults(DEFAULT_DATETIME_CONFIG);
   @Input() placeholder = 'Select date and time';
   @Input() required = false;
   @Input() hideInput = false;
