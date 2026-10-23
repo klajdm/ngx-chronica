@@ -40,7 +40,13 @@ export class ChronicaInlineCalendarComponent
   implements OnInit, OnChanges
 {
   @Input() selectedDate: Date | null = null;
-  @Input() config: ChronicaCalendarConfig = DEFAULT_CALENDAR_CONFIG;
+  @Input() set config(value: ChronicaCalendarConfig) {
+    this._config = this.layerUnderConfig(value);
+  }
+  get config(): ChronicaCalendarConfig {
+    return this._config;
+  }
+  private _config: ChronicaCalendarConfig = this.layerOverDefaults(DEFAULT_CALENDAR_CONFIG);
 
   readonly dateSelected = output<Date>();
   readonly monthChanged = output<{ month: number; year: number }>();
@@ -87,6 +93,12 @@ export class ChronicaInlineCalendarComponent
     setTimeout(() => {
       (this.hostRef.nativeElement.querySelector(`[data-date="${key}"]`) as HTMLElement | null)?.focus();
     });
+  }
+
+  /** ISO week of a row of dates; the middle column decides when a row spans two weeks */
+  inlineWeekNumber(week: ChronicaDate[]): number | null {
+    const date = week[3]?.date ?? week[0]?.date;
+    return date ? ChronicaCalendarUtils.getISOWeek(date) : null;
   }
 
   private updateSelectedDate(): void {

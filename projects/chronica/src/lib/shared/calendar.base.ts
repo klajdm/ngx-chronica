@@ -148,6 +148,30 @@ export abstract class ChronicaCalendarBase<T> extends ChronicaFormControlBase<T>
   private weekRowsCache: { key: string; rows: (number | null)[][] } | null = null;
 
   /** The visible month as rows of 7 cells (`null` = padding), for `role="row"` markup */
+  get showWeekNumbers(): boolean {
+    return !!this.calendarConfig().showWeekNumbers;
+  }
+
+  get weekNumberHeader(): string {
+    return this.getCurrentLocale().labels.weekNumber ?? 'Wk';
+  }
+
+  /** ISO week of a row of the month grid. A row can span two ISO weeks, so the middle column decides. */
+  weekNumberOf(row: (number | null)[]): number | null {
+    const index = row.findIndex((day) => day !== null);
+    if (index < 0) return null;
+    const { year, month } = this.currentMonth;
+    return ChronicaCalendarUtils.getISOWeek(new Date(year, month, (row[index] as number) + (3 - index)));
+  }
+
+  get weekWord(): string {
+    return this.getCurrentLocale().labels.week ?? 'Week';
+  }
+
+  weekNumberLabel(week: number | null): string {
+    return `${this.weekWord} ${week}`;
+  }
+
   get weekRows(): (number | null)[][] {
     const { year, month } = this.currentMonth;
     const offset = this.getFirstDayOffset().length;

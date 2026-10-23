@@ -146,3 +146,23 @@
   cursor: not-allowed;
   color: var(--chronica-text-color-muted, #9ca3af);
 }
+
+/* ==== Week numbers (config.showWeekNumbers) ==== */
+/* !important: the inline calendar and datetime picker size their grid in component styles */
+.chronica-has-weeks {
+  grid-template-columns: var(--chronica-week-number-width, 2rem) repeat(7, 1fr) !important;
+}
+
+.chronica-week-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--chronica-font-size-sm, 12px);
+  color: var(--chronica-text-color-muted, #9ca3af);
+  font-variant-numeric: tabular-nums;
+}
+
+.chronica-week-number-head {
+  font-weight: var(--chronica-font-weight-semibold, 600);
+  text-transform: uppercase;
+}

@@ -60,9 +60,12 @@
 
     <!-- Month view: Calendar Grid -->
     @if (currentView === 'month') {
-      <div class="chronica-calendar-grid" role="grid" [attr.aria-label]="gridLabel">
+      <div class="chronica-calendar-grid" [class.chronica-has-weeks]="showWeekNumbers" role="grid" [attr.aria-label]="gridLabel">
         <!-- Day Headers -->
         <div class="chronica-grid-row" role="row">
+          @if (showWeekNumbers) {
+            <div class="chronica-week-number chronica-week-number-head" role="columnheader" [attr.aria-label]="weekWord">{{ weekNumberHeader }}</div>
+          }
           @for (dayName of dayNames; track dayName) {
             <div class="chronica-day-header" role="columnheader">
               {{ dayName }}
@@ -72,6 +75,9 @@
         <!-- Calendar Dates -->
         @for (week of currentMonth.weeks; track week) {
           <div class="chronica-grid-row" role="row">
+            @if (showWeekNumbers) {
+              <div class="chronica-week-number" role="rowheader" [attr.aria-label]="weekNumberLabel(inlineWeekNumber(week))">{{ inlineWeekNumber(week) }}</div>
+            }
           @for (date of week; track date) {
             <button
               type="button"

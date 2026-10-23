@@ -80,8 +80,11 @@
     (yearChange)="changeYear($event)"
   />
 
-  <div class="calendar-grid" role="grid" [attr.aria-label]="gridLabel">
+  <div class="calendar-grid" [class.chronica-has-weeks]="showWeekNumbers" role="grid" [attr.aria-label]="gridLabel">
     <div class="chronica-grid-row" role="row">
+      @if (showWeekNumbers) {
+        <div class="chronica-week-number chronica-week-number-head" role="columnheader" [attr.aria-label]="weekWord">{{ weekNumberHeader }}</div>
+      }
       @for (dayName of dayNames; track dayName) {
         <div class="day-name" role="columnheader">{{ dayName }}</div>
       }
@@ -89,6 +92,9 @@
 
     @for (week of weekRows; track $index) {
       <div class="chronica-grid-row" role="row">
+        @if (showWeekNumbers) {
+          <div class="chronica-week-number" role="rowheader" [attr.aria-label]="weekNumberLabel(weekNumberOf(week))">{{ weekNumberOf(week) }}</div>
+        }
         @for (day of week; track $index) {
           @if (day === null) {
             <div class="date empty" role="gridcell" aria-hidden="true"></div>

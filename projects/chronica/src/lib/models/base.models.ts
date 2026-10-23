@@ -83,6 +83,10 @@ export interface ChronicaLocaleLabels {
   thisMonth: string;
   /** Range picker prompt shown after the start date is chosen (optional, defaults to English) */
   selectEndDate?: string;
+  /** Short header of the week-number column, e.g. "Wk" */
+  weekNumber?: string;
+  /** Full word used to announce a week number, e.g. "Week" (read as "Week 12") */
+  week?: string;
   /** Range picker prompt shown when only an end date exists (optional, defaults to English) */
   selectStartDate?: string;
   /** Placeholder when a date part is missing (optional, defaults to English) */
