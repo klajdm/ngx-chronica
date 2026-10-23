@@ -74,6 +74,57 @@ export class ChronicaCalendarUtils {
     return locale.dateFormat.replace('dd', day).replace('MM', month).replace('yyyy', year);
   }
 
+  /** ISO 8601 week number (1-53): weeks start on Monday and week 1 is the one holding the year's first Thursday */
+  static getISOWeek(date: Date): number {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const day = d.getUTCDay() || 7; // Sunday -> 7
+    d.setUTCDate(d.getUTCDate() + 4 - day); // the Thursday of this week decides the year
+    const yearStart = Date.UTC(d.getUTCFullYear(), 0, 1);
+    return Math.ceil(((d.getTime() - yearStart) / 86400000 + 1) / 7);
+  }
+
+  /**
+   * Parses text typed in the locale's date format (`dd`, `MM`, `yyyy` tokens in any order and with any
+   * separators): "03.12.2025", "3/12/2025" or the compact "03122025". Returns `null` for anything that is
+   * not a real calendar date (31 February is rejected, not rolled over).
+   */
+  static parseDate(text: string, locale: ChronicaLocale): Date | null {
+    const order = Array.from(locale.dateFormat.matchAll(/yyyy|MM|dd/g)).map((m) => m[0]);
+    if (order.length !== 3 || new Set(order).size !== 3) return null;
+
+    const trimmed = text.trim();
+    let parts: string[];
+    if (/^\d+$/.test(trimmed)) {
+      // compact form without separators: split by the width of each token
+      if (trimmed.length !== 8) return null;
+      let at = 0;
+      parts = order.map((token) => {
+        const width = token === 'yyyy' ? 4 : 2;
+        const part = trimmed.slice(at, at + width);
+        at += width;
+        return part;
+      });
+    } else {
+      parts = trimmed.match(/\d+/g) ?? [];
+      // only digits and separators are allowed, nothing else may sit between the numbers
+      if (parts.length !== 3 || /[^\d\s./\-,]/.test(trimmed)) return null;
+    }
+
+    const value: Record<string, number> = {};
+    for (let i = 0; i < 3; i++) {
+      const part = parts[i];
+      if (order[i] === 'yyyy' ? part.length !== 4 : part.length > 2) return null;
+      value[order[i]] = Number(part);
+    }
+    const date = new Date(value['yyyy'], value['MM'] - 1, value['dd']);
+    // reject rolled-over dates (31/02 -> 03/03) and years the Date constructor maps into 19xx
+    const real =
+      date.getFullYear() === value['yyyy'] &&
+      date.getMonth() === value['MM'] - 1 &&
+      date.getDate() === value['dd'];
+    return real ? date : null;
+  }
+
   /**
    * Resolve the effective first day of week: explicit config wins, then the
    * locale's weekStartsOn, then Sunday. Always returns an integer 0-6.
@@ -237,6 +288,14 @@ export class ChronicaCalendarUtils {
     }
 
     if (config.maxDate && d.getTime() > this.stripTime(config.maxDate).getTime()) {
+      return true;
+    }
+
+    if (config.disabledDaysOfWeek?.includes(d.getDay())) {
+      return true;
+    }
+
+    if (config.dateFilter && !config.dateFilter(new Date(d))) {
       return true;
     }
 

@@ -54,7 +54,13 @@ export class ChronicaDateRangeComponent
   extends ChronicaCalendarBase<ChronicaDateRange>
   implements OnInit, OnChanges, Validator
 {
-  @Input() config: ChronicaCalendarConfig = DEFAULT_CALENDAR_CONFIG;
+  @Input() set config(value: ChronicaCalendarConfig) {
+    this._config = this.layerUnderConfig(value);
+  }
+  get config(): ChronicaCalendarConfig {
+    return this._config;
+  }
+  private _config: ChronicaCalendarConfig = this.layerOverDefaults(DEFAULT_CALENDAR_CONFIG);
   @Input() placeholder = 'Select date range';
   @Input() required = false;
   @Input() minDate: Date | null = null;
@@ -178,6 +184,13 @@ export class ChronicaDateRangeComponent
     }
     if (ChronicaCalendarUtils.isOutOfRange(end, null, maxDate)) {
       return { maxDate: { max: maxDate, actual: end } };
+    }
+    const config = this.calendarConfig();
+    if (
+      ChronicaCalendarUtils.isDateDisabled(start, config) ||
+      ChronicaCalendarUtils.isDateDisabled(end, config)
+    ) {
+      return { disabledDate: true };
     }
     return null;
   }
