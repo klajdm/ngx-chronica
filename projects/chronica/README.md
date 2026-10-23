@@ -183,6 +183,9 @@ interface ChronicaCalendarConfig {
   minDate?: Date;
   maxDate?: Date;
   disabledDates?: Date[];
+  disabledDaysOfWeek?: number[]; // e.g. [0, 6] disables weekends
+  dateFilter?: (date: Date) => boolean; // return false to disable a date
+  showWeekNumbers?: boolean; // ISO 8601 week numbers
   showTodayButton?: boolean;
   showNavigation?: boolean;
   showYearSelector?: boolean;
@@ -275,6 +278,20 @@ const config = {
     new Date(2025, 0, 1), // New Year
   ],
 };
+```
+
+### Typed Input, Date Filter and Global Defaults
+
+```typescript
+// DatePicker: <chronica-datepicker [editable]="true" [config]="config" />
+const config = {
+  disabledDaysOfWeek: [0, 6], // no weekends
+  dateFilter: (d: Date) => d.getDate() !== 13, // any custom rule
+  showWeekNumbers: true,
+};
+
+// app.config.ts: defaults for every picker in the app
+providers: [provideChronica({ locale: 'de-DE', config: { colorTheme: 'green' } })];
 ```
 
 ### Business Hours Time Picker

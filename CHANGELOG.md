@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **DatePicker**: `editable` input renders a real text field (type or paste a date in the locale's format) with a separate calendar button; invalid or disabled text reports an `invalidDate` form error
+- **Calendars**: `dateFilter: (date) => boolean` and `disabledDaysOfWeek: number[]` config options; DateRange validates endpoints against them
+- **Calendars**: `showWeekNumbers` config option shows ISO 8601 week numbers (translated labels in all 11 locales)
+- `provideChronica({ locale, config })` sets app-wide defaults; component inputs still override them
+- `ChronicaCalendarUtils.parseDate` and `ChronicaCalendarUtils.getISOWeek`
 - Form validators (`required`, min/max, invalid) on DatePicker, DateRange, TimePicker and DurationPicker; `required` input on DatePicker
 - Escape closes popups; focus moves into and is restored from popups; roving tabindex and locale-aware aria labels on day cells
 - `ChronicaCalendarUtils` and `ChronicaTimeUtils` are exported from the public API

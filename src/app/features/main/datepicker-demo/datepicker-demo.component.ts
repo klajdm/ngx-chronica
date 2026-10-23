@@ -28,6 +28,10 @@ export class DatepickerDemoComponent {
     { property: 'config.minDate', type: 'Date', default: 'undefined', description: 'Minimum selectable date' },
     { property: 'config.maxDate', type: 'Date', default: 'undefined', description: 'Maximum selectable date' },
     { property: 'config.disabledDates', type: 'Date[]', default: '[]', description: 'Array of disabled dates' },
+    { property: 'editable', type: 'boolean', default: 'false', description: "Let people type a date in the locale's format" },
+    { property: 'config.disabledDaysOfWeek', type: 'number[]', default: '[]', description: 'Weekdays to disable (0 = Sunday)' },
+    { property: 'config.dateFilter', type: '(date: Date) => boolean', default: 'undefined', description: 'Return false to disable a date' },
+    { property: 'config.showWeekNumbers', type: 'boolean', default: 'false', description: 'Show ISO 8601 week numbers' },
     { property: 'config.showTodayButton', type: 'boolean', default: 'true', description: 'Show "Today" button in calendar' },
     { property: 'config.firstDayOfWeek', type: 'number', default: '0', description: 'First day of week (0 = Sunday, 1 = Monday)' },
   ];
@@ -96,6 +100,22 @@ disabledDatesConfig = {
   name="appointmentDate"
   required>
 </chronica-datepicker>`,
+    typedInput: `<!-- Type or paste a date, in the locale's format -->
+<chronica-datepicker
+  [(ngModel)]="date"
+  [editable]="true"
+  placeholder="MM/dd/yyyy">
+</chronica-datepicker>
+
+<!-- Typed text follows the same rules as a click -->
+<chronica-datepicker
+  [(ngModel)]="weekday"
+  [editable]="true"
+  locale="de-DE"
+  [config]="{ disabledDaysOfWeek: [0, 6] }">
+</chronica-datepicker>
+
+// Invalid or disabled text sets the form error { invalidDate: true }`,
     popupPosition: `<!-- Always open below the input -->
 <chronica-datepicker
   [(ngModel)]="date"
@@ -181,6 +201,23 @@ disabledDatesConfig = {
       ...DEFAULT_CALENDAR_CONFIG,
       theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
+    })
+  );
+
+  // Typed input
+  typedDate: Date | null = null;
+  typedWeekdayDate: Date | null = null;
+  typedConfig = computed(
+    (): ChronicaCalendarConfig => ({
+      ...DEFAULT_CALENDAR_CONFIG,
+      theme: this._themeService.resolvedMode(),
+      colorTheme: this._themeService.currentTheme(),
+    })
+  );
+  typedWeekdayConfig = computed(
+    (): ChronicaCalendarConfig => ({
+      ...this.typedConfig(),
+      disabledDaysOfWeek: [0, 6],
     })
   );
 

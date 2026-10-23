@@ -230,6 +230,54 @@
 
       <app-code-block [code]="codeSnippets.popupPosition" />
     </div>
+
+    <!-- Demo 6: Typed Input -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">6. Typed Input</h3>
+      <p class="text-gray-600 mb-5 leading-relaxed">
+        Set <code class="bg-gray-100 px-1 rounded text-sm font-mono">[editable]="true"</code> to let people type or paste
+        a date in the locale's format (try <code class="bg-gray-100 px-1 rounded text-sm font-mono">03/12/2025</code>),
+        then press Enter or leave the field. The calendar icon still opens the popup, and ArrowDown opens it from the keyboard.
+        Text that isn't a real date, or a date the config disables (here: weekends), is flagged and reports an
+        <code class="bg-gray-100 px-1 rounded text-sm font-mono">invalidDate</code> form error.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Any date</label>
+          <chronica-datepicker
+            [(ngModel)]="typedDate"
+            [editable]="true"
+            [config]="typedConfig()"
+            [placeholder]="'MM/dd/yyyy'"
+          ></chronica-datepicker>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Weekdays only, German format</label>
+          <chronica-datepicker
+            [(ngModel)]="typedWeekdayDate"
+            [editable]="true"
+            [locale]="'de-DE'"
+            [config]="typedWeekdayConfig()"
+            [placeholder]="'dd.MM.yyyy'"
+          ></chronica-datepicker>
+          <p class="text-xs text-gray-500 mt-1">Weekends are rejected, whether typed or clicked</p>
+        </div>
+      </div>
+
+      @if (typedDate || typedWeekdayDate) {
+        <div class="py-3">
+          @if (typedDate) {
+            <div><strong>Any date: </strong><span>{{ typedDate | date: 'fullDate' }}</span></div>
+          }
+          @if (typedWeekdayDate) {
+            <div class="mt-2"><strong>Weekdays only: </strong><span>{{ typedWeekdayDate | date: 'fullDate' }}</span></div>
+          }
+        </div>
+      }
+
+      <app-code-block [code]="codeSnippets.typedInput" />
+    </div>
   </div>
 
   <!-- Configuration Options -->
