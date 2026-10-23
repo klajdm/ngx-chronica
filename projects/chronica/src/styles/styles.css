@@ -68,6 +68,38 @@
   color: var(--chronica-text-color-muted, #9ca3af);
 }
 
+/* Editable trigger: a real text field with a calendar button */
+.chronica-input-editable:focus-within {
+  border-color: var(--chronica-border-color-focus, #3b82f6);
+  box-shadow: 0 0 0 3px var(--chronica-focus, rgba(59, 130, 246, 0.2));
+}
+
+.chronica-input-field {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--chronica-text-color, #1f2937);
+  font: inherit;
+}
+
+.chronica-input-field::placeholder {
+  color: var(--chronica-text-color-muted, #9ca3af);
+}
+
+.chronica-icon-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chronica-icon-button:disabled {
+  cursor: not-allowed;
+}
+
 .chronica-input-icon {
   /* inline-flex + zero line-height: the surrounding text strut must not push the svg off-centre */
   display: inline-flex;

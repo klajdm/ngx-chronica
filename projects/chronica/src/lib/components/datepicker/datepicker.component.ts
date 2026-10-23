@@ -53,10 +53,22 @@ export class ChronicaDatepickerComponent
   extends ChronicaCalendarBase<Date>
   implements OnInit, OnChanges, Validator
 {
+  /** The text last committed in editable mode could not be read as an allowed date */
+  protected parseError = false;
+  private validatorChange: () => void = () => {};
+
   @Input() selectedDate: Date | null = null;
-  @Input() config: ChronicaCalendarConfig = DEFAULT_CALENDAR_CONFIG;
+  @Input() set config(value: ChronicaCalendarConfig) {
+    this._config = this.layerUnderConfig(value);
+  }
+  get config(): ChronicaCalendarConfig {
+    return this._config;
+  }
+  private _config: ChronicaCalendarConfig = this.layerOverDefaults(DEFAULT_CALENDAR_CONFIG);
   @Input() popupPosition: ChronicaPopupPosition = 'auto';
   @Input() hideInput = false;
+  /** Let people type or paste a date (in the locale's format) instead of only picking one */
+  @Input() editable = false;
   @Input() placeholder = 'Select date';
   @Input() required = false;
 
@@ -151,6 +163,7 @@ export class ChronicaDatepickerComponent
     const validDay = Math.min(day, daysInCurrentMonth);
     const selectedDate = new Date(this.currentMonth.year, this.currentMonth.month, validDay);
     this.selectedDate = selectedDate;
+    this.setParseError(false);
 
     this.onChange(selectedDate);
     this.onTouched();
@@ -193,7 +206,14 @@ export class ChronicaDatepickerComponent
     this.cdr.markForCheck();
   }
 
+  registerOnValidatorChange(fn: () => void): void {
+    this.validatorChange = fn;
+  }
+
   validate(control: AbstractControl): ValidationErrors | null {
+    if (this.parseError) {
+      return { invalidDate: true };
+    }
     const value = control.value as Date | null;
     if (value === null || value === undefined || (value as unknown) === '') {
       return this.required ? { required: true } : null;
@@ -207,10 +227,54 @@ export class ChronicaDatepickerComponent
     if (ChronicaCalendarUtils.isOutOfRange(value, null, this.config.maxDate)) {
       return { maxDate: { max: this.config.maxDate, actual: value } };
     }
-    if (this.config.disabledDates?.some((d) => ChronicaCalendarUtils.isSameDate(value, d))) {
+    if (ChronicaCalendarUtils.isDateDisabled(value, this.config)) {
       return { disabledDate: true };
     }
     return null;
+  }
+
+  // ── typed input ─────────────────────────────────────────────────────────────
+  /** Enter / blur in the text field: apply what was typed (editable mode) */
+  onTextCommit(raw: string): void {
+    const text = raw.trim();
+    const current = this.selectedDate ? this.formatDate(this.selectedDate) : '';
+    if (text === current && !this.parseError) {
+      return; // nothing changed (also what a blur caused by clicking the calendar button looks like)
+    }
+
+    if (!text) {
+      this.setParseError(false);
+      this.clearSelection();
+      return;
+    }
+
+    const parsed = ChronicaCalendarUtils.parseDate(text, this.getCurrentLocale());
+    if (!parsed || ChronicaCalendarUtils.isDateDisabled(parsed, this.config)) {
+      this.setParseError(true);
+      this.onTouched();
+      return;
+    }
+
+    this.setParseError(false);
+    this.generateMonth(parsed.getFullYear(), parsed.getMonth());
+    this.viewChanged('monthChange');
+    this.selectDate(parsed.getDate());
+  }
+
+  private clearSelection(): void {
+    this.selectedDate = null;
+    this.updateSelectedDate();
+    this.onChange(null);
+    this.onTouched();
+    this.cdr.markForCheck();
+  }
+
+  private setParseError(value: boolean): void {
+    if (this.parseError !== value) {
+      this.parseError = value;
+      this.validatorChange();
+      this.cdr.markForCheck();
+    }
   }
 
   // ── formatting ──────────────────────────────────────────────────────────────
