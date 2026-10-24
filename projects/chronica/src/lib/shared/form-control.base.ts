@@ -16,6 +16,24 @@ export abstract class ChronicaFormControlBase<T> implements ControlValueAccessor
   @Input() locale: ChronicaLocale | string = this.globalDefaults?.locale ?? 'en-US';
   @Input() disabled = false;
 
+  /** Let people type or paste a value (in the locale's format) instead of only picking one */
+  @Input() editable = false;
+  /** The text last committed in editable mode could not be read as an allowed value */
+  protected parseError = false;
+  private validatorChange: () => void = () => {};
+
+  registerOnValidatorChange(fn: () => void): void {
+    this.validatorChange = fn;
+  }
+
+  protected setParseError(value: boolean): void {
+    if (this.parseError !== value) {
+      this.parseError = value;
+      this.validatorChange();
+      this.cdr.markForCheck();
+    }
+  }
+
   /** Every component exposes a config that extends the base config */
   abstract config: ChronicaBaseConfig;
 
@@ -61,6 +79,14 @@ export abstract class ChronicaFormControlBase<T> implements ControlValueAccessor
       return CHRONICA_LOCALES[this.locale] || CHRONICA_LOCALES['en-US'];
     }
     return this.locale;
+  }
+
+  /** Layout direction: `auto` follows the locale (`rtl` flag), or force `ltr` / `rtl` */
+  @Input() direction: 'auto' | 'ltr' | 'rtl' = 'auto';
+
+  get textDirection(): 'ltr' | 'rtl' {
+    if (this.direction !== 'auto') return this.direction;
+    return this.getCurrentLocale().rtl ? 'rtl' : 'ltr';
   }
 
   get themeClass(): string {

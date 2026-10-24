@@ -11,7 +11,7 @@ import {
   output,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { AbstractControl, FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 import {
   ChronicaCalendarConfig,
   ChronicaDateTimeConfig,
@@ -47,6 +47,11 @@ import { ChronicaOptionColumnComponent } from '../../shared/option-column.compon
       useExisting: forwardRef(() => ChronicaDateTimePickerComponent),
       multi: true,
     },
+    {
+      provide: NG_VALIDATORS,
+      useExisting: forwardRef(() => ChronicaDateTimePickerComponent),
+      multi: true,
+    },
   ],
   templateUrl: './datetime-picker.component.html',
   styleUrls: ['./datetime-picker.component.css'],
@@ -54,7 +59,7 @@ import { ChronicaOptionColumnComponent } from '../../shared/option-column.compon
 })
 export class ChronicaDateTimePickerComponent
   extends ChronicaCalendarBase<ChronicaDateTimeValue>
-  implements OnInit, OnChanges
+  implements OnInit, OnChanges, Validator
 {
   @Input() set config(value: ChronicaDateTimeConfig) {
     this._config = this.layerUnderConfig(value);
@@ -278,11 +283,52 @@ export class ChronicaDateTimePickerComponent
     this.closePopup();
   }
 
+  validate(_control: AbstractControl): ValidationErrors | null {
+    return this.parseError ? { invalidDateTime: true } : null;
+  }
+
+  /** Enter / blur in the text field (editable mode): "03/12/2025 14:30", "03/12/2025 2:30 PM" or just a date */
+  onTextCommit(raw: string): void {
+    const text = raw.trim();
+    if (text === this.formattedDateTime && !this.parseError) {
+      return;
+    }
+    if (!text) {
+      this.setParseError(false);
+      this._value = { date: null, time: null };
+      this.updateValue();
+      this.onTouched();
+      return;
+    }
+
+    const tail = text.match(/^(.+?)[\sT,]+(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]m)?)$/i);
+    const date = ChronicaCalendarUtils.parseDate(tail ? tail[1] : text, this.getCurrentLocale());
+    const typedTime = tail ? (ChronicaTimeUtils.parseTime(tail[2], '24h') ?? ChronicaTimeUtils.parseTime(tail[2], '12h')) : null;
+    if (!date || (tail && !typedTime) || ChronicaCalendarUtils.isDateDisabled(date, this.calendarConfig())) {
+      this.setParseError(true);
+      this.onTouched();
+      return;
+    }
+
+    this.setParseError(false);
+    this.generateMonth(date.getFullYear(), date.getMonth());
+    this._value.date = date;
+    if (typedTime) {
+      const time = { hours: typedTime.hours, minutes: typedTime.minutes, seconds: this.showSeconds ? typedTime.seconds : undefined };
+      this._value.time = time;
+      this.updateTimeSelection(time);
+    } else if (!this._value.time) {
+      this._value.time = this.buildTimeFromSelection();
+    }
+    this.updateValue();
+  }
+
   // ── date selection ──────────────────────────────────────────────────────────
   selectDate(day: number): void {
     if (this.isDateDisabled(day)) return;
 
     const selectedDate = this.dateOf(day);
+    this.setParseError(false);
     this._value.date = selectedDate;
 
     // The time columns already display a time; commit it so the value is complete

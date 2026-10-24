@@ -229,6 +229,9 @@ export class ChronicaDurationPickerComponent
   }
 
   validate(control: AbstractControl): ValidationErrors | null {
+    if (this.parseError) {
+      return { invalidDuration: true };
+    }
     const value = control.value as ChronicaDurationValue | null;
     if (!value) {
       return this.required ? { required: true } : null;
@@ -306,10 +309,100 @@ export class ChronicaDurationPickerComponent
       result = this.clampDuration(newDurationValue);
       this.updateSelectedDuration(result);
     }
+    this.setParseError(false);
     this._durationValue = result;
     this.onChange(this._durationValue);
     this.durationChange.emit(this._durationValue);
     this.cdr.markForCheck();
+  }
+
+  /**
+   * Enter / blur in the text field (editable mode). Accepts "1h 30m", "2 hours 15 minutes", "90m" (a bare
+   * number counts as minutes), "1:30" and "1:30:15", with the unit names of the locale or the English ones.
+   */
+  onTextCommit(raw: string): void {
+    const text = raw.trim();
+    if (text === this.formattedDuration && !this.parseError) {
+      return;
+    }
+    if (!text) {
+      this.setParseError(false);
+      this.clearTyped();
+      return;
+    }
+    const parsed = this.parseDurationText(text);
+    if (!parsed || !this.isDurationValid(parsed)) {
+      this.setParseError(true);
+      this.onTouched();
+      return;
+    }
+    this.setParseError(false);
+    this.updateSelectedDuration(parsed);
+    this.updateDurationValue();
+  }
+
+  private clearTyped(): void {
+    this._durationValue = null;
+    this.onChange(null);
+    this.durationChange.emit(null);
+    this.onTouched();
+    this.cdr.markForCheck();
+  }
+
+  private parseDurationText(text: string): ChronicaDurationValue | null {
+    const t = text.toLowerCase();
+    const found: Partial<Record<DurationUnit, number>> = {};
+
+    const clock = t.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+    if (clock) {
+      found.hours = +clock[1];
+      found.minutes = +clock[2];
+      if (clock[3] !== undefined) found.seconds = +clock[3];
+    } else {
+      const words = this.unitWords();
+      const token = /(\d+)\s*([^\d\s,]*)[\s,]*/y;
+      let at = 0;
+      while (at < t.length) {
+        token.lastIndex = at;
+        const m = token.exec(t);
+        if (!m) return null;
+        const unit = m[2] === '' ? 'minutes' : words.get(m[2]);
+        if (!unit || found[unit] !== undefined) return null;
+        found[unit] = +m[1];
+        at = token.lastIndex;
+      }
+    }
+
+    const result: ChronicaDurationValue = {};
+    for (const unit of UNITS) {
+      const value = found[unit.key];
+      if (value !== undefined && (!this.config[unit.show] || value > (this.config[unit.max] ?? unit.fallbackMax))) {
+        return null; // a unit this picker does not offer, or more than its list can hold
+      }
+      if (this.config[unit.show]) result[unit.key] = value ?? 0;
+    }
+    return result;
+  }
+
+  /** Every spelling of a unit: the locale's names, then the English words and one-letter forms */
+  private unitWords(): Map<string, DurationUnit> {
+    const words = new Map<string, DurationUnit>();
+    const add = (word: string | undefined, unit: DurationUnit) => {
+      if (word) words.set(word.toLowerCase(), unit);
+    };
+    const english: Record<DurationUnit, string[]> = {
+      days: ['d', 'day', 'days'],
+      hours: ['h', 'hr', 'hrs', 'hour', 'hours'],
+      minutes: ['m', 'min', 'mins', 'minute', 'minutes'],
+      seconds: ['s', 'sec', 'secs', 'second', 'seconds'],
+    };
+    for (const unit of UNITS) {
+      english[unit.key].forEach((w) => add(w, unit.key));
+      const names = this.unitNames[SINGULAR[unit.key]] as ChronicaUnitNames;
+      Object.values(names).forEach((w) => add(w as string, unit.key));
+    }
+    add(this.unitNames.minuteShort, 'minutes');
+    return words;
   }
 
   private clampDuration(duration: ChronicaDurationValue): ChronicaDurationValue {

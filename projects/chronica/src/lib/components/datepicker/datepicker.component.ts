@@ -53,10 +53,6 @@ export class ChronicaDatepickerComponent
   extends ChronicaCalendarBase<Date>
   implements OnInit, OnChanges, Validator
 {
-  /** The text last committed in editable mode could not be read as an allowed date */
-  protected parseError = false;
-  private validatorChange: () => void = () => {};
-
   @Input() selectedDate: Date | null = null;
   @Input() set config(value: ChronicaCalendarConfig) {
     this._config = this.layerUnderConfig(value);
@@ -67,8 +63,6 @@ export class ChronicaDatepickerComponent
   private _config: ChronicaCalendarConfig = this.layerOverDefaults(DEFAULT_CALENDAR_CONFIG);
   @Input() popupPosition: ChronicaPopupPosition = 'auto';
   @Input() hideInput = false;
-  /** Let people type or paste a date (in the locale's format) instead of only picking one */
-  @Input() editable = false;
   @Input() placeholder = 'Select date';
   @Input() required = false;
 
@@ -206,10 +200,6 @@ export class ChronicaDatepickerComponent
     this.cdr.markForCheck();
   }
 
-  registerOnValidatorChange(fn: () => void): void {
-    this.validatorChange = fn;
-  }
-
   validate(control: AbstractControl): ValidationErrors | null {
     if (this.parseError) {
       return { invalidDate: true };
@@ -267,14 +257,6 @@ export class ChronicaDatepickerComponent
     this.onChange(null);
     this.onTouched();
     this.cdr.markForCheck();
-  }
-
-  private setParseError(value: boolean): void {
-    if (this.parseError !== value) {
-      this.parseError = value;
-      this.validatorChange();
-      this.cdr.markForCheck();
-    }
   }
 
   // ── formatting ──────────────────────────────────────────────────────────────

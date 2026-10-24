@@ -1,4 +1,4 @@
-<div class="chronica-input-container" [class]="themeClass + ' ' + colorThemeClass">
+<div class="chronica-input-container" [attr.dir]="textDirection" [class]="themeClass + ' ' + colorThemeClass">
   <!-- Time Input Trigger -->
   <chronica-trigger
     [text]="formattedTime"
@@ -7,13 +7,16 @@
     [disabled]="disabled"
     [expanded]="isPopupOpen"
     [required]="required"
+    [editable]="editable"
+    [invalid]="parseError"
     (activate)="openPopup()"
+    (commit)="onTextCommit($event)"
   />
 </div>
 
 <!-- Time Picker Popup Template -->
 <ng-template #timePickerTemplate>
-  <div class="time-picker-popup" role="dialog" aria-label="Choose time" [class]="themeClass + ' ' + colorThemeClass">
+  <div class="time-picker-popup" role="dialog" [attr.dir]="textDirection" aria-label="Choose time" [class]="themeClass + ' ' + colorThemeClass">
     <div class="time-picker-body">
       <!-- Time Display -->
       <div class="time-display">

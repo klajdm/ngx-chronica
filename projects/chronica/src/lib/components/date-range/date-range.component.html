@@ -1,5 +1,5 @@
 <div aria-live="polite" aria-atomic="true" class="chronica-sr-only">{{ liveAnnouncement }}</div>
-<div class="chronica-input-container" [class]="themeClass + ' ' + colorThemeClass">
+<div class="chronica-input-container" [attr.dir]="textDirection" [class]="themeClass + ' ' + colorThemeClass">
   <!-- Trigger element for popup mode -->
   <chronica-trigger
     [text]="dateRange.startDate || dateRange.endDate ? formattedDateRange : ''"
@@ -9,8 +9,10 @@
     [disabled]="disabled"
     [expanded]="isPopupOpen"
     [required]="required"
-    [invalid]="required && !dateRange.startDate && !dateRange.endDate"
+    [editable]="editable"
+    [invalid]="parseError || (required && !dateRange.startDate && !dateRange.endDate)"
     (activate)="openPopup()"
+    (commit)="onTextCommit($event)"
   />
 </div>
 
@@ -19,6 +21,7 @@
   <div
     class="chronica-date-range-popup"
     role="dialog"
+    [attr.dir]="textDirection"
     [attr.aria-label]="getCurrentLocale().labels.chooseDateRange ?? 'Choose date range'"
     [class]="themeClass + ' ' + colorThemeClass"
     (click)="$event.stopPropagation()"

@@ -187,6 +187,9 @@ export class ChronicaTimePickerComponent
   }
 
   validate(control: AbstractControl): ValidationErrors | null {
+    if (this.parseError) {
+      return { invalidTime: true };
+    }
     const value = control.value as ChronicaTimeValue | null;
     if (!value) {
       return this.required ? { required: true } : null;
@@ -240,10 +243,39 @@ export class ChronicaTimePickerComponent
       result = { hours: result.hours, minutes: result.minutes };
     }
 
+    this.setParseError(false);
     this._timeValue = result;
     this.onChange(result);
     this.timeChange.emit(result);
     this.cdr.markForCheck();
+  }
+
+  /** Enter / blur in the text field (editable mode): "14:30", "2:30 PM", with seconds if you like */
+  onTextCommit(raw: string): void {
+    const text = raw.trim();
+    if (text === this.formattedTime && !this.parseError) {
+      return; // unchanged (also what a blur caused by clicking the clock button looks like)
+    }
+    if (!text) {
+      this.setParseError(false);
+      this._timeValue = null;
+      this.onChange(null);
+      this.timeChange.emit(null);
+      this.onTouched();
+      this.cdr.markForCheck();
+      return;
+    }
+
+    // either notation is accepted whichever one the picker displays
+    const parsed = ChronicaTimeUtils.parseTime(text, '24h') ?? ChronicaTimeUtils.parseTime(text, '12h');
+    if (!parsed || !this.isTimeValid(parsed)) {
+      this.setParseError(true);
+      this.onTouched();
+      return;
+    }
+    this.setParseError(false);
+    this.selection.set({ hours: parsed.hours, minutes: parsed.minutes, seconds: parsed.seconds });
+    this.updateTimeValue();
   }
 
   private toSeconds(time: ChronicaTimeValue): number {

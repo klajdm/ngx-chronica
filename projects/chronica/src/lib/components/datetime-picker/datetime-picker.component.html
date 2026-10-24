@@ -1,5 +1,5 @@
 <div aria-live="polite" aria-atomic="true" class="chronica-sr-only">{{ liveAnnouncement }}</div>
-<div class="chronica-input-container" [class]="themeClass + ' ' + colorThemeClass">
+<div class="chronica-input-container" [attr.dir]="textDirection" [class]="themeClass + ' ' + colorThemeClass">
   <!-- DateTime Input Trigger (single combined input) -->
   @if (!hideInput && !config.showSeparateInputs) {
     <chronica-trigger
@@ -9,7 +9,10 @@
       [disabled]="disabled"
       [expanded]="isPopupOpen"
       [required]="required"
+      [editable]="editable"
+      [invalid]="parseError"
       (activate)="openPopup()"
+      (commit)="onTextCommit($event)"
     />
   }
 
@@ -168,7 +171,7 @@
 
 <!-- ── DateTime Picker Popup Template ── -->
 <ng-template #datetimePickerTemplate>
-  <div class="datetime-picker-popup" role="dialog" [attr.aria-label]="getCurrentLocale().labels.chooseDateTime ?? 'Choose date and time'" [class]="themeClass + ' ' + colorThemeClass">
+  <div class="datetime-picker-popup" role="dialog" [attr.dir]="textDirection" [attr.aria-label]="getCurrentLocale().labels.chooseDateTime ?? 'Choose date and time'" [class]="themeClass + ' ' + colorThemeClass">
     <div class="datetime-picker-body">
       <!-- Tab strip (tabs layout only) -->
       @if (layout === 'tabs') {

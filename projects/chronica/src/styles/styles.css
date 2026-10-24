@@ -59,7 +59,7 @@
 
 .chronica-input-display {
   flex: 1;
-  text-align: left;
+  text-align: start;
   font-size: var(--chronica-font-size, 14px);
   color: var(--chronica-text-color, #374151);
 }
@@ -72,6 +72,11 @@
 .chronica-input-editable:focus-within {
   border-color: var(--chronica-border-color-focus, #3b82f6);
   box-shadow: 0 0 0 3px var(--chronica-focus, rgba(59, 130, 246, 0.2));
+}
+
+.chronica-input-editable.chronica-required-error:focus-within {
+  border-color: var(--chronica-error, #ef4444);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
 }
 
 .chronica-input-field {
@@ -107,7 +112,7 @@
   line-height: 0;
   color: var(--chronica-text-color-light, #6b7280);
   flex-shrink: 0;
-  margin-left: var(--chronica-spacing-xs, 4px);
+  margin-inline-start: var(--chronica-spacing-xs, 4px);
 }
 
 /* Custom trigger element for popup mode (when hideInput is true) */

@@ -166,6 +166,9 @@ export class ChronicaDateRangeComponent
   }
 
   validate(control: AbstractControl): ValidationErrors | null {
+    if (this.parseError) {
+      return { invalidDate: true };
+    }
     const value = control.value as ChronicaDateRange | null;
     const start = value?.startDate ?? null;
     const end = value?.endDate ?? null;
@@ -216,6 +219,7 @@ export class ChronicaDateRangeComponent
 
     const selectedDate = this.dateOf(day);
 
+    this.setParseError(false);
     if (this._selectingStartDate) {
       this._dateRange = { startDate: selectedDate, endDate: null };
       this._selectingStartDate = false;
@@ -329,6 +333,39 @@ export class ChronicaDateRangeComponent
       new Date(today.getFullYear(), today.getMonth(), 1),
       new Date(today.getFullYear(), today.getMonth() + 1, 0)
     );
+  }
+
+  /** Enter / blur in the text field (editable mode): "03/12/2025 - 03/18/2025" (the order is fixed if reversed) */
+  onTextCommit(raw: string): void {
+    const text = raw.trim();
+    const { startDate, endDate } = this._dateRange;
+    if (text === (startDate || endDate ? this.formattedDateRange : '') && !this.parseError) {
+      return;
+    }
+    if (!text) {
+      this.setParseError(false);
+      this.clearRange();
+      this.onTouched();
+      return;
+    }
+
+    const locale = this.getCurrentLocale();
+    const config = this.calendarConfig();
+    const parts = text.split(/\s+(?:-|–|—|to)\s+/i);
+    const dates = parts.length === 2 ? parts.map((p) => ChronicaCalendarUtils.parseDate(p, locale)) : [];
+    if (dates.length !== 2 || dates.some((d) => !d || ChronicaCalendarUtils.isDateDisabled(d, config))) {
+      this.setParseError(true);
+      this.onTouched();
+      return;
+    }
+
+    const [a, b] = dates as Date[];
+    const [start, end] = a <= b ? [a, b] : [b, a];
+    this.setParseError(false);
+    this._dateRange = { startDate: start, endDate: end };
+    this._selectingStartDate = true;
+    this.generateMonth(start.getFullYear(), start.getMonth());
+    this.emitRange();
   }
 
   clearRange(): void {
