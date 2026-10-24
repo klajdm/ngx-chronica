@@ -166,3 +166,10 @@
   font-weight: var(--chronica-font-weight-semibold, 600);
   text-transform: uppercase;
 }
+
+/* ==== Right-to-left ==== */
+/* Navigation chevrons point the other way (previous is on the right) */
+[dir='rtl'] .chronica-nav-button chronica-icon,
+[dir='rtl'] .chronica-nav-btn svg {
+  transform: scaleX(-1);
+}

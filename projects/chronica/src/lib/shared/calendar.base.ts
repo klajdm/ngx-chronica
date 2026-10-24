@@ -54,7 +54,7 @@ export abstract class ChronicaCalendarBase<T> extends ChronicaFormControlBase<T>
     const { minDate, maxDate } = this.calendarConfig();
     const minYear = minDate?.getFullYear();
     const maxYear = maxDate?.getFullYear();
-    const range = ChronicaCalendarUtils.updateYearRange(year).filter(
+    const range = ChronicaCalendarUtils.updateYearRange(year, 50).filter(
       (y) => (minYear === undefined || y >= minYear) && (maxYear === undefined || y <= maxYear)
     );
     return range.includes(year) ? range : [...range, year].sort((a, b) => a - b);
@@ -249,10 +249,10 @@ export abstract class ChronicaCalendarBase<T> extends ChronicaFormControlBase<T>
 
     switch (event.key) {
       case 'ArrowLeft':
-        date.setDate(date.getDate() - 1);
+        date.setDate(date.getDate() + (this.textDirection === 'rtl' ? 1 : -1));
         break;
       case 'ArrowRight':
-        date.setDate(date.getDate() + 1);
+        date.setDate(date.getDate() + (this.textDirection === 'rtl' ? -1 : 1));
         break;
       case 'ArrowUp':
         date.setDate(date.getDate() - 7);

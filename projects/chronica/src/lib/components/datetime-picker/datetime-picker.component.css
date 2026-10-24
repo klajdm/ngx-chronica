@@ -111,8 +111,8 @@
 .time-picker-section {
   display: flex;
   flex-direction: column;
-  padding-left: 20px;
-  border-left: 1px solid var(--chronica-border-color-light, var(--chronica-border-color));
+  padding-inline-start: 20px;
+  border-inline-start: 1px solid var(--chronica-border-color-light, var(--chronica-border-color));
 }
 
 .time-controls {
@@ -146,8 +146,8 @@
   }
 
   .time-picker-section {
-    padding-left: 0;
-    border-left: none;
+    padding-inline-start: 0;
+    border-inline-start: none;
     border-top: 1px solid var(--chronica-border-color-light, var(--chronica-border-color));
     padding-top: 12px;
   }

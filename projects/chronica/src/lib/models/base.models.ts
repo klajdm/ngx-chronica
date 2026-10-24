@@ -33,6 +33,8 @@ export interface ChronicaBaseConfig {
 export interface ChronicaUnitNames {
   one: string;
   other: string;
+  zero?: string;
+  two?: string;
   few?: string;
   many?: string;
 }
@@ -141,6 +143,8 @@ export interface ChronicaLocale {
   dayNamesShort: string[];
   /** Label for "Today" button */
   todayLabel: string;
+  /** Right-to-left script (Arabic, Hebrew, ...): mirrors the layout and swaps the left/right arrow keys */
+  rtl?: boolean;
   /** First day of week (0=Sunday, 1=Monday, etc.) */
   weekStartsOn: number;
   /** Default date format pattern */
