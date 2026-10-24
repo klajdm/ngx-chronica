@@ -240,7 +240,7 @@ interface DurationPickerConfig {
 
 ## 🌍 Internationalization
 
-NGX-Chronica includes **11 built-in locales**:
+NGX-Chronica includes **13 built-in locales** (Arabic and Hebrew are right-to-left):
 
 ```typescript
 // Built-in locales
@@ -280,7 +280,7 @@ const config = {
 };
 ```
 
-### Typed Input, Date Filter and Global Defaults
+### Typed Input, Date Filter, RTL and Global Defaults
 
 ```typescript
 // DatePicker: <chronica-datepicker [editable]="true" [config]="config" />
@@ -289,6 +289,9 @@ const config = {
   dateFilter: (d: Date) => d.getDate() !== 13, // any custom rule
   showWeekNumbers: true,
 };
+
+// Every picker accepts [editable]="true": date, date range, time, datetime and duration
+// Right-to-left follows the locale (ar-SA, he-IL) or is forced: <chronica-datepicker direction="rtl" />
 
 // app.config.ts: defaults for every picker in the app
 providers: [provideChronica({ locale: 'de-DE', config: { colorTheme: 'green' } })];

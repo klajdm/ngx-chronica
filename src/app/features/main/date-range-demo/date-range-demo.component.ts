@@ -47,6 +47,9 @@ export class DateRangeDemoComponent {
     },
     { property: 'minDate', type: 'Date', default: 'null', description: 'Minimum selectable date' },
     { property: 'maxDate', type: 'Date', default: 'null', description: 'Maximum selectable date' },
+    { property: 'disabledDaysOfWeek', type: 'number[]', default: '[]', description: 'Weekdays to disable, e.g. [0, 6] for weekends' },
+    { property: 'dateFilter', type: '(date: Date) => boolean', default: 'undefined', description: 'Return false to disable a date' },
+    { property: 'editable', type: 'boolean', default: 'false', description: 'Let people type the range instead of only picking it' },
     {
       property: 'disabledDates',
       type: 'Date[]',
@@ -130,7 +133,7 @@ export class DateRangeDemoComponent {
   [config]="{
     theme: 'light',
     colorTheme: 'blue',
-    disabledDates: this.generateWeekendDates()
+    disabledDaysOfWeek: [0, 6] // Sunday and Saturday
   }">
 </chronica-date-range>`,
     quickPresets: `<!-- Quick select buttons (This Week / Today / This Month)
@@ -144,9 +147,29 @@ export class DateRangeDemoComponent {
   placeholder="Select or use presets"
   (dateRangeChange)="onPresetRangeChanged($event)">
 </chronica-date-range>`,
+    typedInput: `<chronica-date-range
+  [(ngModel)]="range"
+  [editable]="true"
+  [config]="{ disabledDaysOfWeek: [0, 6] }"
+  placeholder="MM/dd/yyyy - MM/dd/yyyy">
+</chronica-date-range>
+
+// "03/12/2025 - 03/18/2025", "03/12/2025 to 03/18/2025"
+// Disabled or unreadable dates set { invalidDate: true }`,
   } as const;
 
   private readonly _themeService = inject(ThemeService);
+
+  // Typed input
+  typedRange: ChronicaDateRange = { startDate: null, endDate: null };
+  typedRangeConfig = computed(
+    (): ChronicaCalendarConfig => ({
+      ...DEFAULT_CALENDAR_CONFIG,
+      theme: this._themeService.resolvedMode(),
+      colorTheme: this._themeService.currentTheme(),
+      disabledDaysOfWeek: [0, 6],
+    })
+  );
 
   // Basic date range
   basicSelectedRange: ChronicaDateRange = { startDate: null, endDate: null };
@@ -190,7 +213,7 @@ export class DateRangeDemoComponent {
       ...DEFAULT_CALENDAR_CONFIG,
       theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
-      disabledDates: this.generateWeekendDates(),
+      disabledDaysOfWeek: [0, 6],
     })
   );
 
@@ -309,24 +332,5 @@ export class DateRangeDemoComponent {
       date1.getMonth() === date2.getMonth() &&
       date1.getDate() === date2.getDate()
     );
-  }
-
-  private generateWeekendDates(): Date[] {
-    const weekends: Date[] = [];
-    const currentYear = new Date().getFullYear();
-
-    // Generate weekend dates for current year
-    for (let month = 0; month < 12; month++) {
-      const daysInMonth = new Date(currentYear, month + 1, 0).getDate();
-      for (let day = 1; day <= daysInMonth; day++) {
-        const date = new Date(currentYear, month, day);
-        if (date.getDay() === 0 || date.getDay() === 6) {
-          // Sunday or Saturday
-          weekends.push(date);
-        }
-      }
-    }
-
-    return weekends;
   }
 }

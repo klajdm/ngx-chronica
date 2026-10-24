@@ -193,6 +193,31 @@
       <app-code-block [code]="codeSnippets.timeTracking" />
     </div>
 
+    <!-- Demo 7: Typed Input -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">7. Typed Input</h3>
+      <p class="text-gray-600 mb-5 leading-relaxed">
+        Set <code class="bg-gray-100 px-1 rounded text-sm font-mono">[editable]=&quot;true&quot;</code> to type a duration: <code class="bg-gray-100 px-1 rounded text-sm font-mono">1h 30m</code>, <code class="bg-gray-100 px-1 rounded text-sm font-mono">2 hours 15 minutes</code>, <code class="bg-gray-100 px-1 rounded text-sm font-mono">1:45</code> or a bare number of minutes. Unit names of the active locale work too, and units the picker does not offer are rejected with an <code class="bg-gray-100 px-1 rounded text-sm font-mono">invalidDuration</code> form error.
+      </p>
+
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <chronica-duration-picker
+          [(ngModel)]="typedDuration"
+          [editable]="true"
+          [config]="basicConfig()"
+          placeholder="Type a duration, e.g. 1h 30m"
+        ></chronica-duration-picker>
+        @if (typedDuration) {
+          <div class="py-3">
+            <strong>Selected: </strong>
+            <span>{{ formatDuration(typedDuration) }}</span>
+          </div>
+        }
+      </div>
+
+      <app-code-block [code]="codeSnippets.typedInput" />
+    </div>
+
   </div>
 
   <!-- Configuration Options -->

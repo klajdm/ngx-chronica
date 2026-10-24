@@ -133,6 +133,28 @@ disabledDatesConfig = {
   [(ngModel)]="date"
   [popupPosition]="'auto'">
 </chronica-datepicker>`,
+    dateFilter: `// Whole weekdays
+config = { disabledDaysOfWeek: [0, 6] };            // no weekends
+
+// Any rule: return false to disable a date
+config = { dateFilter: (d: Date) => d.getDate() <= 21 };
+
+// ISO 8601 week numbers
+config = { showWeekNumbers: true, firstDayOfWeek: 1 };`,
+    appDefaults: `// app.config.ts
+import { provideChronica } from 'ngx-chronica';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideChronica({
+      locale: 'de-DE',
+      config: { colorTheme: 'green', showWeekNumbers: true },
+    }),
+  ],
+};
+
+// Every picker now starts as German with green theme and week numbers.
+// <chronica-datepicker [config]="{ colorTheme: 'red' }" /> overrides colorTheme only.`,
   } as const;
 
   private readonly _themeService = inject(ThemeService);
@@ -219,6 +241,20 @@ disabledDatesConfig = {
       ...this.typedConfig(),
       disabledDaysOfWeek: [0, 6],
     })
+  );
+
+  // Date filter and week numbers
+  weekdayDate: Date | null = null;
+  filterDate: Date | null = null;
+  weekNumbersDate: Date | null = null;
+  weekdayConfig = computed(
+    (): ChronicaCalendarConfig => ({ ...this.defaultConfig(), disabledDaysOfWeek: [0, 6] })
+  );
+  filterConfig = computed(
+    (): ChronicaCalendarConfig => ({ ...this.defaultConfig(), dateFilter: (d: Date) => d.getDate() <= 21 })
+  );
+  weekNumbersConfig = computed(
+    (): ChronicaCalendarConfig => ({ ...this.defaultConfig(), showWeekNumbers: true, firstDayOfWeek: 1 })
   );
 
   onPopupPositionDateSelected(date: Date): void {

@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **DatePicker**: `editable` input renders a real text field (type or paste a date in the locale's format) with a separate calendar button; invalid or disabled text reports an `invalidDate` form error
+- **All pickers**: `editable` input renders a real text field (type or paste) with a separate calendar button. DatePicker reads dates in the locale's format; DateRange reads `start - end`; TimePicker reads `14:30` and `2:30 PM`; DateTimePicker reads date plus time; DurationPicker reads `1h 30m`, `1:45` and locale unit names. Unreadable or disallowed text reports `invalidDate`, `invalidTime`, `invalidDateTime` or `invalidDuration` form errors
+- **RTL**: locales carry an `rtl` flag and a `direction` input (`auto` | `ltr` | `rtl`) forces it. The layout mirrors, navigation chevrons flip and the left/right arrow keys swap. New built-in locales `ar-SA` and `he-IL` (13 in total)
 - **Calendars**: `dateFilter: (date) => boolean` and `disabledDaysOfWeek: number[]` config options; DateRange validates endpoints against them
 - **Calendars**: `showWeekNumbers` config option shows ISO 8601 week numbers (translated labels in all 11 locales)
 - `provideChronica({ locale, config })` sets app-wide defaults; component inputs still override them

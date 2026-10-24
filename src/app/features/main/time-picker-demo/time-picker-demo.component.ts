@@ -102,9 +102,20 @@ export class TimePickerDemoComponent {
     colorTheme: 'blue'
   }">
 </chronica-time-picker>`,
+    typedInput: `<chronica-time-picker
+  [(ngModel)]="time"
+  [editable]="true"
+  placeholder="Type a time, e.g. 14:30">
+</chronica-time-picker>
+
+// "14:30", "2:30 PM", "09:05:30" (with showSeconds) are all read
+// Text outside minTime/maxTime sets the form error { invalidTime: true }`,
   } as const;
 
   private readonly _themeService = inject(ThemeService);
+
+  // Typed input
+  typedTime: ChronicaTimeValue | null = null;
 
   // Basic time picker (24-hour format)
   basicSelectedTime: ChronicaTimeValue | null = null;

@@ -345,6 +345,31 @@
       <app-code-block [code]="codeSnippets.partialSelection" />
     </div>
 
+    <!-- Demo 10: Typed Input -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">10. Typed Input</h3>
+      <p class="text-gray-600 mb-5 leading-relaxed">
+        Set <code class="bg-gray-100 px-1 rounded text-sm font-mono">[editable]=&quot;true&quot;</code> to type or paste a date and time together, for example <code class="bg-gray-100 px-1 rounded text-sm font-mono">03/12/2025 14:30</code> or <code class="bg-gray-100 px-1 rounded text-sm font-mono">03/12/2025 2:30 PM</code>. A date alone keeps the current time. Unreadable or disabled values report an <code class="bg-gray-100 px-1 rounded text-sm font-mono">invalidDateTime</code> form error.
+      </p>
+
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <chronica-datetime-picker
+          [(ngModel)]="typedDateTime"
+          [editable]="true"
+          [config]="basicConfig()"
+          placeholder="MM/dd/yyyy HH:mm"
+        ></chronica-datetime-picker>
+        @if (typedDateTime?.date) {
+          <div class="py-3">
+            <strong>Selected: </strong>
+            <span>{{ typedDateTime?.date | date: 'mediumDate' }}</span>
+          </div>
+        }
+      </div>
+
+      <app-code-block [code]="codeSnippets.typedInput" />
+    </div>
+
   </div>
 
   <!-- Configuration Options -->

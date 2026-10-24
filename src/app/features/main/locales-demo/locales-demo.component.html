@@ -4,7 +4,7 @@
       Locales / Internationalization
     </h1>
     <p class="text-lg text-gray-600 leading-relaxed max-w-4xl mx-auto">
-      NGX-Chronica ships with 11 built-in locale configurations covering month names, day names,
+      NGX-Chronica ships with 13 built-in locale configurations covering month names, day names,
       date formats, and week-start conventions. Pass a locale code string or a full
       <code class="bg-gray-100 px-1 rounded text-sm font-mono">ChronicaLocale</code> object to any
       component.
@@ -17,12 +17,12 @@
       <h3 class="text-xl font-semibold text-gray-800 mb-2">1. Interactive Locale Switcher</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Click any locale below to see month names, day names, and week-start change in real time.
-        All 11 built-in locales are available out of the box - no extra setup required.
+        All 13 built-in locales are available out of the box - no extra setup required. Arabic and Hebrew are right-to-left: the layout, navigation arrows and arrow keys mirror automatically.
       </p>
 
       <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <!-- Locale buttons -->
-        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-11 gap-2 mb-6">
+        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-2 mb-6">
           @for (info of localeInfo; track info.code) {
             <button
               (click)="setLocale(info.code)"
@@ -176,7 +176,7 @@
   <div class="mb-12">
     <h2 class="text-3xl font-semibold text-gray-800 mb-2">Built-in Locale Reference</h2>
     <p class="text-gray-600 mb-6">
-      All 11 locale configurations shipped with NGX-Chronica. Import
+      All 13 locale configurations shipped with NGX-Chronica. Import
       <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">CHRONICA_LOCALES</code> from
       <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">ngx-chronica</code> to
       access them programmatically.

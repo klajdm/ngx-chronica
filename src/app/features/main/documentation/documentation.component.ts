@@ -126,9 +126,9 @@ export class DocumentationComponent {
     },
     {
       title: 'Internationalization',
-      description: '11 built-in locales with support for custom locales.',
+      description: '13 built-in locales with support for custom locales.',
       items: [
-        '11 built-in locales (EN-US, EN-GB, ES, FR, DE, IT, PT, ZH, JA, KO, RU)',
+        '13 built-in locales (EN-US, EN-GB, ES, FR, DE, IT, PT, ZH, JA, KO, RU, AR, HE)',
         'Custom locale support',
         'Configurable first day of week',
         'Localized month/day names',

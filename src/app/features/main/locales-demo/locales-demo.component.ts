@@ -28,7 +28,7 @@ import { CodeBlockComponent } from '../../../components/code-block/code-block.co
 })
 export class LocalesDemoComponent {
   protected readonly features: string[] = [
-    '11 built-in locale configurations, zero setup',
+    '13 built-in locale configurations, zero setup',
     'Pass a string code or a full ChronicaLocale object',
     'Dynamic locale switching - change at runtime',
     'Locale-aware date format in the input field',
@@ -101,6 +101,8 @@ const myLocale: ChronicaLocale = {
     { code: 'ja-JP', name: 'Japanese', format: 'yyyy/MM/dd', weekStart: 'Sunday' },
     { code: 'ko-KR', name: 'Korean', format: 'yyyy. MM. dd.', weekStart: 'Sunday' },
     { code: 'ru-RU', name: 'Russian', format: 'dd.MM.yyyy', weekStart: 'Monday' },
+    { code: 'ar-SA', name: 'Arabic (right-to-left)', format: 'dd/MM/yyyy', weekStart: 'Sunday' },
+    { code: 'he-IL', name: 'Hebrew (right-to-left)', format: 'dd/MM/yyyy', weekStart: 'Sunday' },
   ];
 
   selectedLocaleCode = signal('en-US');

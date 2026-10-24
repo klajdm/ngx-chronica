@@ -278,6 +278,62 @@
 
       <app-code-block [code]="codeSnippets.typedInput" />
     </div>
+    <!-- Demo 7: Date Filter and Week Numbers -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">7. Date Filter and Week Numbers</h3>
+      <p class="text-gray-600 mb-5 leading-relaxed">
+        <code class="bg-gray-100 px-1 rounded text-sm font-mono">disabledDaysOfWeek</code> turns whole weekdays off, <code class="bg-gray-100 px-1 rounded text-sm font-mono">dateFilter</code> takes any rule (return <code class="bg-gray-100 px-1 rounded text-sm font-mono">false</code> to disable a date), and <code class="bg-gray-100 px-1 rounded text-sm font-mono">showWeekNumbers</code> adds an ISO 8601 week column. Typed dates are checked against the same rules.
+      </p>
+
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">No weekends</label>
+            <chronica-datepicker
+              [(ngModel)]="weekdayDate"
+              [config]="weekdayConfig()"
+              [placeholder]="'Weekdays only'"
+            ></chronica-datepicker>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Custom rule</label>
+            <chronica-datepicker
+              [(ngModel)]="filterDate"
+              [config]="filterConfig()"
+              [placeholder]="'Day 1-21 only'"
+            ></chronica-datepicker>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Week numbers</label>
+            <chronica-datepicker
+              [(ngModel)]="weekNumbersDate"
+              [config]="weekNumbersConfig()"
+              [placeholder]="'With ISO weeks'"
+            ></chronica-datepicker>
+          </div>
+        </div>
+      </div>
+
+      <app-code-block [code]="codeSnippets.dateFilter" />
+    </div>
+
+    <!-- Demo 8: App-wide Defaults -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">8. App-wide Defaults</h3>
+      <p class="text-gray-600 mb-5 leading-relaxed">
+        Register <code class="bg-gray-100 px-1 rounded text-sm font-mono">provideChronica()</code> once and every picker in the app starts from that locale and config. Anything a component sets itself still wins.
+      </p>
+
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <p class="text-sm text-gray-600">
+          No live widget for this one: it is configured in <code class="bg-gray-100 px-1 rounded font-mono">app.config.ts</code>
+          and applies to every Chronica component in the application.
+        </p>
+      </div>
+
+      <app-code-block [code]="codeSnippets.appDefaults" />
+    </div>
+
   </div>
 
   <!-- Configuration Options -->

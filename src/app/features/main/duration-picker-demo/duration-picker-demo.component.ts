@@ -110,9 +110,20 @@ export class DurationPickerDemoComponent {
   }"
   [maxDuration]="{ hours: 8, minutes: 0 }">
 </chronica-duration-picker>`,
+    typedInput: `<chronica-duration-picker
+  [(ngModel)]="duration"
+  [editable]="true"
+  placeholder="Type a duration, e.g. 1h 30m">
+</chronica-duration-picker>
+
+// "1h 30m", "2 hours 15 minutes", "1:45", "90" (minutes)
+// Unknown units or values outside min/max set { invalidDuration: true }`,
   } as const;
 
   private readonly _themeService = inject(ThemeService);
+
+  // Typed input
+  typedDuration: ChronicaDurationValue | null = null;
 
   // Demo 1: Basic duration picker (hours and minutes)
   basicDuration: ChronicaDurationValue | null = null;

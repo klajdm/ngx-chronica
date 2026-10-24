@@ -142,9 +142,20 @@ export class DateTimePickerDemoComponent {
   }"
   (dateTimeChange)="onPartialDateTimeChanged($event)">
 </chronica-datetime-picker>`,
+    typedInput: `<chronica-datetime-picker
+  [(ngModel)]="dateTime"
+  [editable]="true"
+  placeholder="MM/dd/yyyy HH:mm">
+</chronica-datetime-picker>
+
+// "03/12/2025 14:30", "03/12/2025 2:30 PM", or just "03/12/2025"
+// Unreadable or disabled values set { invalidDateTime: true }`,
   } as const;
 
   private readonly _themeService = inject(ThemeService);
+
+  // Typed input
+  typedDateTime: DateTimeValue | null = null;
 
   // Basic datetime picker (24-hour format)
   basicSelectedDateTime: DateTimeValue | null = null;

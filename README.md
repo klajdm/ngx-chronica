@@ -33,7 +33,7 @@ The Angular ecosystem lacks robust, production-ready **Date &Time Picker** compo
 - ✅ **Fully Typed** - Complete TypeScript definitions
 - ✅ **Accessible** - WCAG 2.1 AA targeted: ARIA grid roles, keyboard navigation, focus-visible, reduced-motion, high-contrast
 - ✅ **Themeable** - 8 color themes + dark mode
-- ✅ **i18n Ready** - 11 built-in locales + custom locale support
+- ✅ **i18n Ready** - 13 built-in locales + custom locale support
 
 ## 📦 Components
 
@@ -317,7 +317,7 @@ ci(github): add automated testing
 - ✅ TimePicker component
 - ✅ DateTimePicker component
 - ✅ DurationPicker component
-- ✅ 11 built-in locales
+- ✅ 13 built-in locales
 - ✅ 8 color themes
 - ✅ Dark mode support
 
