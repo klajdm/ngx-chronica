@@ -363,11 +363,11 @@ export class ChronicaCalendarUtils {
   }
 
   /**
-   * Generates a year range centered around a given year
+   * Generates a year range centered around a given year (`span` years either side)
    */
-  static updateYearRange(centerYear: number): number[] {
-    const start = centerYear - 10;
-    const end = centerYear + 10;
+  static updateYearRange(centerYear: number, span = 10): number[] {
+    const start = centerYear - span;
+    const end = centerYear + span;
     const newYearRange: number[] = [];
     for (let year = start; year <= end; year++) {
       newYearRange.push(year);

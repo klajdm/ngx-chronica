@@ -1,13 +1,13 @@
 <div aria-live="polite" aria-atomic="true" class="chronica-sr-only">{{ liveAnnouncement }}</div>
-<div class="chronica-inline-calendar" [class]="colorThemeClass + ' ' + themeClass">
+<div class="chronica-inline-calendar" [attr.dir]="textDirection" [class]="colorThemeClass + ' ' + themeClass">
   <div class="chronica-calendar-body">
     <!-- Calendar Header -->
     <div class="chronica-header">
       <button
         type="button"
         class="chronica-nav-btn"
-        (click)="previousMonth()"
-        [disabled]="disabled || isPreviousMonthDisabled()"
+        (click)="navigate(-1)"
+        [disabled]="isNavDisabled(-1)"
         [attr.aria-label]="getCurrentLocale().labels.previousMonth ?? 'Go to previous month'"
       >
         <svg
@@ -34,15 +34,19 @@
           ', click to change view'
         "
       >
-        <span class="chronica-month">{{ currentMonth.displayName }}</span>
-        <span class="chronica-year">{{ currentMonth.year }}</span>
+        @if (currentView === 'year') {
+          <span class="chronica-month">{{ decadeLabel }}</span>
+        } @else {
+          <span class="chronica-month">{{ currentMonth.displayName }}</span>
+          <span class="chronica-year">{{ currentMonth.year }}</span>
+        }
       </button>
 
       <button
         type="button"
         class="chronica-nav-btn"
-        (click)="nextMonth()"
-        [disabled]="disabled || isNextMonthDisabled()"
+        (click)="navigate(1)"
+        [disabled]="isNavDisabled(1)"
         [attr.aria-label]="getCurrentLocale().labels.nextMonth ?? 'Go to next month'"
       >
         <svg

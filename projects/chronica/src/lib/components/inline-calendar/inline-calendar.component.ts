@@ -156,6 +156,43 @@ export class ChronicaInlineCalendarComponent
     }
   }
 
+  /** The header arrows page by month, by year (month grid) or by decade (year grid) */
+  navigate(direction: -1 | 1): void {
+    if (this.isNavDisabled(direction)) return;
+    if (this.currentView === 'year') {
+      const first = this.yearGridYears[0] + direction * 10;
+      this.yearGridYears = Array.from({ length: 10 }, (_, i) => first + i);
+    } else if (this.currentView === 'months') {
+      this.generateMonth(this.currentMonth.year + direction, this.currentMonth.month);
+      this.viewChanged('yearChange');
+    } else if (direction < 0) {
+      this.previousMonth();
+    } else {
+      this.nextMonth();
+    }
+  }
+
+  isNavDisabled(direction: -1 | 1): boolean {
+    if (this.disabled) return true;
+    const { minDate, maxDate } = this.config;
+    if (this.currentView === 'month') {
+      return direction < 0 ? this.isPreviousMonthDisabled() : this.isNextMonthDisabled();
+    }
+    // the first and last year the new page would show
+    const [first, last] =
+      this.currentView === 'year'
+        ? [this.yearGridYears[0] + direction * 10, this.yearGridYears[0] + direction * 10 + 9]
+        : [this.currentMonth.year + direction, this.currentMonth.year + direction];
+    return direction < 0
+      ? !!minDate && last < minDate.getFullYear()
+      : !!maxDate && first > maxDate.getFullYear();
+  }
+
+  /** "2020 – 2029" in the year grid */
+  get decadeLabel(): string {
+    return `${this.yearGridYears[0]} – ${this.yearGridYears[this.yearGridYears.length - 1]}`;
+  }
+
   selectMonth(monthIndex: number): void {
     this.generateMonth(this.currentMonth.year, monthIndex);
     this.currentView = 'month';
