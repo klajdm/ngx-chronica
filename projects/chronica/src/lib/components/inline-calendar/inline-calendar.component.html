@@ -77,12 +77,12 @@
           }
         </div>
         <!-- Calendar Dates -->
-        @for (week of currentMonth.weeks; track week) {
+        @for (week of currentMonth.weeks; track $index) {
           <div class="chronica-grid-row" role="row">
             @if (showWeekNumbers) {
               <div class="chronica-week-number" role="rowheader" [attr.aria-label]="weekNumberLabel(inlineWeekNumber(week))">{{ inlineWeekNumber(week) }}</div>
             }
-          @for (date of week; track date) {
+          @for (date of week; track $index) {
             <button
               type="button"
               role="gridcell"
@@ -130,7 +130,7 @@
     <!-- Year view: decade grid of years -->
     @if (currentView === 'year') {
       <div class="chronica-year-grid" role="group" [attr.aria-label]="getCurrentLocale().labels.selectYear ?? 'Select year'">
-        @for (year of yearGridYears; track year) {
+        @for (year of yearGridYears; track $index) {
           <button
             type="button"
             class="chronica-year-cell"

@@ -5,7 +5,7 @@
   [attr.aria-labelledby]="label ? labelId : null"
   [attr.aria-label]="label ? null : ariaLabel"
 >
-  @for (option of options; track option; let i = $index) {
+  @for (option of options; track $index; let i = $index) {
     <div
       class="chronica-option"
       [class.selected]="option === selected"

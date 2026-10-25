@@ -51,7 +51,7 @@ export class ChronicaPopupController {
   isOpen = false;
 
   constructor(private readonly options: ChronicaPopupOptions) {
-    this.destroyRef.onDestroy(() => this.close());
+    this.destroyRef.onDestroy(() => this.close(true));
   }
 
   /** The overlay's DOM element while open (used for focus management / queries) */
@@ -111,7 +111,8 @@ export class ChronicaPopupController {
     });
   }
 
-  close(): void {
+  /** `destroying`: the host is going away, so its outputs may no longer emit (no `afterClose`) */
+  close(destroying = false): void {
     const wasOpen = this.isOpen || !!this.overlayRef;
     if (this.overlayRef) {
       this.overlayRef.dispose();
@@ -120,7 +121,7 @@ export class ChronicaPopupController {
     this.isOpen = false;
     if (wasOpen) {
       this.options.touched?.();
-      this.options.afterClose?.();
+      if (!destroying) this.options.afterClose?.();
       this.restoreFocusTo?.focus?.();
       this.restoreFocusTo = null;
     }
