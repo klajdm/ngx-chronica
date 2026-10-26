@@ -36,6 +36,8 @@ export class OutlineService {
   private observer: MutationObserver | null = null;
   private frame = 0;
   private pendingFragment: string | null = null;
+  /** Heading chosen by a click: stays active while the smooth scroll runs, until the reader scrolls on their own */
+  private lockedId: string | null = null;
 
   attach(main: HTMLElement, scroller: HTMLElement): void {
     this.detach();
@@ -44,12 +46,19 @@ export class OutlineService {
     this.observer = new MutationObserver(() => this.scheduleScan());
     this.observer.observe(main, { childList: true, subtree: true, characterData: true });
     main.addEventListener('click', this.onAnchorClick);
+    for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
+      scroller.addEventListener(type, this.releaseLock, { passive: true });
+    }
     this.scheduleScan();
   }
 
   detach(): void {
     this.observer?.disconnect();
     this.main?.removeEventListener('click', this.onAnchorClick);
+    for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
+      this.scroller?.removeEventListener(type, this.releaseLock);
+    }
+    this.lockedId = null;
     cancelAnimationFrame(this.frame);
     this.observer = null;
     this.main = null;
@@ -60,6 +69,7 @@ export class OutlineService {
   navigated(fragment: string | null): void {
     this.headings.set([]);
     this.activeId.set(null);
+    this.lockedId = null;
     this.pendingFragment = fragment;
     this.scheduleScan();
   }
@@ -72,6 +82,7 @@ export class OutlineService {
     const offset = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 16;
     scroller.scrollTo({ top: scroller.scrollTop + offset, behavior: 'smooth' });
     this.activeId.set(id);
+    this.lockedId = id;
     if (updateUrl) {
       history.replaceState(history.state, '', `${location.pathname}${location.search}#${id}`);
     }
@@ -82,6 +93,10 @@ export class OutlineService {
     const scroller = this.scroller;
     const headings = this.headings();
     if (!scroller || headings.length === 0) return;
+    if (this.lockedId) {
+      this.activeId.set(this.lockedId);
+      return;
+    }
     const top = scroller.getBoundingClientRect().top + 96;
     let active: string | null = null;
     for (const heading of headings) {
@@ -160,6 +175,10 @@ export class OutlineService {
     anchor.href = `#${heading.id}`;
     anchor.setAttribute('aria-label', `Link to section: ${text}`);
   }
+
+  private readonly releaseLock = (): void => {
+    this.lockedId = null;
+  };
 
   private readonly onAnchorClick = (event: Event): void => {
     const anchor = (event.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a.heading-anchor');
