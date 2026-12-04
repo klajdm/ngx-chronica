@@ -1,6 +1,6 @@
 {
   "name": "ngx-chronica",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "description": "Complete Angular date & time component library featuring Calendar, Date Range, Time Picker, and Duration Picker. Fill the gaps in Angular ecosystem with 8 themes and dark mode support.",
   "files": [
