@@ -133,6 +133,8 @@ export class DocumentationComponent {
         'Configurable first day of week',
         'Localized month/day names',
         'Date format customization',
+        'Right-to-left layout for Arabic and Hebrew',
+        'App-wide defaults with provideChronica()',
       ],
     },
   ];
@@ -143,6 +145,7 @@ export class DocumentationComponent {
       features: [
         { title: 'Min/Max Dates', description: 'Set minimum and maximum selectable dates' },
         { title: 'Disabled Dates', description: 'Disable specific dates or date ranges' },
+        { title: 'Date Filter', description: 'Disable whole weekdays or any date with a predicate' },
         { title: 'Highlighted Dates', description: 'Highlight important dates visually' },
       ],
     },
@@ -157,7 +160,7 @@ export class DocumentationComponent {
     {
       title: 'Calendar Display Options',
       features: [
-        { title: 'Week Numbers', description: 'Optional week number display' },
+        { title: 'Week Numbers', description: 'Optional ISO 8601 week numbers' },
         { title: 'Adjacent Months', description: 'Show/hide dates from adjacent months' },
         { title: 'Today Button', description: 'Quick navigation to current date' },
       ],
@@ -238,6 +241,18 @@ export class DocumentationComponent {
           type: 'boolean',
           default: 'false',
           description: 'Hide the input field (custom trigger)',
+        },
+        {
+          property: 'editable',
+          type: 'boolean',
+          default: 'false',
+          description: "Let people type or paste a value in the locale's format (all pickers)",
+        },
+        {
+          property: 'direction',
+          type: "'auto' | 'ltr' | 'rtl'",
+          default: "'auto'",
+          description: 'Layout direction; auto follows the locale (Arabic and Hebrew are right-to-left)',
         },
         {
           property: 'placeholder',
@@ -461,6 +476,21 @@ export class DocumentationComponent {
           property: 'disabledDates',
           type: 'Date[]',
           description: 'Array of disabled dates',
+        },
+        {
+          property: 'disabledDaysOfWeek',
+          type: 'number[]',
+          description: 'Weekdays to disable (0 = Sunday), e.g. [0, 6] for weekends',
+        },
+        {
+          property: 'dateFilter',
+          type: '(date: Date) => boolean',
+          description: 'Return false to disable a date',
+        },
+        {
+          property: 'showWeekNumbers',
+          type: 'boolean',
+          description: 'Show ISO 8601 week numbers in a leading column',
         },
         {
           property: 'firstDayOfWeek',

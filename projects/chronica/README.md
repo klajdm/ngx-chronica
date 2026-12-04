@@ -440,14 +440,22 @@ export class AppModule {}
 
 | Angular Version | NGX-Chronica Version |
 | --------------- | -------------------- |
-| 15.x            | ✅ Supported         |
-| 16.x            | ✅ Supported         |
 | 17.x            | ✅ Supported         |
 | 18.x            | ✅ Supported         |
 | 19.x            | ✅ Supported         |
 | 20.x            | ✅ Supported         |
+| 21.x            | ✅ Supported         |
 
-## 🆕 What's New in v1.2.0
+## 🆕 What's New in v1.3.0
+
+- **Typed input** - `[editable]="true"` on every picker: type or paste a date, date range, time, date and time, or duration. Bad text reports `invalidDate`, `invalidTime`, `invalidDateTime` or `invalidDuration`
+- **Right-to-left** - Arabic (`ar-SA`) and Hebrew (`he-IL`) locales mirror the layout, chevrons and arrow keys; `direction="rtl"` forces it
+- **`dateFilter` and `disabledDaysOfWeek`** - disable dates by rule or whole weekdays
+- **`showWeekNumbers`** - ISO 8601 week numbers in a leading column
+- **`provideChronica()`** - app-wide locale and config defaults
+- **Fixes** - inline calendar year/month paging, a 101-year dropdown, no NG0956 / NG0953 warnings, and the fixes listed in the changelog
+
+## What was new in v1.2.0
 
 - **DateTimePicker tabs layout** - `config = { layout: 'tabs' }` renders date and time in separate tabs with ARIA `tablist`/`tabpanel`
 - **DateTimePicker separate inputs** - `config = { showSeparateInputs: true }` shows side-by-side date and time trigger buttons
