@@ -10,14 +10,14 @@
 
   <div class="mb-12">
     <!-- Demo 1: Basic Date Range -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">1. Basic Date Range Picker</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Simple date range picker with default blue theme. Click the input to open the calendar popup
         and select a date range.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-date-range
           [(ngModel)]="basicSelectedRange"
           [config]="basicConfig()"
@@ -38,18 +38,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.basic" />
+      <app-code-block [code]="codeSnippets.basic" />
     </div>
 
     <!-- Demo 2: Date Range Restrictions -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">2. Date Range Restrictions</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Restrict date selection to a specific range. Dates outside the allowed range are disabled
         and cannot be selected.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-date-range
           [(ngModel)]="restrictedSelectedRange"
           [config]="restrictedConfig()"
@@ -72,17 +72,17 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.restrictions" />
+      <app-code-block [code]="codeSnippets.restrictions" />
     </div>
 
     <!-- Demo 3: Form Integration -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">3. Form Integration</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Seamless integration with Angular forms using ngModel and ControlValueAccessor pattern.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <form #rangeForm="ngForm">
           <label for="projectDuration" class="block text-sm font-medium text-gray-700 mb-2"
             >Project Duration:</label
@@ -110,18 +110,18 @@
         </form>
       </div>
 
-      <app-code-preview [code]="codeSnippets.formIntegration" />
+      <app-code-block [code]="codeSnippets.formIntegration" />
     </div>
 
     <!-- Demo 4: Business Days Only -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">4. Business Days Only</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Disable weekends for business day selection only. Useful for project planning, scheduling,
         and business operations.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-date-range
           [(ngModel)]="businessDaysRange"
           [config]="businessDaysConfig()"
@@ -142,18 +142,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.businessDays" />
+      <app-code-block [code]="codeSnippets.businessDays" />
     </div>
 
     <!-- Demo 5: Quick Select Presets -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">5. Quick Select Presets</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Built-in quick-select buttons let users jump straight to common ranges - "This Week",
         "Today", or "This Month" - without manually picking start and end dates.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-date-range
           [(ngModel)]="presetRange"
           [config]="presetConfig()"
@@ -174,39 +174,36 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.quickPresets" />
+      <app-code-block [code]="codeSnippets.quickPresets" />
     </div>
 
-    <!-- Demo 6: Dark Theme -->
-    <div class="bg-gray-800 rounded-xl p-6 mb-8 shadow-md border border-gray-600">
-      <h3 class="text-xl font-semibold text-white mb-2">6. Dark Theme</h3>
-      <p class="text-gray-300 mb-5 leading-relaxed">
-        Dark theme variant. Perfect for dark mode applications and night-time interfaces.
+    <!-- Demo 6: Typed Input -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">6. Typed Input</h3>
+      <p class="text-gray-600 mb-5 leading-relaxed">
+        Set <code class="bg-gray-100 px-1 rounded text-sm font-mono">[editable]=&quot;true&quot;</code> to type a range as <code class="bg-gray-100 px-1 rounded text-sm font-mono">03/12/2025 - 03/18/2025</code> (a reversed range is put in order). Weekends are disabled here, so a range that starts or ends on one is flagged with an <code class="bg-gray-100 px-1 rounded text-sm font-mono">invalidDate</code> form error.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-900 rounded-lg border border-gray-600">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-date-range
-          [(ngModel)]="darkThemeRange"
-          [config]="darkThemeConfig()"
-          placeholder="Select date range (dark theme)"
-          (dateRangeChange)="onDarkThemeRangeChanged($event)"
+          [(ngModel)]="typedRange"
+          [editable]="true"
+          [config]="typedRangeConfig()"
+          placeholder="MM/dd/yyyy - MM/dd/yyyy"
         ></chronica-date-range>
-
-        @if (darkThemeRange.startDate && darkThemeRange.endDate) {
+        @if (typedRange.startDate && typedRange.endDate) {
           <div class="py-3">
-            <strong class="text-gray-300">Selected Range: </strong>
-            <span class="text-gray-300"
-              >{{ darkThemeRange.startDate | date: 'mediumDate' }} -
-              {{ darkThemeRange.endDate | date: 'mediumDate' }}</span
-            ><br />
-            <strong class="text-gray-300">Theme: </strong>
-            <span class="text-gray-300">Dark mode</span>
+            <strong>Selected Range: </strong>
+            <span
+              >{{ typedRange.startDate | date: 'mediumDate' }} - {{ typedRange.endDate | date: 'mediumDate' }}</span
+            >
           </div>
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.darkTheme" />
+      <app-code-block [code]="codeSnippets.typedInput" />
     </div>
+
   </div>
 
   <!-- Configuration Options -->

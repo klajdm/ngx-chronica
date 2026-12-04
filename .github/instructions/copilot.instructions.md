@@ -14,7 +14,7 @@ This is a monorepo containing two main projects:
 ### Library Architecture (`projects/chronica/`)
 
 - **Type**: Angular library (npm package)
-- **Target**: Angular 15+ applications
+- **Target**: Angular 17.3+ applications
 - **Output**: Distributable npm package with standalone components
 - **Purpose**: Lightweight, accessible date picker components
 

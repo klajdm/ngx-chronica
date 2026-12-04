@@ -31,14 +31,14 @@ The Angular ecosystem lacks robust, production-ready **Date & Time Picker** comp
 
 ## 📦 Components
 
-| Component          | Description                      | Use Case                            |
-| ------------------ | -------------------------------- | ----------------------------------- |
-| **DatePicker**     | Single date selection with popup | Forms, filters, date inputs         |
-| **DateRange**      | Start/end date selection         | Booking systems, reports, analytics |
-| **InlineCalendar** | Always-visible calendar with Month/Months/Year views | Dashboards, embedded calendars |
-| **TimePicker**     | Time selection (12h/24h)         | Appointments, schedules             |
-| **DateTimePicker** | Combined date + time             | Event scheduling, timestamps        |
-| **DurationPicker** | Time span selection              | Task estimation, timers             |
+| Component          | Description                                          | Use Case                            |
+| ------------------ | ---------------------------------------------------- | ----------------------------------- |
+| **DatePicker**     | Single date selection with popup                     | Forms, filters, date inputs         |
+| **DateRange**      | Start/end date selection                             | Booking systems, reports, analytics |
+| **InlineCalendar** | Always-visible calendar with Month/Months/Year views | Dashboards, embedded calendars      |
+| **TimePicker**     | Time selection (12h/24h)                             | Appointments, schedules             |
+| **DateTimePicker** | Combined date + time                                 | Event scheduling, timestamps        |
+| **DurationPicker** | Time span selection                                  | Task estimation, timers             |
 
 ## 🎯 Key Features
 
@@ -183,6 +183,9 @@ interface ChronicaCalendarConfig {
   minDate?: Date;
   maxDate?: Date;
   disabledDates?: Date[];
+  disabledDaysOfWeek?: number[]; // e.g. [0, 6] disables weekends
+  dateFilter?: (date: Date) => boolean; // return false to disable a date
+  showWeekNumbers?: boolean; // ISO 8601 week numbers
   showTodayButton?: boolean;
   showNavigation?: boolean;
   showYearSelector?: boolean;
@@ -237,7 +240,7 @@ interface DurationPickerConfig {
 
 ## 🌍 Internationalization
 
-NGX-Chronica includes **11 built-in locales**:
+NGX-Chronica includes **13 built-in locales** (Arabic and Hebrew are right-to-left):
 
 ```typescript
 // Built-in locales
@@ -275,6 +278,23 @@ const config = {
     new Date(2025, 0, 1), // New Year
   ],
 };
+```
+
+### Typed Input, Date Filter, RTL and Global Defaults
+
+```typescript
+// DatePicker: <chronica-datepicker [editable]="true" [config]="config" />
+const config = {
+  disabledDaysOfWeek: [0, 6], // no weekends
+  dateFilter: (d: Date) => d.getDate() !== 13, // any custom rule
+  showWeekNumbers: true,
+};
+
+// Every picker accepts [editable]="true": date, date range, time, datetime and duration
+// Right-to-left follows the locale (ar-SA, he-IL) or is forced: <chronica-datepicker direction="rtl" />
+
+// app.config.ts: defaults for every picker in the app
+providers: [provideChronica({ locale: 'de-DE', config: { colorTheme: 'green' } })];
 ```
 
 ### Business Hours Time Picker
@@ -420,23 +440,31 @@ export class AppModule {}
 
 | Angular Version | NGX-Chronica Version |
 | --------------- | -------------------- |
-| 15.x            | ✅ Supported         |
-| 16.x            | ✅ Supported         |
 | 17.x            | ✅ Supported         |
 | 18.x            | ✅ Supported         |
 | 19.x            | ✅ Supported         |
 | 20.x            | ✅ Supported         |
+| 21.x            | ✅ Supported         |
 
-## 🆕 What's New in v1.2.0
+## 🆕 What's New in v1.3.0
 
-- **DateTimePicker tabs layout** — `config = { layout: 'tabs' }` renders date and time in separate tabs with ARIA `tablist`/`tabpanel`
-- **DateTimePicker separate inputs** — `config = { showSeparateInputs: true }` shows side-by-side date and time trigger buttons
-- **DateTimePicker `requireBoth`** — `config = { requireBoth: false }` emits a value even when only date or time is selected
-- **InlineCalendar multi-view** — click the month/year header to cycle: Month → Months (12-month grid) → Year (decade grid)
-- **InlineCalendar nav guards** — prev/next arrows disabled when `minDate`/`maxDate` would be exceeded
-- **`popupPosition` input** — `'top'`, `'bottom'`, or `'auto'` (default) in DatePicker and DateTimePicker
-- **Bug fixes** — `selectThisWeek` firstDayOfWeek, range highlight endpoints, backdrop memory leaks, and more
-- **Accessibility** — `role="grid"`, `aria-selected`, `:focus-visible`, `prefers-reduced-motion`, high-contrast support
+- **Typed input** - `[editable]="true"` on every picker: type or paste a date, date range, time, date and time, or duration. Bad text reports `invalidDate`, `invalidTime`, `invalidDateTime` or `invalidDuration`
+- **Right-to-left** - Arabic (`ar-SA`) and Hebrew (`he-IL`) locales mirror the layout, chevrons and arrow keys; `direction="rtl"` forces it
+- **`dateFilter` and `disabledDaysOfWeek`** - disable dates by rule or whole weekdays
+- **`showWeekNumbers`** - ISO 8601 week numbers in a leading column
+- **`provideChronica()`** - app-wide locale and config defaults
+- **Fixes** - inline calendar year/month paging, a 101-year dropdown, no NG0956 / NG0953 warnings, and the fixes listed in the changelog
+
+## What was new in v1.2.0
+
+- **DateTimePicker tabs layout** - `config = { layout: 'tabs' }` renders date and time in separate tabs with ARIA `tablist`/`tabpanel`
+- **DateTimePicker separate inputs** - `config = { showSeparateInputs: true }` shows side-by-side date and time trigger buttons
+- **DateTimePicker `requireBoth`** - `config = { requireBoth: false }` emits a value even when only date or time is selected
+- **InlineCalendar multi-view** - click the month/year header to cycle: Month → Months (12-month grid) → Year (decade grid)
+- **InlineCalendar nav guards** - prev/next arrows disabled when `minDate`/`maxDate` would be exceeded
+- **`popupPosition` input** - `'top'`, `'bottom'`, or `'auto'` (default) in DatePicker and DateTimePicker
+- **Bug fixes** - `selectThisWeek` firstDayOfWeek, range highlight endpoints, backdrop memory leaks, and more
+- **Accessibility** - `role="grid"`, `aria-selected`, `:focus-visible`, `prefers-reduced-motion`, high-contrast support
 
 ## 🤝 Contributing
 

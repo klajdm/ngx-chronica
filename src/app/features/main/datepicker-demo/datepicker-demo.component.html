@@ -10,14 +10,14 @@
 
   <div class="mb-12">
     <!-- Demo 1: Default Input Datepicker -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">1. Default Input Datepicker</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Built-in styled input with calendar popup. Simple date picker with default blue theme and
         consistent input styling.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-datepicker
           [selectedDate]="defaultSelectedDate"
           [config]="defaultConfig()"
@@ -33,18 +33,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.basic" />
+      <app-code-block [code]="codeSnippets.basic" />
     </div>
 
     <!-- Demo 2: Custom Trigger Element -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">2. Custom Trigger Element</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Custom clickable element to trigger the calendar popup. Hide the default input and use any
         custom element as a trigger with purple theme.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <chronica-datepicker
           [selectedDate]="customSelectedDate"
           [config]="customConfig()"
@@ -52,7 +52,7 @@
           (dateSelected)="onCustomDateSelected($event)"
         >
           <div
-            class="inline-flex items-center px-4 py-2 bg-white text-zinc-800 rounded-lg cursor-pointer hover:bg-zinc-100 transition-colors shadow-sm"
+            class="inline-flex items-center px-4 py-2 bg-white text-gray-800 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors shadow-sm"
           >
             <svg lucideCalendar class="w-4 h-4 mr-2"></svg>
             {{
@@ -74,19 +74,19 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.customTrigger" />
+      <app-code-block [code]="codeSnippets.customTrigger" />
     </div>
 
     <!-- Demo 3: Date Restrictions -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">3. Date Restrictions</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Min/max date ranges and disabled specific dates. Restrict date selection to specific ranges
         or disable holidays and unavailable dates.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
-        <div class="grid md:grid-cols-2 gap-4">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2"
               >Date Range (2024 Only)</label
@@ -132,18 +132,18 @@
         }
       </div>
 
-      <app-code-preview [code]="codeSnippets.restrictions" />
+      <app-code-block [code]="codeSnippets.restrictions" />
     </div>
 
     <!-- Demo 4: Form Integration -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
       <h3 class="text-xl font-semibold text-gray-800 mb-2">4. Form Integration</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Seamless integration with Angular forms using ngModel and ControlValueAccessor pattern.
         Perfect for forms and validation workflows.
       </p>
 
-      <div class="mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <form #dateForm="ngForm">
           <div class="space-y-4">
             <div>
@@ -181,42 +181,12 @@
         </form>
       </div>
 
-      <app-code-preview [code]="codeSnippets.formIntegration" />
+      <app-code-block [code]="codeSnippets.formIntegration" />
     </div>
 
-    <!-- Demo 5: Dark Theme -->
-    <div class="bg-gray-800 rounded-xl p-6 mb-8 shadow-md border border-gray-600">
-      <h3 class="text-xl font-semibold text-white mb-2">5. Dark Theme</h3>
-      <p class="text-gray-300 mb-5 leading-relaxed">
-        Dark theme variant. Perfect for dark mode applications and night-time interfaces with
-        consistent styling.
-      </p>
-
-      <div class="mb-6 p-5 bg-gray-900 rounded-lg border border-gray-600">
-        <chronica-datepicker
-          [selectedDate]="darkThemeDate"
-          [config]="darkThemeConfig()"
-          [placeholder]="'Select date (dark theme)'"
-          (dateSelected)="onDarkThemeDateSelected($event)"
-        ></chronica-datepicker>
-
-        @if (darkThemeDate) {
-          <div class="py-3">
-            <strong class="text-gray-300">Selected Date: </strong>
-            <span class="text-gray-300">{{ darkThemeDate | date: 'mediumDate' }}</span
-            ><br />
-            <strong class="text-gray-300">Theme: </strong>
-            <span class="text-gray-300">Dark mode</span>
-          </div>
-        }
-      </div>
-
-      <app-code-preview [code]="codeSnippets.darkTheme" />
-    </div>
-
-    <!-- Demo 7: Popup Position -->
-    <div class="bg-white rounded-xl p-6 mb-8 shadow-md border border-gray-200">
-      <h3 class="text-xl font-semibold text-gray-800 mb-2">7. Popup Position</h3>
+    <!-- Demo 5: Popup Position -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">5. Popup Position</h3>
       <p class="text-gray-600 mb-5 leading-relaxed">
         Control where the calendar popup appears relative to the trigger using the
         <code class="bg-gray-100 px-1 rounded text-sm font-mono">popupPosition</code> input.
@@ -225,7 +195,7 @@
         <code class="bg-gray-100 px-1 rounded text-sm font-mono">'bottom'</code> always opens below.
       </p>
 
-      <div class="flex flex-wrap gap-6 mb-6 p-5 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="flex flex-wrap gap-6 mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
         <div>
           <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Auto (default)</p>
           <chronica-datepicker
@@ -258,8 +228,112 @@
         </div>
       </div>
 
-      <app-code-preview [code]="codeSnippets.popupPosition" />
+      <app-code-block [code]="codeSnippets.popupPosition" />
     </div>
+
+    <!-- Demo 6: Typed Input -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">6. Typed Input</h3>
+      <p class="text-gray-600 mb-5 leading-relaxed">
+        Set <code class="bg-gray-100 px-1 rounded text-sm font-mono">[editable]="true"</code> to let people type or paste
+        a date in the locale's format (try <code class="bg-gray-100 px-1 rounded text-sm font-mono">03/12/2025</code>),
+        then press Enter or leave the field. The calendar icon still opens the popup, and ArrowDown opens it from the keyboard.
+        Text that isn't a real date, or a date the config disables (here: weekends), is flagged and reports an
+        <code class="bg-gray-100 px-1 rounded text-sm font-mono">invalidDate</code> form error.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Any date</label>
+          <chronica-datepicker
+            [(ngModel)]="typedDate"
+            [editable]="true"
+            [config]="typedConfig()"
+            [placeholder]="'MM/dd/yyyy'"
+          ></chronica-datepicker>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Weekdays only, German format</label>
+          <chronica-datepicker
+            [(ngModel)]="typedWeekdayDate"
+            [editable]="true"
+            [locale]="'de-DE'"
+            [config]="typedWeekdayConfig()"
+            [placeholder]="'dd.MM.yyyy'"
+          ></chronica-datepicker>
+          <p class="text-xs text-gray-500 mt-1">Weekends are rejected, whether typed or clicked</p>
+        </div>
+      </div>
+
+      @if (typedDate || typedWeekdayDate) {
+        <div class="py-3">
+          @if (typedDate) {
+            <div><strong>Any date: </strong><span>{{ typedDate | date: 'fullDate' }}</span></div>
+          }
+          @if (typedWeekdayDate) {
+            <div class="mt-2"><strong>Weekdays only: </strong><span>{{ typedWeekdayDate | date: 'fullDate' }}</span></div>
+          }
+        </div>
+      }
+
+      <app-code-block [code]="codeSnippets.typedInput" />
+    </div>
+    <!-- Demo 7: Date Filter and Week Numbers -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">7. Date Filter and Week Numbers</h3>
+      <p class="text-gray-600 mb-5 leading-relaxed">
+        <code class="bg-gray-100 px-1 rounded text-sm font-mono">disabledDaysOfWeek</code> turns whole weekdays off, <code class="bg-gray-100 px-1 rounded text-sm font-mono">dateFilter</code> takes any rule (return <code class="bg-gray-100 px-1 rounded text-sm font-mono">false</code> to disable a date), and <code class="bg-gray-100 px-1 rounded text-sm font-mono">showWeekNumbers</code> adds an ISO 8601 week column. Typed dates are checked against the same rules.
+      </p>
+
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">No weekends</label>
+            <chronica-datepicker
+              [(ngModel)]="weekdayDate"
+              [config]="weekdayConfig()"
+              [placeholder]="'Weekdays only'"
+            ></chronica-datepicker>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Custom rule</label>
+            <chronica-datepicker
+              [(ngModel)]="filterDate"
+              [config]="filterConfig()"
+              [placeholder]="'Day 1-21 only'"
+            ></chronica-datepicker>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Week numbers</label>
+            <chronica-datepicker
+              [(ngModel)]="weekNumbersDate"
+              [config]="weekNumbersConfig()"
+              [placeholder]="'With ISO weeks'"
+            ></chronica-datepicker>
+          </div>
+        </div>
+      </div>
+
+      <app-code-block [code]="codeSnippets.dateFilter" />
+    </div>
+
+    <!-- Demo 8: App-wide Defaults -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 mb-8 shadow-md border border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">8. App-wide Defaults</h3>
+      <p class="text-gray-600 mb-5 leading-relaxed">
+        Register <code class="bg-gray-100 px-1 rounded text-sm font-mono">provideChronica()</code> once and every picker in the app starts from that locale and config. Anything a component sets itself still wins.
+      </p>
+
+      <div class="mb-6 p-3 sm:p-5 bg-gray-50 rounded-lg border border-gray-200">
+        <p class="text-sm text-gray-600">
+          No live widget for this one: it is configured in <code class="bg-gray-100 px-1 rounded font-mono">app.config.ts</code>
+          and applies to every Chronica component in the application.
+        </p>
+      </div>
+
+      <app-code-block [code]="codeSnippets.appDefaults" />
+    </div>
+
   </div>
 
   <!-- Configuration Options -->

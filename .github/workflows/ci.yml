@@ -16,15 +16,21 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - run: npm ci
 
       - name: Security audit
         run: npm audit --audit-level=high --omit=dev
 
+      - name: Lint
+        run: npm run lint
+
       - name: Run tests with coverage
         run: npm run test:ci
 
       - name: Build library
         run: npm run build:lib
+
+      - name: Build demo website
+        run: npm run build

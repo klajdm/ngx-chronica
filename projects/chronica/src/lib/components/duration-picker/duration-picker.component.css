@@ -1,32 +1,15 @@
 /* Import centralized variables */
-@import '../../../styles/_variables.css';
-@import '../../../styles/styles.css';
 
 /* Popup Styles */
 .duration-picker-popup {
   background: var(--chronica-bg-color, #ffffff);
   border: 1px solid var(--chronica-border-color, #e2e8f0);
   border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--chronica-shadow-lg, 0 10px 25px rgba(0, 0, 0, 0.1));
   min-width: 320px;
   max-width: 500px;
   z-index: 1000;
   overflow: hidden;
-}
-
-.close-button {
-  background: none;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--chronica-text-muted-color, #9ca3af);
-  border-radius: 4px;
-  transition: all 0.2s ease;
-}
-
-.close-button:hover {
-  background: var(--chronica-hover-bg, #f1f5f9);
-  color: var(--chronica-text-color, #1f2937);
 }
 
 /* Quick Presets */
@@ -51,82 +34,17 @@
 
 .preset-button:hover {
   background: var(--chronica-primary-color, #3b82f6);
-  color: white;
+  color: var(--chronica-selected-text, #fff);
   border-color: var(--chronica-primary-color, #3b82f6);
 }
 
 /* Duration Selectors */
 .duration-selectors {
+  --chronica-option-list-max-height: 160px;
   display: flex;
   padding: 20px;
   gap: 16px;
   min-height: 200px;
-}
-
-.duration-column {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.duration-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--chronica-text-muted-color, #9ca3af);
-  margin-bottom: 8px;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.duration-scroll-container {
-  flex: 1;
-  overflow-y: auto;
-  border: 1px solid var(--chronica-border-color);
-  border-radius: 6px;
-  background: var(--chronica-bg-color);
-  max-height: 160px;
-}
-
-.duration-scroll-container::-webkit-scrollbar {
-  width: 6px;
-}
-
-.duration-scroll-container::-webkit-scrollbar-track {
-  background: var(--chronica-scrollbar-track);
-}
-
-.duration-scroll-container::-webkit-scrollbar-thumb {
-  background: var(--chronica-scrollbar-thumb);
-  border-radius: 3px;
-}
-
-.duration-scroll-container::-webkit-scrollbar-thumb:hover {
-  background: var(--chronica-scrollbar-thumb-hover);
-}
-
-.duration-option {
-  padding: 8px 12px;
-  text-align: center;
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--chronica-text-color);
-  transition: all 0.2s ease;
-  border-bottom: 1px solid var(--chronica-border-color-light);
-}
-
-.duration-option:last-child {
-  border-bottom: none;
-}
-
-.duration-option:hover {
-  background: var(--chronica-bg-hover);
-}
-
-.duration-option.selected {
-  background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse);
-  font-weight: 600;
 }
 
 /* Duration Summary */
@@ -148,7 +66,7 @@
 
 .summary-label {
   font-size: 12px;
-  color: var(--chronica-text-muted-color, #9ca3af);
+  color: var(--chronica-text-color-muted, #9ca3af);
   font-weight: 500;
 }
 
@@ -158,42 +76,20 @@
   font-weight: 600;
 }
 
-.action-button {
+.chronica-action-button {
   flex: 1;
-  padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
-  border: 1px solid var(--chronica-border-color, #e2e8f0);
-  border-radius: 6px;
-  font-size: var(--chronica-font-size-small, 12px);
-  font-weight: var(--chronica-font-weight, 500);
-  cursor: pointer;
-  transition: var(--chronica-transition, all 0.2s ease);
-  background: var(--chronica-bg-color, #ffffff);
-  color: var(--chronica-text-color, #1f2937);
 }
 
-.action-button:hover {
-  background: var(--chronica-hover-bg, #f1f5f9);
-}
-
-.clear-button {
+/* Destructive secondary action: red text, filled red on hover */
+.chronica-action-button.clear-button {
   color: var(--chronica-error, #ef4444);
   border-color: var(--chronica-error, #ef4444);
 }
 
-.clear-button:hover {
+.chronica-action-button.clear-button:hover:not(:disabled) {
   background: var(--chronica-error, #ef4444);
-  color: white;
-}
-
-.confirm-button {
-  background: var(--chronica-primary-color, #3b82f6);
-  color: white;
-  border-color: var(--chronica-primary-color, #3b82f6);
-}
-
-.confirm-button:hover {
-  background: var(--chronica-primary-hover-color, #2563eb);
-  border-color: var(--chronica-primary-hover-color, #2563eb);
+  border-color: var(--chronica-error, #ef4444);
+  color: var(--chronica-selected-text, #fff);
 }
 
 /* Responsive Design */
@@ -236,11 +132,7 @@
 
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .duration-picker-popup,
-  .duration-column,
-  .duration-item,
-  .action-btn,
-  .duration-input-trigger {
+.duration-picker-popup, .duration-item, .action-btn, .duration-input-trigger {
     animation: none;
     transition: none;
   }

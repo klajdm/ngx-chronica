@@ -45,7 +45,11 @@ export class ChronicaCalendarUtils {
    */
   static addMonths(date: Date, months: number): Date {
     const newDate = new Date(date);
+    const day = newDate.getDate();
+    newDate.setDate(1);
     newDate.setMonth(newDate.getMonth() + months);
+    const daysInTarget = new Date(newDate.getFullYear(), newDate.getMonth() + 1, 0).getDate();
+    newDate.setDate(Math.min(day, daysInTarget));
     return newDate;
   }
 
@@ -70,6 +74,124 @@ export class ChronicaCalendarUtils {
     return locale.dateFormat.replace('dd', day).replace('MM', month).replace('yyyy', year);
   }
 
+  /** ISO 8601 week number (1-53): weeks start on Monday and week 1 is the one holding the year's first Thursday */
+  static getISOWeek(date: Date): number {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const day = d.getUTCDay() || 7; // Sunday -> 7
+    d.setUTCDate(d.getUTCDate() + 4 - day); // the Thursday of this week decides the year
+    const yearStart = Date.UTC(d.getUTCFullYear(), 0, 1);
+    return Math.ceil(((d.getTime() - yearStart) / 86400000 + 1) / 7);
+  }
+
+  /**
+   * Parses text typed in the locale's date format (`dd`, `MM`, `yyyy` tokens in any order and with any
+   * separators): "03.12.2025", "3/12/2025" or the compact "03122025". Returns `null` for anything that is
+   * not a real calendar date (31 February is rejected, not rolled over).
+   */
+  static parseDate(text: string, locale: ChronicaLocale): Date | null {
+    const order = Array.from(locale.dateFormat.matchAll(/yyyy|MM|dd/g)).map((m) => m[0]);
+    if (order.length !== 3 || new Set(order).size !== 3) return null;
+
+    const trimmed = text.trim();
+    let parts: string[];
+    if (/^\d+$/.test(trimmed)) {
+      // compact form without separators: split by the width of each token
+      if (trimmed.length !== 8) return null;
+      let at = 0;
+      parts = order.map((token) => {
+        const width = token === 'yyyy' ? 4 : 2;
+        const part = trimmed.slice(at, at + width);
+        at += width;
+        return part;
+      });
+    } else {
+      parts = trimmed.match(/\d+/g) ?? [];
+      // only digits and separators are allowed, nothing else may sit between the numbers
+      if (parts.length !== 3 || /[^\d\s./\-,]/.test(trimmed)) return null;
+    }
+
+    const value: Record<string, number> = {};
+    for (let i = 0; i < 3; i++) {
+      const part = parts[i];
+      if (order[i] === 'yyyy' ? part.length !== 4 : part.length > 2) return null;
+      value[order[i]] = Number(part);
+    }
+    const date = new Date(value['yyyy'], value['MM'] - 1, value['dd']);
+    // reject rolled-over dates (31/02 -> 03/03) and years the Date constructor maps into 19xx
+    const real =
+      date.getFullYear() === value['yyyy'] &&
+      date.getMonth() === value['MM'] - 1 &&
+      date.getDate() === value['dd'];
+    return real ? date : null;
+  }
+
+  /**
+   * Resolve the effective first day of week: explicit config wins, then the
+   * locale's weekStartsOn, then Sunday. Always returns an integer 0-6.
+   */
+  static getFirstDayOfWeek(config?: ChronicaCalendarConfig | null, locale?: ChronicaLocale): number {
+    const raw = config?.firstDayOfWeek ?? config?.locale?.weekStartsOn ?? locale?.weekStartsOn ?? 0;
+    const n = Math.trunc(Number(raw));
+    return Number.isFinite(n) ? ((n % 7) + 7) % 7 : 0;
+  }
+
+  /** True when the value is a real, valid Date instance */
+  static isValidDate(value: unknown): value is Date {
+    return value instanceof Date && !Number.isNaN(value.getTime());
+  }
+
+  /** True when date (day precision) is before minDate or after maxDate */
+  static isOutOfRange(date: Date, minDate?: Date | null, maxDate?: Date | null): boolean {
+    const t = this.stripTime(date).getTime();
+    if (minDate && t < this.stripTime(minDate).getTime()) return true;
+    if (maxDate && t > this.stripTime(maxDate).getTime()) return true;
+    return false;
+  }
+
+  /** Whether the month before (year, month) lies entirely before minDate */
+  static isPreviousMonthBeforeMin(year: number, month: number, minDate?: Date | null): boolean {
+    if (!minDate) return false;
+    const lastOfPrev = new Date(year, month, 0);
+    return lastOfPrev.getTime() < this.stripTime(minDate).getTime();
+  }
+
+  /** Whether the month after (year, month) lies entirely after maxDate */
+  static isNextMonthAfterMax(year: number, month: number, maxDate?: Date | null): boolean {
+    if (!maxDate) return false;
+    const firstOfNext = new Date(year, month + 1, 1);
+    return firstOfNext.getTime() > this.stripTime(maxDate).getTime();
+  }
+
+  /** Inclusive number of calendar days between two dates (DST safe) */
+  static daysBetweenInclusive(start: Date, end: Date): number {
+    const a = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+    const b = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+    return Math.round((b - a) / 86400000) + 1;
+  }
+
+  /** Locale-aware long label, e.g. "Monday, March 5, 2025" */
+  static getDateLabel(date: Date, locale: ChronicaLocale): string {
+    const dayName = locale.dayNames?.[date.getDay()] ?? '';
+    const monthName = locale.monthNames[date.getMonth()];
+    return `${dayName}, ${monthName} ${date.getDate()}, ${date.getFullYear()}`;
+  }
+
+  /** Scroll each selected list option to the middle of its scroll container */
+  static scrollSelectedIntoView(root: HTMLElement | null | undefined, optionSelector: string): void {
+    root?.querySelectorAll<HTMLElement>(optionSelector).forEach((option) => {
+      const container = option.parentElement;
+      if (container) {
+        container.scrollTop = option.offsetTop - container.clientHeight / 2 + option.offsetHeight / 2;
+      }
+    });
+  }
+
+  /** Sanitise a numeric step so loops always terminate (positive integer) */
+  static safeStep(step: number | undefined | null, fallback = 1): number {
+    const n = Math.floor(Number(step));
+    return Number.isFinite(n) && n >= 1 ? n : fallback;
+  }
+
   /**
    * Strip time from a Date (normalize to local midnight)
    */
@@ -87,7 +209,7 @@ export class ChronicaCalendarUtils {
   ): ChronicaMonth {
     const firstDayOfMonth = new Date(year, month, 1);
     const lastDayOfMonth = new Date(year, month + 1, 0);
-    const firstDayOfWeek = config.firstDayOfWeek || 0;
+    const firstDayOfWeek = this.getFirstDayOfWeek(config);
 
     // Calculate the first date to show (might be from previous month)
     const startDate = new Date(firstDayOfMonth);
@@ -169,6 +291,14 @@ export class ChronicaCalendarUtils {
       return true;
     }
 
+    if (config.disabledDaysOfWeek?.includes(d.getDay())) {
+      return true;
+    }
+
+    if (config.dateFilter && !config.dateFilter(new Date(d))) {
+      return true;
+    }
+
     if (config.disabledDates) {
       return config.disabledDates.some((disabledDate) =>
         this.isSameDate(d, this.stripTime(disabledDate))
@@ -193,8 +323,8 @@ export class ChronicaCalendarUtils {
    * Gets the day names based on first day of week setting
    */
   getDayNames(config: ChronicaCalendarConfig = DEFAULT_CALENDAR_CONFIG): string[] {
-    const firstDayOfWeek = config.firstDayOfWeek || 0;
     const locale = config.locale || CHRONICA_LOCALES['en-US'];
+    const firstDayOfWeek = ChronicaCalendarUtils.getFirstDayOfWeek(config, locale);
     const dayNames = [...locale.dayNamesShort];
 
     if (firstDayOfWeek > 0) {
@@ -233,11 +363,11 @@ export class ChronicaCalendarUtils {
   }
 
   /**
-   * Generates a year range centered around a given year
+   * Generates a year range centered around a given year (`span` years either side)
    */
-  static updateYearRange(centerYear: number): number[] {
-    const start = centerYear - 10;
-    const end = centerYear + 10;
+  static updateYearRange(centerYear: number, span = 10): number[] {
+    const start = centerYear - span;
+    const end = centerYear + span;
     const newYearRange: number[] = [];
     for (let year = start; year <= end; year++) {
       newYearRange.push(year);

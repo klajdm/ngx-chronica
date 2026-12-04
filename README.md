@@ -33,7 +33,7 @@ The Angular ecosystem lacks robust, production-ready **Date &Time Picker** compo
 - ✅ **Fully Typed** - Complete TypeScript definitions
 - ✅ **Accessible** - WCAG 2.1 AA targeted: ARIA grid roles, keyboard navigation, focus-visible, reduced-motion, high-contrast
 - ✅ **Themeable** - 8 color themes + dark mode
-- ✅ **i18n Ready** - 11 built-in locales + custom locale support
+- ✅ **i18n Ready** - 13 built-in locales + custom locale support
 
 ## 📦 Components
 
@@ -248,7 +248,28 @@ refactor(utils): extract date utilities
 ci(github): add automated testing
 ```
 
-## 🆕 What's New in v1.2.1
+## 🆕 What's New in v1.3.0
+
+### New Features
+
+- **Typed input** - `[editable]="true"` turns the trigger into a real text field on every picker: dates in the locale's format, date ranges (`03/12/2025 - 03/18/2025`), times (`14:30`, `2:30 PM`), date and time together, and durations (`1h 30m`, `1:45`). Unreadable or disallowed text reports `invalidDate`, `invalidTime`, `invalidDateTime` or `invalidDuration` form errors
+- **Right-to-left** - the layout mirrors for Arabic and Hebrew (new `ar-SA` and `he-IL` locales, 13 in total); `direction="rtl"` forces it
+- **Date filter** - `config.dateFilter: (date) => boolean` and `config.disabledDaysOfWeek: number[]`
+- **Week numbers** - `config.showWeekNumbers` adds an ISO 8601 week column, translated in every locale
+- **App-wide defaults** - `provideChronica({ locale, config })` sets the locale and config once for every picker
+- **Utilities** - `ChronicaCalendarUtils.parseDate` and `ChronicaCalendarUtils.getISOWeek`
+
+### Fixes and Improvements
+
+- The inline calendar's year and month grids can be paged (by decade and by year); the popup year dropdown lists 101 years
+- Navigation, `minDate`/`maxDate`, DateRange, TimePicker, DurationPicker, DateTimePicker and InlineCalendar fixes (see the [changelog](./CHANGELOG.md))
+- Form validators on DatePicker, DateRange, TimePicker and DurationPicker; Escape closes popups; focus is moved into and restored from popups
+- Angular 21.2.27 / CDK 21.2.14; no NG0956 / NG0953 warnings
+
+---
+
+<details>
+<summary><strong>Previous Updates (v1.2.1)</strong></summary>
 
 ### UI/UX Enhancements
 
@@ -272,7 +293,7 @@ ci(github): add automated testing
 - Added CodePreviewComponent, ConfigOptionsComponent, KeyFeaturesComponent, LocalesDemoComponent
 - Improved accessibility with better ARIA labels and keyboard navigation
 
----
+</details>
 
 <details>
 <summary><strong>Previous Updates (v1.2.0)</strong></summary>
@@ -317,7 +338,7 @@ ci(github): add automated testing
 - ✅ TimePicker component
 - ✅ DateTimePicker component
 - ✅ DurationPicker component
-- ✅ 11 built-in locales
+- ✅ 13 built-in locales
 - ✅ 8 color themes
 - ✅ Dark mode support
 
@@ -357,12 +378,11 @@ NGX-Chronica is optimized for performance:
 
 | Angular | NGX-Chronica | Status       |
 | ------- | ------------ | ------------ |
-| 15.x    | 1.x          | ✅ Supported |
-| 16.x    | 1.x          | ✅ Supported |
 | 17.x    | 1.x          | ✅ Supported |
 | 18.x    | 1.x          | ✅ Supported |
 | 19.x    | 1.x          | ✅ Supported |
 | 20.x    | 1.x          | ✅ Supported |
+| 21.x    | 1.x          | ✅ Supported |
 
 ## 📄 License
 

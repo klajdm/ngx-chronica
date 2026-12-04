@@ -1,0 +1,87 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: var(--chronica-option-column-min-width, 56px);
+  min-height: 0;
+}
+
+.chronica-option-label {
+  display: block;
+  font-size: var(--chronica-option-label-size, 12px);
+  font-weight: 600;
+  color: var(--chronica-text-color-muted, #9ca3af);
+  margin-bottom: 6px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.chronica-option-list {
+  position: relative;
+  max-height: var(--chronica-option-list-max-height, 120px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--chronica-scrollbar-thumb) transparent;
+  border: 1px solid var(--chronica-border-color);
+  border-radius: 6px;
+  background: var(--chronica-bg-color);
+}
+
+:host(.chronica-option-column-fill) .chronica-option-list {
+  flex: 1 1 0;
+  max-height: none;
+  min-height: var(--chronica-option-list-min-height, 200px);
+}
+
+.chronica-option-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chronica-option-list::-webkit-scrollbar-track {
+  background: var(--chronica-scrollbar-track);
+}
+
+.chronica-option-list::-webkit-scrollbar-thumb {
+  background: var(--chronica-scrollbar-thumb);
+  border-radius: 3px;
+}
+
+.chronica-option-list::-webkit-scrollbar-thumb:hover {
+  background: var(--chronica-scrollbar-thumb-hover);
+}
+
+.chronica-option {
+  padding: var(--chronica-option-padding, 8px 12px);
+  text-align: center;
+  cursor: pointer;
+  font-size: var(--chronica-option-font-size, 14px);
+  color: var(--chronica-text-color);
+  transition: background-color 0.15s ease;
+  border-bottom: 1px solid var(--chronica-border-color-light);
+}
+
+.chronica-option:last-child {
+  border-bottom: none;
+}
+
+.chronica-option:hover {
+  background: var(--chronica-bg-hover);
+}
+
+.chronica-option:focus-visible {
+  outline: 2px solid var(--chronica-primary);
+  outline-offset: -2px;
+}
+
+.chronica-option.selected {
+  background: var(--chronica-primary);
+  color: var(--chronica-selected-text, #fff);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chronica-option {
+    transition: none;
+  }
+}

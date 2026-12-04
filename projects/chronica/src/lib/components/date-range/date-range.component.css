@@ -1,15 +1,11 @@
 /* Import centralized variables */
-@import '../../../styles/_variables.css';
-@import '../../../styles/styles.css';
-
-
 
 /* Popup styles */
 .chronica-date-range-popup {
   background: var(--chronica-bg-color, #ffffff);
   border: 1px solid var(--chronica-border-color, #e5e7eb);
   border-radius: 8px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--chronica-shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05));
   padding: var(--chronica-spacing, 16px);
   min-width: 320px;
   max-width: 400px;
@@ -52,153 +48,9 @@
 }
 
 /* Header styles (reuse from datepicker) */
-.chronica-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--chronica-spacing, 12px);
-  gap: var(--chronica-spacing-sm, 8px);
-}
-
-.chronica-nav-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: var(--chronica-border-radius, 6px);
-  background: transparent;
-  color: var(--chronica-text-color, #374151);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.chronica-nav-button:hover:not(:disabled) {
-  background: var(--chronica-bg-hover, #f3f4f6);
-  color: var(--chronica-primary, #3b82f6);
-}
-
-.chronica-nav-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.chronica-month-year-selectors {
-  display: flex;
-  align-items: center;
-  gap: var(--chronica-spacing-xs, 4px);
-  flex: 1;
-}
-
-.chronica-month-select,
-.chronica-year-select {
-  border: var(--chronica-border-width, 1px) solid var(--chronica-border-color, #d1d5db);
-  border-radius: var(--chronica-border-radius-md, 6px);
-  padding: var(--chronica-spacing-xs, 4px) var(--chronica-spacing-sm, 8px);
-  font-size: var(--chronica-font-size, 14px);
-  background: var(--chronica-background, #fff);
-  color: var(--chronica-text-color, #374151);
-  cursor: pointer;
-  transition: var(--chronica-transition, all 0.2s ease);
-  height: var(--chronica-button-height, 32px);
-  cursor: pointer;
-}
-
-.chronica-month-select {
-  flex: 1;
-  max-width: 120px;
-}
-
-.chronica-year-select {
-  width: 80px;
-}
-
-.chronica-month-select:focus,
-.chronica-year-select:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--chronica-focus, rgba(59, 130, 246, 0.2));
-  border-color: var(--chronica-primary, #3b82f6);
-}
 
 /* Day names */
-.chronica-day-names {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: var(--chronica-spacing-xs, 2px);
-  margin-bottom: var(--chronica-spacing-sm, 8px);
-}
-
-.chronica-day-name {
-  text-align: center;
-  font-size: var(--chronica-font-size-sm, 12px);
-  font-weight: 600;
-  color: var(--chronica-primary, #3b82f6);
-  padding: var(--chronica-spacing-xs, 4px);
-}
-
 /* Calendar grid */
-.chronica-calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: var(--chronica-spacing-xs, 2px);
-  margin-bottom: var(--chronica-spacing, 12px);
-}
-
-.chronica-date {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  font-size: var(--chronica-font-size-sm, 12px);
-  font-weight: 500;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.chronica-date.chronica-empty {
-  pointer-events: none;
-}
-
-.chronica-date.chronica-clickable {
-  cursor: pointer;
-  color: var(--chronica-text-color, #374151);
-}
-
-.chronica-date.chronica-clickable:hover:not(.chronica-disabled) {
-  background: var(--chronica-bg-hover, #f3f4f6);
-  color: var(--chronica-primary, #3b82f6);
-  border-radius: 50%;
-}
-
-.chronica-date.chronica-today {
-  font-weight: 700;
-  color: var(--chronica-primary, #3b82f6);
-  border-radius: 50%;
-}
-
-.chronica-date.chronica-start-date,
-.chronica-date.chronica-end-date {
-  background: var(--chronica-primary, #3b82f6);
-  color: white !important;
-  font-weight: 600;
-  border-radius: 50%;
-}
-
-.chronica-date.chronica-start-date {
-  border-radius: 50%;
-}
-
-.chronica-date.chronica-end-date {
-  border-radius: 50%;
-}
-
-.chronica-date.chronica-start-date.chronica-end-date {
-  border-radius: 50%;
-}
-
 .chronica-date.chronica-in-range {
   background: var(--chronica-primary-light, #dbeafe);
   color: var(--chronica-primary-dark, #1d4ed8);
@@ -212,15 +64,13 @@
   border-radius: 50%;
 }
 
-.chronica-date.chronica-disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  color: var(--chronica-disabled-text, #9ca3af);
-}
-
-.chronica-date:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--chronica-focus, rgba(59, 130, 246, 0.2));
+/* Range endpoints sit after the in-range styles so they always win */
+.chronica-date.chronica-start-date,
+.chronica-date.chronica-end-date {
+  background: var(--chronica-primary, #3b82f6);
+  color: var(--chronica-selected-text, #fff) !important;
+  font-weight: var(--chronica-font-weight-semibold, 600);
+  border-radius: 50%;
 }
 
 /* Range footer */
@@ -262,29 +112,7 @@
 
 .chronica-clear-btn:hover {
   background: var(--chronica-error, #ef4444);
-  color: white;
-}
-
-.chronica-date.chronica-weekend {
-  color: var(--chronica-error, #ef4444);
-}
-
-.chronica-date:focus-visible {
-  outline: 2px solid var(--chronica-primary);
-  outline-offset: 2px;
-}
-
-.chronica-date:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.chronica-nav-button:focus-visible {
-  outline: 2px solid var(--chronica-primary);
-  outline-offset: 2px;
-}
-
-.chronica-nav-button:focus:not(:focus-visible) {
-  outline: none;
+  color: var(--chronica-selected-text, #fff);
 }
 
 .chronica-quick-select-btn:focus-visible {
@@ -312,14 +140,17 @@
 
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .chronica-date-range-popup,
-  .chronica-date,
-  .chronica-nav-button,
-  .chronica-month-select,
-  .chronica-year-select,
-  .quick-select-btn,
-  .action-button {
+.chronica-date-range-popup, .chronica-date, .quick-select-btn, .chronica-action-button {
     animation: none;
     transition: none;
   }
+}
+
+/* Date-range cells are slightly larger than the datepicker's */
+.chronica-date-range-popup {
+  --chronica-date-size: 36px;
+}
+
+.chronica-date-range-popup .chronica-calendar-grid {
+  margin-bottom: var(--chronica-spacing, 12px);
 }

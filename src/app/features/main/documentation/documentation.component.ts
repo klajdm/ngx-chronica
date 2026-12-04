@@ -10,6 +10,7 @@ import {
   LucideGraduationCap,
   LucideChevronDown,
 } from '@lucide/angular';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 
 interface FeatureCard {
   title: string;
@@ -69,6 +70,7 @@ interface UseCase {
 @Component({
   selector: 'app-documentation',
   imports: [
+    CodeBlockComponent,
     CommonModule,
     LucidePin,
     LucideCalendarDays,
@@ -124,13 +126,15 @@ export class DocumentationComponent {
     },
     {
       title: 'Internationalization',
-      description: '11 built-in locales with support for custom locales.',
+      description: '13 built-in locales with support for custom locales.',
       items: [
-        '11 built-in locales (EN-US, EN-GB, ES, FR, DE, IT, PT, ZH, JA, KO, RU)',
+        '13 built-in locales (EN-US, EN-GB, ES, FR, DE, IT, PT, ZH, JA, KO, RU, AR, HE)',
         'Custom locale support',
         'Configurable first day of week',
         'Localized month/day names',
         'Date format customization',
+        'Right-to-left layout for Arabic and Hebrew',
+        'App-wide defaults with provideChronica()',
       ],
     },
   ];
@@ -141,6 +145,7 @@ export class DocumentationComponent {
       features: [
         { title: 'Min/Max Dates', description: 'Set minimum and maximum selectable dates' },
         { title: 'Disabled Dates', description: 'Disable specific dates or date ranges' },
+        { title: 'Date Filter', description: 'Disable whole weekdays or any date with a predicate' },
         { title: 'Highlighted Dates', description: 'Highlight important dates visually' },
       ],
     },
@@ -155,7 +160,7 @@ export class DocumentationComponent {
     {
       title: 'Calendar Display Options',
       features: [
-        { title: 'Week Numbers', description: 'Optional week number display' },
+        { title: 'Week Numbers', description: 'Optional ISO 8601 week numbers' },
         { title: 'Adjacent Months', description: 'Show/hide dates from adjacent months' },
         { title: 'Today Button', description: 'Quick navigation to current date' },
       ],
@@ -236,6 +241,18 @@ export class DocumentationComponent {
           type: 'boolean',
           default: 'false',
           description: 'Hide the input field (custom trigger)',
+        },
+        {
+          property: 'editable',
+          type: 'boolean',
+          default: 'false',
+          description: "Let people type or paste a value in the locale's format (all pickers)",
+        },
+        {
+          property: 'direction',
+          type: "'auto' | 'ltr' | 'rtl'",
+          default: "'auto'",
+          description: 'Layout direction; auto follows the locale (Arabic and Hebrew are right-to-left)',
         },
         {
           property: 'placeholder',
@@ -461,6 +478,21 @@ export class DocumentationComponent {
           description: 'Array of disabled dates',
         },
         {
+          property: 'disabledDaysOfWeek',
+          type: 'number[]',
+          description: 'Weekdays to disable (0 = Sunday), e.g. [0, 6] for weekends',
+        },
+        {
+          property: 'dateFilter',
+          type: '(date: Date) => boolean',
+          description: 'Return false to disable a date',
+        },
+        {
+          property: 'showWeekNumbers',
+          type: 'boolean',
+          description: 'Show ISO 8601 week numbers in a leading column',
+        },
+        {
           property: 'firstDayOfWeek',
           type: 'number',
           description: 'First day of week (0=Sunday, 1=Monday)',
@@ -557,34 +589,34 @@ export class DocumentationComponent {
   typeDefinitions: TypeDefinition[] = [
     {
       name: 'ChronicaTimeValue',
-      code: `<span class="text-purple-400">interface</span> <span class="text-blue-300">ChronicaTimeValue</span> {
-  <span class="text-cyan-300">hours</span>: <span class="text-blue-300">number</span>;      <span class="text-gray-500">// 0-23</span>
-  <span class="text-cyan-300">minutes</span>: <span class="text-blue-300">number</span>;    <span class="text-gray-500">// 0-59</span>
-  <span class="text-cyan-300">seconds</span>?: <span class="text-blue-300">number</span>;   <span class="text-gray-500">// 0-59 (optional)</span>
-  <span class="text-cyan-300">period</span>?: <span class="text-green-400">'AM'</span> | <span class="text-green-400">'PM'</span>; <span class="text-gray-500">// For 12h format</span>
+      code: `interface ChronicaTimeValue {
+  hours: number;      // 0-23
+  minutes: number;    // 0-59
+  seconds?: number;   // 0-59 (optional)
+  period?: 'AM' | 'PM'; // For 12h format
 }`,
     },
     {
       name: 'ChronicaDurationValue',
-      code: `<span class="text-purple-400">interface</span> <span class="text-blue-300">ChronicaDurationValue</span> {
-  <span class="text-cyan-300">days</span>?: <span class="text-blue-300">number</span>;
-  <span class="text-cyan-300">hours</span>?: <span class="text-blue-300">number</span>;
-  <span class="text-cyan-300">minutes</span>?: <span class="text-blue-300">number</span>;
-  <span class="text-cyan-300">seconds</span>?: <span class="text-blue-300">number</span>;
+      code: `interface ChronicaDurationValue {
+  days?: number;
+  hours?: number;
+  minutes?: number;
+  seconds?: number;
 }`,
     },
     {
       name: 'ChronicaDateRange',
-      code: `<span class="text-purple-400">interface</span> <span class="text-blue-300">ChronicaDateRange</span> {
-  <span class="text-cyan-300">startDate</span>: <span class="text-blue-300">Date</span> | <span class="text-orange-400">null</span>;
-  <span class="text-cyan-300">endDate</span>: <span class="text-blue-300">Date</span> | <span class="text-orange-400">null</span>;
+      code: `interface ChronicaDateRange {
+  startDate: Date | null;
+  endDate: Date | null;
 }`,
     },
     {
       name: 'ChronicaDateTimeValue',
-      code: `<span class="text-purple-400">interface</span> <span class="text-blue-300">ChronicaDateTimeValue</span> {
-  <span class="text-cyan-300">date</span>: <span class="text-blue-300">Date</span> | <span class="text-orange-400">null</span>;
-  <span class="text-cyan-300">time</span>: <span class="text-blue-300">ChronicaTimeValue</span> | <span class="text-orange-400">null</span>;
+      code: `interface ChronicaDateTimeValue {
+  date: Date | null;
+  time: ChronicaTimeValue | null;
 }`,
     },
   ];

@@ -7,11 +7,12 @@ import {
 } from '../../../../../projects/chronica/src/public-api';
 import { ThemeService } from '../../../services/theme.service';
 import { LucideCheck } from '@lucide/angular';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 
 @Component({
   selector: 'app-introduction',
   standalone: true,
-  imports: [ChronicaInlineCalendarComponent, DatePipe, LucideCheck],
+  imports: [CodeBlockComponent, ChronicaInlineCalendarComponent, DatePipe, LucideCheck],
   templateUrl: './introduction.component.html',
   styleUrls: ['./introduction.component.css'],
 })
@@ -22,7 +23,7 @@ export class IntroductionComponent {
     { label: '6 Specialized Components', description: 'DatePicker, Date Range, Inline Calendar, Time Picker, DateTime Picker, and Duration Picker.' },
     { label: '8 Beautiful Themes', description: 'Light and dark mode with Blue, Green, Purple, Red, Orange, Teal, Pink, or Indigo.' },
     { label: 'Seamless Form Integration', description: 'Full ControlValueAccessor for Reactive and Template-driven forms.' },
-    { label: 'Internationalization', description: '11 built-in locales (EN-US, EN-GB, ES, FR, DE, IT, PT, ZH, JA, KO, RU) plus custom support.' },
+    { label: 'Internationalization', description: '13 built-in locales (EN-US, EN-GB, ES, FR, DE, IT, PT, ZH, JA, KO, RU, AR, HE), including right-to-left, plus custom support.' },
     { label: 'Smart Validation', description: 'Min/max constraints, disabled dates, time restrictions, and business day filtering.' },
     { label: 'Accessibility', description: 'WCAG 2.1 AA targeted with keyboard navigation and screen reader support.' },
     { label: 'Standalone Components', description: 'Modern Angular with zero setup for standalone or NgModule apps.' },
@@ -36,7 +37,7 @@ export class IntroductionComponent {
   previewBasicConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );

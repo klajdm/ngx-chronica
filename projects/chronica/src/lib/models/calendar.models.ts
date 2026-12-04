@@ -19,8 +19,17 @@ export interface ChronicaCalendarConfig extends ChronicaBaseConfig {
   maxDate?: Date;
   /** Array of disabled dates */
   disabledDates?: Date[];
+  /** Weekdays that cannot be selected (0 = Sunday ... 6 = Saturday), e.g. `[0, 6]` for business days only */
+  disabledDaysOfWeek?: number[];
+  /**
+   * Predicate deciding which dates are selectable: return `false` to disable a date
+   * (holidays, availability, "only the first of the month"...). Called with a date at midnight.
+   */
+  dateFilter?: (date: Date) => boolean;
   /** First day of week (0=Sunday, 1=Monday, etc.) */
   firstDayOfWeek?: number;
+  /** Show ISO 8601 week numbers (weeks start on Monday, week 1 holds the first Thursday) in a leading column */
+  showWeekNumbers?: boolean;
   /** Whether to show today button */
   showTodayButton?: boolean;
   /** Whether to show navigation arrows */

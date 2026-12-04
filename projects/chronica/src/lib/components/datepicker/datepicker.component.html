@@ -1,40 +1,20 @@
 <div aria-live="polite" aria-atomic="true" class="chronica-sr-only">{{ liveAnnouncement }}</div>
-<div class="chronica-input-container" [class]="themeClass + ' ' + colorThemeClass">
+<div class="chronica-input-container" [attr.dir]="textDirection" [class]="themeClass + ' ' + colorThemeClass">
   <!-- Default input element -->
   @if (!hideInput) {
-    <div
-      class="chronica-input-trigger"
-      (click)="openPopup()"
-      (keydown.enter)="openPopup()"
-      (keydown.space)="openPopup(); $event.preventDefault()"
-      tabindex="0"
-      role="button"
-      [attr.aria-expanded]="isPopupOpen"
-      aria-haspopup="true"
-      [attr.aria-label]="'Date picker: ' + formattedDate"
-      [class.chronica-disabled]="disabled"
-    >
-      <span class="chronica-input-display" [class.chronica-placeholder]="!selectedDate">
-        {{ formattedDate }}
-      </span>
-      <svg
-        class="chronica-input-icon"
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-        <line x1="16" y1="2" x2="16" y2="6" />
-        <line x1="8" y1="2" x2="8" y2="6" />
-        <line x1="3" y1="10" x2="21" y2="10" />
-      </svg>
-    </div>
+    <chronica-trigger
+      [text]="selectedDate ? formattedDate : ''"
+      [placeholder]="placeholder"
+      [ariaLabel]="'Date picker: ' + formattedDate"
+      icon="calendar"
+      [disabled]="disabled"
+      [expanded]="isPopupOpen"
+      [required]="required"
+      [editable]="editable"
+      [invalid]="parseError"
+      (activate)="openPopup()"
+      (commit)="onTextCommit($event)"
+    />
   }
 
   <!-- Custom trigger element for popup mode (when hideInput is true) -->
@@ -44,10 +24,11 @@
       (click)="openPopup()"
       (keydown.enter)="openPopup()"
       (keydown.space)="openPopup(); $event.preventDefault()"
-      tabindex="0"
+      [attr.tabindex]="disabled ? -1 : 0"
+      [attr.aria-disabled]="disabled"
       role="button"
       [attr.aria-expanded]="isPopupOpen"
-      aria-haspopup="true"
+      aria-haspopup="dialog"
     >
       <ng-content></ng-content>
     </div>
@@ -58,123 +39,73 @@
 <ng-template #calendarTemplate>
   <div
     class="chronica-datepicker-popup"
+    role="dialog"
+    [attr.dir]="textDirection"
+    [attr.aria-label]="getCurrentLocale().labels.chooseDate ?? 'Choose date'"
     [class]="colorThemeClass + ' ' + themeClass"
     (click)="$event.stopPropagation()"
   >
     <div class="chronica-datepicker-body">
       <!-- Header with navigation and dropdowns -->
-      <div class="chronica-header">
-        <button
-          class="chronica-nav-button"
-          (click)="previousMonth()"
-          [disabled]="isPreviousMonthDisabled()"
-          type="button"
-          aria-label="Previous month"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="lucide lucide-chevron-left-icon lucide-chevron-left"
-          >
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-        </button>
+      <chronica-calendar-header
+        [monthNames]="monthNames"
+        [month]="currentMonth.month"
+        [year]="currentMonth.year"
+        [years]="yearRange"
+        [previousDisabled]="isPreviousMonthDisabled()"
+        [nextDisabled]="isNextMonthDisabled()"
+        [previousLabel]="getCurrentLocale().labels.previousMonth ?? 'Previous month'"
+        [nextLabel]="getCurrentLocale().labels.nextMonth ?? 'Next month'"
+        [monthLabel]="getCurrentLocale().labels.selectMonth ?? 'Select month'"
+        [yearLabel]="getCurrentLocale().labels.selectYear ?? 'Select year'"
+        (previous)="previousMonth()"
+        (next)="nextMonth()"
+        (monthChange)="changeMonth($event)"
+        (yearChange)="changeYear($event)"
+      />
 
-        <div class="chronica-month-year-selectors">
-          <select
-            class="chronica-month-select"
-            [value]="currentMonth.month"
-            (change)="onMonthChange($event)"
-            aria-label="Select month"
-          >
-            @for (monthName of monthNames; track monthName; let i = $index) {
-              <option [value]="i" [selected]="i === currentMonth.month">
-                {{ monthName }}
-              </option>
-            }
-          </select>
-
-          <select
-            class="chronica-year-select"
-            [value]="currentMonth.year"
-            (change)="onYearChange($event)"
-            aria-label="Select year"
-          >
-            @for (year of yearRange; track year) {
-              <option [value]="year" [selected]="year === currentMonth.year">
-                {{ year }}
-              </option>
-            }
-          </select>
+      <div class="chronica-calendar-grid" [class.chronica-has-weeks]="showWeekNumbers" role="grid" [attr.aria-label]="gridLabel">
+        <!-- Day names header -->
+        <div class="chronica-grid-row" role="row">
+          @if (showWeekNumbers) {
+            <div class="chronica-week-number chronica-week-number-head" role="columnheader" [attr.aria-label]="weekWord">{{ weekNumberHeader }}</div>
+          }
+          @for (dayName of dayNames; track dayName) {
+            <div class="chronica-day-name" role="columnheader">{{ dayName }}</div>
+          }
         </div>
 
-        <button
-          class="chronica-nav-button"
-          (click)="nextMonth()"
-          [disabled]="isNextMonthDisabled()"
-          type="button"
-          aria-label="Next month"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="lucide lucide-chevron-right-icon lucide-chevron-right"
-          >
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Day names header -->
-      <div class="chronica-day-names" role="row">
-        @for (dayName of dayNames; track dayName) {
-          <div class="chronica-day-name" role="columnheader">
-            {{ dayName }}
-          </div>
-        }
-      </div>
-
-      <!-- Calendar grid -->
-      <div class="chronica-calendar-grid" role="grid" aria-label="Calendar">
-        <!-- Empty cells for days before the first day of month -->
-        @for (_ of getFirstDayOffset(); track _) {
-          <div class="chronica-date chronica-empty" role="gridcell" aria-hidden="true"></div>
-        }
-
-        <!-- Days of month -->
-        @for (day of getDaysInMonth(); track day) {
-          <div
-            class="chronica-date chronica-clickable"
-            [class.chronica-today]="isToday(day)"
-            [class.chronica-selected]="isSelectedDate(day)"
-            [class.chronica-disabled]="isDateDisabled(day)"
-            [class.chronica-weekend]="isWeekend(day)"
-            (click)="selectDate(day)"
-            (keydown.enter)="selectDate(day)"
-            (keydown.space)="selectDate(day)"
-            (keydown)="onDayKeydown($event, day)"
-            tabindex="0"
-            role="gridcell"
-            [attr.data-day]="day"
-            [attr.aria-label]="getDateLabel(day)"
-            [attr.aria-selected]="isSelectedDate(day)"
-            [attr.aria-disabled]="isDateDisabled(day)"
-          >
-            {{ day }}
+        @for (week of weekRows; track $index) {
+          <div class="chronica-grid-row" role="row">
+            @if (showWeekNumbers) {
+              <div class="chronica-week-number" role="rowheader" [attr.aria-label]="weekNumberLabel(weekNumberOf(week))">{{ weekNumberOf(week) }}</div>
+            }
+            @for (day of week; track $index) {
+              @if (day === null) {
+                <div class="chronica-date chronica-empty" role="gridcell" aria-hidden="true"></div>
+              } @else {
+                <div
+                  class="chronica-date chronica-clickable"
+                  [class.chronica-today]="isToday(day)"
+                  [class.chronica-selected]="isSelectedDate(day)"
+                  [class.chronica-disabled]="isDateDisabled(day)"
+                  [class.chronica-weekend]="isWeekend(day)"
+                  (click)="selectDate(day)"
+                  (keydown.enter)="selectDate(day)"
+                  (keydown.space)="selectDate(day); $event.preventDefault()"
+                  (keydown)="onDayKeydown($event, day)"
+                  [attr.tabindex]="getDayTabIndex(day)"
+                  role="gridcell"
+                  [attr.data-day]="day"
+                  [attr.aria-label]="getDateLabel(day)"
+                  [attr.aria-selected]="isSelectedDate(day)"
+                  [attr.aria-current]="isToday(day) ? 'date' : null"
+                  [attr.aria-disabled]="isDateDisabled(day)"
+                >
+                  {{ day }}
+                </div>
+              }
+            }
           </div>
         }
       </div>
@@ -183,7 +114,7 @@
     <!-- Popup Footer -->
     @if (config.showTodayButton !== false) {
       <div class="chronica-popup-footer">
-        <button type="button" class="action-button" (click)="goToToday()">
+        <button type="button" class="chronica-action-button" (click)="goToToday()">
           {{ getCurrentLocale().todayLabel }}
         </button>
       </div>

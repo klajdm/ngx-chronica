@@ -10,13 +10,13 @@ import { DEFAULT_CALENDAR_CONFIG } from '../../../../../projects/chronica/src/li
 import { ThemeService } from '../../../services/theme.service';
 import { KeyFeaturesComponent } from '../../../components/key-features/key-features.component';
 import { ConfigOptionsComponent, ConfigOption } from '../../../components/config-options/config-options.component';
-import { CodePreviewComponent } from '../../../components/code-preview/code-preview.component';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 import { LucideCircleCheck, LucideCircleX } from '@lucide/angular';
 
 @Component({
   selector: 'app-duration-picker-demo',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChronicaDurationPickerComponent, KeyFeaturesComponent, ConfigOptionsComponent, CodePreviewComponent, LucideCircleCheck, LucideCircleX],
+  imports: [CommonModule, FormsModule, ChronicaDurationPickerComponent, KeyFeaturesComponent, ConfigOptionsComponent, CodeBlockComponent, LucideCircleCheck, LucideCircleX],
   templateUrl: './duration-picker-demo.component.html',
 })
 export class DurationPickerDemoComponent {
@@ -110,25 +110,27 @@ export class DurationPickerDemoComponent {
   }"
   [maxDuration]="{ hours: 8, minutes: 0 }">
 </chronica-duration-picker>`,
-    darkTheme: `<chronica-duration-picker
-  [(ngModel)]="darkDuration"
-  [config]="{
-    colorTheme: 'blue',
-    theme: 'dark',
-    showHours: true,
-    showMinutes: true
-  }">
-</chronica-duration-picker>`,
+    typedInput: `<chronica-duration-picker
+  [(ngModel)]="duration"
+  [editable]="true"
+  placeholder="Type a duration, e.g. 1h 30m">
+</chronica-duration-picker>
+
+// "1h 30m", "2 hours 15 minutes", "1:45", "90" (minutes)
+// Unknown units or values outside min/max set { invalidDuration: true }`,
   } as const;
 
   private readonly _themeService = inject(ThemeService);
+
+  // Typed input
+  typedDuration: ChronicaDurationValue | null = null;
 
   // Demo 1: Basic duration picker (hours and minutes)
   basicDuration: ChronicaDurationValue | null = null;
   basicConfig = computed(
     (): DurationPickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       showHours: true,
       showMinutes: true,
@@ -141,7 +143,7 @@ export class DurationPickerDemoComponent {
   precisionConfig = computed(
     (): DurationPickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       showHours: true,
       showMinutes: true,
@@ -155,7 +157,7 @@ export class DurationPickerDemoComponent {
   projectConfig = computed(
     (): DurationPickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       showDays: true,
       showHours: true,
@@ -170,7 +172,7 @@ export class DurationPickerDemoComponent {
   formConfig = computed(
     (): DurationPickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       showHours: true,
       showMinutes: true,
@@ -184,7 +186,7 @@ export class DurationPickerDemoComponent {
   intervalConfig = computed(
     (): DurationPickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       showHours: true,
       showMinutes: true,
@@ -198,7 +200,7 @@ export class DurationPickerDemoComponent {
   trackingConfig = computed(
     (): DurationPickerConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       showHours: true,
       showMinutes: true,
@@ -208,21 +210,9 @@ export class DurationPickerDemoComponent {
     })
   );
 
-  // Demo 7: Dark theme
-  darkDuration: ChronicaDurationValue | null = { hours: 1, minutes: 30 };
-  darkConfig = computed(
-    (): DurationPickerConfig => ({
-      ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'dark',
-      colorTheme: this._themeService.currentTheme(),
-      showHours: true,
-      showMinutes: true,
-      allowZero: true,
-    })
-  );
-
   onDurationChange(duration: ChronicaDurationValue | null, demo: string): void {
-    console.log(`${demo} duration changed:`, duration);
+    void demo;
+    void duration;
   }
 
   // Utility method to format duration for display

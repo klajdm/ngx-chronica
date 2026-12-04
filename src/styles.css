@@ -5,12 +5,132 @@ html, body {
   height: 100%;
 }
 
+/* ── Dark mode ────────────────────────────────────────────────────────────────
+   The `dark` class on <html> is set by ColorModeService (and index.html before first paint).
+   Instead of repeating `dark:` variants on every element, the neutral and accent scales that the
+   templates already use are re-pointed here, so one palette controls the whole site.
+   `white` is left alone (it is also used for text on coloured buttons); surfaces are handled below.
+   Intentionally dark blocks (code samples) use the `slate` scale, which is not remapped. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  background-color: #ffffff;
+}
+
+html.dark {
+  background-color: #0b1120;
+}
+
+.dark {
+  --color-gray-50: #111a2e;
+  --color-gray-100: #1e293b;
+  --color-gray-200: #334155;
+  --color-gray-300: #475569;
+  --color-gray-500: #94a3b8;
+  --color-gray-600: #cbd5e1;
+  --color-gray-700: #e2e8f0;
+  --color-gray-800: #f1f5f9;
+  --color-gray-900: #f8fafc;
+  --color-blue-50: color-mix(in oklab, var(--color-blue-500) 12%, #0b1120);
+  --color-blue-100: color-mix(in oklab, var(--color-blue-500) 20%, #0b1120);
+  --color-blue-200: color-mix(in oklab, var(--color-blue-500) 30%, #0b1120);
+  --color-blue-600: var(--color-blue-400);
+  --color-blue-700: var(--color-blue-300);
+  --color-blue-800: var(--color-blue-300);
+  --color-blue-900: var(--color-blue-300);
+  --color-green-50: color-mix(in oklab, var(--color-green-500) 12%, #0b1120);
+  --color-green-100: color-mix(in oklab, var(--color-green-500) 20%, #0b1120);
+  --color-green-200: color-mix(in oklab, var(--color-green-500) 30%, #0b1120);
+  --color-green-600: var(--color-green-400);
+  --color-green-700: var(--color-green-300);
+  --color-green-800: var(--color-green-300);
+  --color-green-900: var(--color-green-300);
+  --color-purple-50: color-mix(in oklab, var(--color-purple-500) 12%, #0b1120);
+  --color-purple-100: color-mix(in oklab, var(--color-purple-500) 20%, #0b1120);
+  --color-purple-200: color-mix(in oklab, var(--color-purple-500) 30%, #0b1120);
+  --color-purple-600: var(--color-purple-400);
+  --color-purple-700: var(--color-purple-300);
+  --color-purple-800: var(--color-purple-300);
+  --color-purple-900: var(--color-purple-300);
+  --color-orange-50: color-mix(in oklab, var(--color-orange-500) 12%, #0b1120);
+  --color-orange-100: color-mix(in oklab, var(--color-orange-500) 20%, #0b1120);
+  --color-orange-200: color-mix(in oklab, var(--color-orange-500) 30%, #0b1120);
+  --color-orange-600: var(--color-orange-400);
+  --color-orange-700: var(--color-orange-300);
+  --color-orange-800: var(--color-orange-300);
+  --color-orange-900: var(--color-orange-300);
+  --color-red-50: color-mix(in oklab, var(--color-red-500) 12%, #0b1120);
+  --color-red-100: color-mix(in oklab, var(--color-red-500) 20%, #0b1120);
+  --color-red-200: color-mix(in oklab, var(--color-red-500) 30%, #0b1120);
+  --color-red-600: var(--color-red-400);
+  --color-red-700: var(--color-red-300);
+  --color-red-800: var(--color-red-300);
+  --color-red-900: var(--color-red-300);
+  --color-yellow-50: color-mix(in oklab, var(--color-yellow-500) 12%, #0b1120);
+  --color-yellow-100: color-mix(in oklab, var(--color-yellow-500) 20%, #0b1120);
+  --color-yellow-200: color-mix(in oklab, var(--color-yellow-500) 30%, #0b1120);
+  --color-yellow-600: var(--color-yellow-400);
+  --color-yellow-700: var(--color-yellow-300);
+  --color-yellow-800: var(--color-yellow-300);
+  --color-yellow-900: var(--color-yellow-300);
+  --color-pink-50: color-mix(in oklab, var(--color-pink-500) 12%, #0b1120);
+  --color-pink-100: color-mix(in oklab, var(--color-pink-500) 20%, #0b1120);
+  --color-pink-200: color-mix(in oklab, var(--color-pink-500) 30%, #0b1120);
+  --color-pink-600: var(--color-pink-400);
+  --color-pink-700: var(--color-pink-300);
+  --color-pink-800: var(--color-pink-300);
+  --color-pink-900: var(--color-pink-300);
+  --color-teal-50: color-mix(in oklab, var(--color-teal-500) 12%, #0b1120);
+  --color-teal-100: color-mix(in oklab, var(--color-teal-500) 20%, #0b1120);
+  --color-teal-200: color-mix(in oklab, var(--color-teal-500) 30%, #0b1120);
+  --color-teal-600: var(--color-teal-400);
+  --color-teal-700: var(--color-teal-300);
+  --color-teal-800: var(--color-teal-300);
+  --color-teal-900: var(--color-teal-300);
+  --color-indigo-50: color-mix(in oklab, var(--color-indigo-500) 12%, #0b1120);
+  --color-indigo-100: color-mix(in oklab, var(--color-indigo-500) 20%, #0b1120);
+  --color-indigo-200: color-mix(in oklab, var(--color-indigo-500) 30%, #0b1120);
+  --color-indigo-600: var(--color-indigo-400);
+  --color-indigo-700: var(--color-indigo-300);
+  --color-indigo-800: var(--color-indigo-300);
+  --color-indigo-900: var(--color-indigo-300);
+}
+
+.dark .bg-white,
+.dark .focus\:bg-white:focus {
+  background-color: #0b1120;
+}
+
+/* Tailwind's preflight resets buttons to the default cursor: every control gets a pointer */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"],
+[role="radio"],
+[role="menuitem"],
+summary,
+select:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
 /* Project utilities: don't rely on @apply to avoid PostCSS config issues */
 .text-primary {
 	background-image: linear-gradient(to right, #ef4444, #8b5cf6); /* red-600 -> purple-600 */
 	-webkit-background-clip: text;
 	background-clip: text;
-	color: transparent;
+	color: #8b5cf6; /* fallback when background-clip:text is unsupported */
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+	.text-primary {
+		color: transparent;
+	}
 }
 
 .btn-primary {
@@ -43,10 +163,55 @@ html, body {
  	box-shadow: 0 0 0 3px rgba(139,92,246,0.18); /* purple-600 18% */
 }
 
+.btn-primary:focus-visible {
+ 	outline: 2px solid #6d28d9;
+ 	outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+ 	.text-primary {
+ 		background: none;
+ 		color: LinkText;
+ 	}
+}
+
 .btn-primary[disabled],
 .btn-primary.disabled {
  	opacity: 0.6;
  	cursor: not-allowed;
  	transform: none;
  	background-position: 0% 0%;
+}
+
+/* Section links added to every h2/h3 by OutlineService */
+main h2[id],
+main h3[id] {
+  scroll-margin-top: 1rem;
+}
+
+.heading-anchor {
+  margin-left: 0.5rem;
+  color: var(--color-gray-500);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+h2:hover > .heading-anchor,
+h3:hover > .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .heading-anchor {
+    opacity: 0.5;
+  }
+}
+
+/* One visible focus style for everything keyboard-reachable */
+:focus-visible {
+  outline: 2px solid var(--color-blue-500);
+  outline-offset: 2px;
 }

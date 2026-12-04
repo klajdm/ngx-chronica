@@ -1,14 +1,14 @@
 <div aria-live="polite" aria-atomic="true" class="chronica-sr-only">{{ liveAnnouncement }}</div>
-<div class="chronica-inline-calendar" [class]="colorThemeClass + ' ' + themeClass">
+<div class="chronica-inline-calendar" [attr.dir]="textDirection" [class]="colorThemeClass + ' ' + themeClass">
   <div class="chronica-calendar-body">
     <!-- Calendar Header -->
     <div class="chronica-header">
       <button
         type="button"
         class="chronica-nav-btn"
-        (click)="previousMonth()"
-        [disabled]="disabled || isPreviousMonthDisabled()"
-        aria-label="Go to previous month"
+        (click)="navigate(-1)"
+        [disabled]="isNavDisabled(-1)"
+        [attr.aria-label]="getCurrentLocale().labels.previousMonth ?? 'Go to previous month'"
       >
         <svg
           width="16"
@@ -34,16 +34,20 @@
           ', click to change view'
         "
       >
-        <span class="chronica-month">{{ currentMonth.displayName }}</span>
-        <span class="chronica-year">{{ currentMonth.year }}</span>
+        @if (currentView === 'year') {
+          <span class="chronica-month">{{ decadeLabel }}</span>
+        } @else {
+          <span class="chronica-month">{{ currentMonth.displayName }}</span>
+          <span class="chronica-year">{{ currentMonth.year }}</span>
+        }
       </button>
 
       <button
         type="button"
         class="chronica-nav-btn"
-        (click)="nextMonth()"
-        [disabled]="disabled || isNextMonthDisabled()"
-        aria-label="Go to next month"
+        (click)="navigate(1)"
+        [disabled]="isNavDisabled(1)"
+        [attr.aria-label]="getCurrentLocale().labels.nextMonth ?? 'Go to next month'"
       >
         <svg
           width="16"
@@ -60,50 +64,60 @@
 
     <!-- Month view: Calendar Grid -->
     @if (currentView === 'month') {
-      <div class="chronica-calendar-grid" role="grid" aria-label="Calendar">
+      <div class="chronica-calendar-grid" [class.chronica-has-weeks]="showWeekNumbers" role="grid" [attr.aria-label]="gridLabel">
         <!-- Day Headers -->
-        @for (dayName of dayNames; track dayName) {
-          <div class="chronica-day-header" role="columnheader">
-            {{ dayName }}
-          </div>
-        }
+        <div class="chronica-grid-row" role="row">
+          @if (showWeekNumbers) {
+            <div class="chronica-week-number chronica-week-number-head" role="columnheader" [attr.aria-label]="weekWord">{{ weekNumberHeader }}</div>
+          }
+          @for (dayName of dayNames; track dayName) {
+            <div class="chronica-day-header" role="columnheader">
+              {{ dayName }}
+            </div>
+          }
+        </div>
         <!-- Calendar Dates -->
-        @for (week of currentMonth.weeks; track week) {
-          @for (date of week; track date) {
+        @for (week of currentMonth.weeks; track $index) {
+          <div class="chronica-grid-row" role="row">
+            @if (showWeekNumbers) {
+              <div class="chronica-week-number" role="rowheader" [attr.aria-label]="weekNumberLabel(inlineWeekNumber(week))">{{ inlineWeekNumber(week) }}</div>
+            }
+          @for (date of week; track $index) {
             <button
               type="button"
-              class="chronica-date-cell"
               role="gridcell"
+              class="chronica-date-cell"
               [class.chronica-today]="date.isToday"
               [class.chronica-selected]="date.selected"
               [class.chronica-disabled]="date.disabled"
               [class.chronica-other-month]="!date.inCurrentMonth"
               [class.chronica-weekend]="date.isWeekend"
               [disabled]="date.disabled || disabled"
-              [attr.aria-label]="date.date | date: 'MMMM d, yyyy'"
+              [attr.aria-label]="getCellLabel(date)"
               [attr.aria-selected]="date.selected"
-              [attr.aria-disabled]="date.disabled"
+              [attr.aria-current]="date.isToday ? 'date' : null"
+              [attr.tabindex]="getCellTabIndex(date)"
               [attr.data-date]="date.date.getFullYear() + '-' + date.date.getMonth() + '-' + date.date.getDate()"
               (click)="selectDate(date)"
-              (keydown)="onDayKeydown($event, date.date)"
+              (keydown)="onCellKeydown($event, date.date)"
             >
               {{ date.date.getDate() }}
             </button>
           }
+          </div>
         }
       </div>
     }
 
     <!-- Months view: 12-month grid for the current year -->
     @if (currentView === 'months') {
-      <div class="chronica-months-grid" role="grid" aria-label="Select month">
+      <div class="chronica-months-grid" role="group" [attr.aria-label]="getCurrentLocale().labels.selectMonth ?? 'Select month'">
         @for (name of monthNames; track name; let i = $index) {
           <button
             type="button"
             class="chronica-month-cell"
-            role="gridcell"
             [class.chronica-selected]="i === currentMonth.month"
-            [attr.aria-selected]="i === currentMonth.month"
+            [attr.aria-pressed]="i === currentMonth.month"
             [attr.aria-label]="name + ' ' + currentMonth.year"
             (click)="selectMonth(i)"
           >
@@ -115,14 +129,13 @@
 
     <!-- Year view: decade grid of years -->
     @if (currentView === 'year') {
-      <div class="chronica-year-grid" role="grid" aria-label="Select year">
-        @for (year of yearGridYears; track year) {
+      <div class="chronica-year-grid" role="group" [attr.aria-label]="getCurrentLocale().labels.selectYear ?? 'Select year'">
+        @for (year of yearGridYears; track $index) {
           <button
             type="button"
             class="chronica-year-cell"
-            role="gridcell"
             [class.chronica-selected]="year === currentMonth.year"
-            [attr.aria-selected]="year === currentMonth.year"
+            [attr.aria-pressed]="year === currentMonth.year"
             [attr.aria-label]="year.toString()"
             (click)="selectYear(year)"
           >
@@ -135,7 +148,7 @@
   <!--  Footer -->
   @if (config.showTodayButton !== false) {
     <div class="chronica-calendar-footer">
-      <button type="button" class="action-button" (click)="goToToday()" [disabled]="disabled">
+      <button type="button" class="chronica-action-button" (click)="goToToday()" [disabled]="disabled">
         {{ getCurrentLocale().todayLabel }}
       </button>
     </div>

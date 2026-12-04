@@ -9,7 +9,7 @@
   </div>
 
   <!-- Navigation menu -->
-  <div class="flex-1 overflow-y-auto p-6">
+  <div class="flex-1 overflow-y-auto p-4 sm:p-6">
     <nav class="space-y-2" aria-label="Mobile site navigation">
       <ul class="space-y-1">
         @for (item of menuItems; track item.label) {
@@ -65,9 +65,72 @@
     </nav>
   </div>
 
-  <!-- Footer with support links -->
-  <div class="border-t border-gray-200 p-4">
-    <div class="flex items-center justify-between">
+  <!-- Footer: appearance, accent color and support links -->
+  <div class="border-t border-gray-200 p-4 space-y-4">
+    <!-- Appearance mode -->
+    <div>
+      <div id="drawer-appearance-label" class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+        Appearance
+      </div>
+      <div class="grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1" role="radiogroup" aria-labelledby="drawer-appearance-label">
+        @for (option of modeOptions; track option.value) {
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="modePreference() === option.value"
+            (click)="selectMode(option.value)"
+            class="flex min-w-0 items-center justify-center gap-1 rounded-md px-1 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            [class.bg-white]="modePreference() === option.value"
+            [class.shadow-sm]="modePreference() === option.value"
+            [class.text-gray-900]="modePreference() === option.value"
+            [class.text-gray-600]="modePreference() !== option.value"
+          >
+            @switch (option.value) {
+              @case ('light') {
+                <svg lucideSun class="w-4 h-4 shrink-0"></svg>
+              }
+              @case ('dark') {
+                <svg lucideMoon class="w-4 h-4 shrink-0"></svg>
+              }
+              @default {
+                <svg lucideMonitor class="w-4 h-4 shrink-0"></svg>
+              }
+            }
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Accent color -->
+    <div>
+      <div id="drawer-accent-label" class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+        Accent color
+      </div>
+      <div class="grid grid-cols-4 gap-3 px-1" role="radiogroup" aria-labelledby="drawer-accent-label">
+        @for (option of accentOptions; track option.value) {
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="currentAccent() === option.value"
+            [attr.aria-label]="option.label"
+            [title]="option.label"
+            (click)="selectAccent(option.value)"
+            class="relative mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-black/10 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500"
+            [class.ring-2]="currentAccent() === option.value"
+            [class.ring-offset-2]="currentAccent() === option.value"
+            [style.background-color]="option.color"
+            [style.--tw-ring-color]="option.color"
+          >
+            @if (currentAccent() === option.value) {
+              <svg lucideCheck class="w-4 h-4 text-white"></svg>
+            }
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between pt-1">
       <a
         href="https://github.com/klajdm/ngx-chronica/discussions"
         class="text-gray-600 hover:text-gray-900 text-sm font-medium flex items-center"
@@ -77,7 +140,7 @@
       </a>
       <a
         href="https://github.com/klajdm/ngx-chronica"
-        target="_blank"
+        target="_blank" rel="noopener noreferrer"
         class="text-gray-600 hover:text-gray-900 text-sm font-medium flex items-center"
       >
         GitHub

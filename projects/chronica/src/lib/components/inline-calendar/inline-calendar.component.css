@@ -1,6 +1,4 @@
 /* Import centralized variables */
-@import '../../../styles/_variables.css';
-@import '../../../styles/styles.css';
 
 /* Chronica Inline Calendar Styles */
 .chronica-inline-calendar {
@@ -66,38 +64,6 @@
 .chronica-year {
   font-size: var(--chronica-font-size-md);
   color: var(--chronica-text-color-light);
-}
-
-
-.action-button {
-  background: var(--chronica-primary);
-  color: var(--chronica-selected-text, white);
-  border: none;
-  border-radius: var(--chronica-button-border-radius, 6px);
-  padding: var(--chronica-button-padding-y, 8px) var(--chronica-button-padding-x, 16px);
-  font-size: var(--chronica-button-font-size, 12px);
-  font-weight: var(--chronica-button-font-weight, 500);
-  cursor: pointer;
-  transition: var(--chronica-button-transition, all 0.2s ease);
-  outline: none;
-  min-width: 80px;
-}
-
-.action-button:hover {
-  background: var(--chronica-primary-hover);
-}
-
-.action-button:focus {
-  box-shadow: 0 0 0 3px var(--chronica-focus);
-}
-
-.action-button:active {
-  box-shadow: 0 1px 2px var(--chronica-focus);
-}
-
-.action-button:disabled {
-  opacity: var(--chronica-disabled-opacity);
-  cursor: not-allowed;
 }
 
 /* Calendar Grid */
@@ -237,7 +203,7 @@
 
 .chronica-month-cell.chronica-selected {
   background: var(--chronica-primary);
-  color: #fff;
+  color: var(--chronica-selected-text, #fff);
   font-weight: 600;
 }
 
@@ -273,7 +239,7 @@
 
 .chronica-year-cell.chronica-selected {
   background: var(--chronica-primary);
-  color: #fff;
+  color: var(--chronica-selected-text, #fff);
   font-weight: 600;
 }
 

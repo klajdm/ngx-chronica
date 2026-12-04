@@ -1,28 +1,24 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   Input,
-  OnInit,
   OnChanges,
+  OnInit,
   SimpleChanges,
   forwardRef,
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  ElementRef,
   output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
-  CHRONICA_LOCALES,
   ChronicaCalendarConfig,
   ChronicaCalendarView,
   ChronicaDate,
   ChronicaEvent,
-  ChronicaLocale,
-  ChronicaMonth,
   DEFAULT_CALENDAR_CONFIG,
 } from '../../models';
 import { ChronicaCalendarUtils } from '../../utils/calendar.utils';
+import { ChronicaCalendarBase, ChronicaViewChange } from '../../shared/calendar.base';
 
 @Component({
   selector: 'chronica-inline-calendar',
@@ -39,33 +35,25 @@ import { ChronicaCalendarUtils } from '../../utils/calendar.utils';
   styleUrl: './inline-calendar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChronicaInlineCalendarComponent implements OnInit, OnChanges, ControlValueAccessor {
+export class ChronicaInlineCalendarComponent
+  extends ChronicaCalendarBase<Date>
+  implements OnInit, OnChanges
+{
   @Input() selectedDate: Date | null = null;
-  @Input() config: ChronicaCalendarConfig = DEFAULT_CALENDAR_CONFIG;
-  @Input() locale: ChronicaLocale | string = 'en-US';
-  @Input() initialMonth?: number;
-  @Input() initialYear?: number;
+  @Input() set config(value: ChronicaCalendarConfig) {
+    this._config = this.layerUnderConfig(value);
+  }
+  get config(): ChronicaCalendarConfig {
+    return this._config;
+  }
+  private _config: ChronicaCalendarConfig = this.layerOverDefaults(DEFAULT_CALENDAR_CONFIG);
 
   readonly dateSelected = output<Date>();
   readonly monthChanged = output<{ month: number; year: number }>();
   readonly calendarEvent = output<ChronicaEvent>();
 
-  // ControlValueAccessor properties
-  private onChange = (_value: Date | null) => {};
-  private onTouched = () => {};
-  disabled = false;
-
-  currentMonth!: ChronicaMonth;
-  dayNames: string[] = [];
-  monthNames: string[] = [];
-  yearRange: number[] = [];
   currentView: ChronicaCalendarView = 'month';
   yearGridYears: number[] = [];
-  liveAnnouncement = '';
-
-  constructor(private cdr: ChangeDetectorRef, private elementRef: ElementRef) {
-    this.yearRange = ChronicaCalendarUtils.updateYearRange(new Date().getFullYear());
-  }
 
   ngOnInit(): void {
     this.initializeCalendar();
@@ -80,38 +68,54 @@ export class ChronicaInlineCalendarComponent implements OnInit, OnChanges, Contr
     }
   }
 
-  private initializeCalendar(): void {
-    const now = new Date();
-    const month = this.initialMonth ?? now.getMonth();
-    const year = this.initialYear ?? now.getFullYear();
-
-    const currentLocale = this.getCurrentLocale();
-    this.dayNames = this.getDayNamesFromLocale(currentLocale);
-    this.monthNames = currentLocale.monthNames;
-
-    this.yearRange = ChronicaCalendarUtils.updateYearRange(year);
-    this.currentMonth = ChronicaCalendarUtils.generateCalendarMonth(year, month, this.getLocaleConfig());
-
-    if (this.selectedDate) {
-      this.updateSelectedDate();
-    }
+  // ── calendar base hooks ─────────────────────────────────────────────────────
+  protected calendarConfig(): ChronicaCalendarConfig {
+    return this.config;
   }
 
-  private updateSelectedDate(): void {
-    if (!this.selectedDate) return;
+  protected getSelectedDate(): Date | null {
+    return this.selectedDate;
+  }
 
-    this.currentMonth.weeks.forEach((week) => {
-      week.forEach((date) => {
-        date.selected = ChronicaCalendarUtils.isSameDate(date.date, this.selectedDate!);
-      });
+  protected override onMonthRendered(): void {
+    this.updateSelectedDate();
+  }
+
+  protected override viewChanged(type: ChronicaViewChange): void {
+    const payload = { month: this.currentMonth.month, year: this.currentMonth.year };
+    this.monthChanged.emit(payload);
+    this.calendarEvent.emit({ type, payload, timestamp: Date.now() });
+  }
+
+  /** Cells are addressed by full date (the grid also shows days of adjacent months) */
+  protected override focusDate(date: Date): void {
+    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    setTimeout(() => {
+      (this.hostRef.nativeElement.querySelector(`[data-date="${key}"]`) as HTMLElement | null)?.focus();
     });
   }
 
+  /** ISO week of a row of dates; the middle column decides when a row spans two weeks */
+  inlineWeekNumber(week: ChronicaDate[]): number | null {
+    const date = week[3]?.date ?? week[0]?.date;
+    return date ? ChronicaCalendarUtils.getISOWeek(date) : null;
+  }
+
+  private updateSelectedDate(): void {
+    const selected = this.selectedDate;
+    if (!selected || !this.currentMonth) return;
+    this.currentMonth.weeks.forEach((week) =>
+      week.forEach((date) => {
+        date.selected = ChronicaCalendarUtils.isSameDate(date.date, selected);
+      })
+    );
+  }
+
+  // ── selection ───────────────────────────────────────────────────────────────
   selectDate(date: ChronicaDate): void {
     if (date.disabled || this.disabled) return;
 
     this.selectedDate = new Date(date.date);
-
     this.onChange(this.selectedDate);
     this.onTouched();
 
@@ -122,99 +126,25 @@ export class ChronicaInlineCalendarComponent implements OnInit, OnChanges, Contr
       timestamp: Date.now(),
     });
 
-    const locale = this.getCurrentLocale();
-    this.liveAnnouncement = `${date.date.toLocaleDateString('en-US', { weekday: 'long' })}, ${locale.monthNames[date.date.getMonth()]} ${date.date.getDate()}, ${date.date.getFullYear()} selected`;
+    this.announceSelected(ChronicaCalendarUtils.getDateLabel(date.date, this.getCurrentLocale()));
     this.updateSelectedDate();
   }
 
-  previousMonth(): void {
-    const prev = ChronicaCalendarUtils.getPreviousMonth(
-      this.currentMonth.month,
-      this.currentMonth.year
-    );
-
-    this.yearRange = ChronicaCalendarUtils.updateYearRange(prev.year);
-    this.currentMonth = ChronicaCalendarUtils.generateCalendarMonth(
-      prev.year,
-      prev.month,
-      this.getLocaleConfig()
-    );
-
-    if (this.selectedDate) {
-      this.updateSelectedDate();
+  goToToday(): void {
+    const today = new Date();
+    this.generateMonth(today.getFullYear(), today.getMonth());
+    this.viewChanged('monthChange');
+    if (ChronicaCalendarUtils.isDateDisabled(today, this.localeConfig())) {
+      return;
     }
-
-    this.monthChanged.emit(prev);
-    this.calendarEvent.emit({
-      type: 'monthChange',
-      payload: { month: prev.month, year: prev.year },
-      timestamp: Date.now(),
-    });
+    this.selectedDate = ChronicaCalendarUtils.stripTime(today);
+    this.onChange(this.selectedDate);
+    this.onTouched();
+    this.dateSelected.emit(new Date(this.selectedDate));
+    this.updateSelectedDate();
   }
 
-  nextMonth(): void {
-    const next = ChronicaCalendarUtils.getNextMonth(
-      this.currentMonth.month,
-      this.currentMonth.year
-    );
-
-    this.yearRange = ChronicaCalendarUtils.updateYearRange(next.year);
-    this.currentMonth = ChronicaCalendarUtils.generateCalendarMonth(
-      next.year,
-      next.month,
-      this.getLocaleConfig()
-    );
-
-    if (this.selectedDate) {
-      this.updateSelectedDate();
-    }
-
-    this.monthChanged.emit(next);
-    this.calendarEvent.emit({
-      type: 'monthChange',
-      payload: { month: next.month, year: next.year },
-      timestamp: Date.now(),
-    });
-  }
-
-  onDayKeydown(event: KeyboardEvent, date: Date): void {
-    const navKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
-    if (!navKeys.includes(event.key)) return;
-    event.preventDefault();
-
-    const target = new Date(date);
-    const weekStartsOn = this.getCurrentLocale().weekStartsOn;
-
-    switch (event.key) {
-      case 'ArrowLeft': target.setDate(target.getDate() - 1); break;
-      case 'ArrowRight': target.setDate(target.getDate() + 1); break;
-      case 'ArrowUp': target.setDate(target.getDate() - 7); break;
-      case 'ArrowDown': target.setDate(target.getDate() + 7); break;
-      case 'PageUp': target.setMonth(target.getMonth() - 1); break;
-      case 'PageDown': target.setMonth(target.getMonth() + 1); break;
-      case 'Home': { const dow = (target.getDay() - weekStartsOn + 7) % 7; target.setDate(target.getDate() - dow); break; }
-      case 'End': { const dow = (target.getDay() - weekStartsOn + 7) % 7; target.setDate(target.getDate() + (6 - dow)); break; }
-    }
-    this.navigateToDay(target);
-  }
-
-  private navigateToDay(date: Date): void {
-    if (date.getMonth() !== this.currentMonth.month || date.getFullYear() !== this.currentMonth.year) {
-      this.yearRange = ChronicaCalendarUtils.updateYearRange(date.getFullYear());
-      this.currentMonth = ChronicaCalendarUtils.generateCalendarMonth(
-        date.getFullYear(), date.getMonth(), this.getLocaleConfig()
-      );
-      if (this.selectedDate) this.updateSelectedDate();
-      this.cdr.markForCheck();
-    }
-    const locale = this.getCurrentLocale();
-    this.liveAnnouncement = `${date.toLocaleDateString('en-US', { weekday: 'long' })}, ${locale.monthNames[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
-    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-    setTimeout(() => {
-      (this.elementRef.nativeElement.querySelector(`[data-date="${key}"]`) as HTMLElement | null)?.focus();
-    });
-  }
-
+  // ── view switching (day / month / year grids) ───────────────────────────────
   cycleView(): void {
     if (this.currentView === 'month') {
       this.currentView = 'months';
@@ -226,107 +156,74 @@ export class ChronicaInlineCalendarComponent implements OnInit, OnChanges, Contr
     }
   }
 
+  /** The header arrows page by month, by year (month grid) or by decade (year grid) */
+  navigate(direction: -1 | 1): void {
+    if (this.isNavDisabled(direction)) return;
+    if (this.currentView === 'year') {
+      const first = this.yearGridYears[0] + direction * 10;
+      this.yearGridYears = Array.from({ length: 10 }, (_, i) => first + i);
+    } else if (this.currentView === 'months') {
+      this.generateMonth(this.currentMonth.year + direction, this.currentMonth.month);
+      this.viewChanged('yearChange');
+    } else if (direction < 0) {
+      this.previousMonth();
+    } else {
+      this.nextMonth();
+    }
+  }
+
+  isNavDisabled(direction: -1 | 1): boolean {
+    if (this.disabled) return true;
+    const { minDate, maxDate } = this.config;
+    if (this.currentView === 'month') {
+      return direction < 0 ? this.isPreviousMonthDisabled() : this.isNextMonthDisabled();
+    }
+    // the first and last year the new page would show
+    const [first, last] =
+      this.currentView === 'year'
+        ? [this.yearGridYears[0] + direction * 10, this.yearGridYears[0] + direction * 10 + 9]
+        : [this.currentMonth.year + direction, this.currentMonth.year + direction];
+    return direction < 0
+      ? !!minDate && last < minDate.getFullYear()
+      : !!maxDate && first > maxDate.getFullYear();
+  }
+
+  /** "2020 – 2029" in the year grid */
+  get decadeLabel(): string {
+    return `${this.yearGridYears[0]} – ${this.yearGridYears[this.yearGridYears.length - 1]}`;
+  }
+
   selectMonth(monthIndex: number): void {
-    this.currentMonth = ChronicaCalendarUtils.generateCalendarMonth(
-      this.currentMonth.year, monthIndex, this.getLocaleConfig()
-    );
+    this.generateMonth(this.currentMonth.year, monthIndex);
     this.currentView = 'month';
-    if (this.selectedDate) this.updateSelectedDate();
+    this.viewChanged('monthChange');
   }
 
   selectYear(year: number): void {
-    this.yearRange = ChronicaCalendarUtils.updateYearRange(year);
-    this.currentMonth = ChronicaCalendarUtils.generateCalendarMonth(
-      year, this.currentMonth.month, this.getLocaleConfig()
-    );
+    this.generateMonth(year, this.currentMonth.month);
     this.currentView = 'months';
-    if (this.selectedDate) this.updateSelectedDate();
+    this.viewChanged('yearChange');
   }
 
-  isPreviousMonthDisabled(): boolean {
-    if (!this.config.minDate) return false;
-    const firstOfPrev = new Date(this.currentMonth.year, this.currentMonth.month - 1, 1);
-    return firstOfPrev < ChronicaCalendarUtils.stripTime(this.config.minDate);
+  // ── cell helpers (template works with ChronicaDate objects) ─────────────────
+  onCellKeydown(event: KeyboardEvent, date: Date): void {
+    this.handleDayKeydown(event, date);
   }
 
-  isNextMonthDisabled(): boolean {
-    if (!this.config.maxDate) return false;
-    const lastOfNext = new Date(this.currentMonth.year, this.currentMonth.month + 2, 0);
-    return lastOfNext > ChronicaCalendarUtils.stripTime(this.config.maxDate);
+  getCellTabIndex(date: ChronicaDate): number {
+    if (date.disabled || this.disabled || !date.inCurrentMonth) return -1;
+    return this.getDayTabIndex(date.date.getDate());
   }
 
-  goToToday(): void {
-    const today = new Date();
-    const todayYear = today.getFullYear();
-    const todayMonth = today.getMonth();
-
-    this.yearRange = ChronicaCalendarUtils.updateYearRange(todayYear);
-    this.currentMonth = ChronicaCalendarUtils.generateCalendarMonth(
-      todayYear,
-      todayMonth,
-      this.getLocaleConfig()
-    );
-
-    this.selectedDate = new Date(today);
-    this.onChange(this.selectedDate);
-    this.onTouched();
-
-    this.dateSelected.emit(new Date(this.selectedDate));
-    this.updateSelectedDate();
-
-    this.monthChanged.emit({ month: todayMonth, year: todayYear });
+  getCellLabel(date: ChronicaDate): string {
+    return ChronicaCalendarUtils.getDateLabel(date.date, this.getCurrentLocale());
   }
 
-  // ControlValueAccessor implementation
   writeValue(value: Date | null): void {
-    this.selectedDate = value;
+    this.selectedDate = ChronicaCalendarUtils.isValidDate(value) ? value : null;
     if (this.currentMonth) {
       this.updateSelectedDate();
     }
     this.cdr.markForCheck();
-  }
-
-  registerOnChange(fn: (value: Date | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.disabled = isDisabled;
-    this.cdr.markForCheck();
-  }
-
-  // Utility methods for template
-  get colorThemeClass(): string {
-    return `chronica-${this.config.colorTheme || 'blue'}`;
-  }
-
-  get themeClass(): string {
-    return `chronica-${this.config.theme || 'light'}`;
-  }
-
-  getCurrentLocale(): ChronicaLocale {
-    if (typeof this.locale === 'string') {
-      return CHRONICA_LOCALES[this.locale] || CHRONICA_LOCALES['en-US'];
-    }
-    return this.locale;
-  }
-
-  private getLocaleConfig(): ChronicaCalendarConfig {
-    return { ...this.config, locale: this.getCurrentLocale() };
-  }
-
-  private getDayNamesFromLocale(locale: ChronicaLocale): string[] {
-    const firstDayOfWeek = this.config.firstDayOfWeek ?? locale.weekStartsOn;
-    const dayNames = [...locale.dayNamesShort];
-
-    for (let i = 0; i < firstDayOfWeek; i++) {
-      dayNames.push(dayNames.shift()!);
-    }
-
-    return dayNames;
   }
 }

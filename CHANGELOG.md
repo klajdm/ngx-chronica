@@ -5,6 +5,56 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.3.0] - 2026-12-04
+
+### Fixed
+
+- **Calendars**: Day-name header and date grid now agree on the first weekday when only a locale (e.g. `de-DE`) is set; `firstDayOfWeek` falls back to `locale.weekStartsOn` everywhere
+- **Calendars**: Previous/next month buttons no longer lock out the month that contains `minDate`/`maxDate`; the DateTimePicker now respects them too
+- **Calendars**: `minDate`/`maxDate` comparisons ignore time of day (a `minDate` of "now" no longer disables today)
+- **Popups**: Overlays are disposed when the component is destroyed while open; disabled DatePicker/DateRange no longer open; `touched` is reported when the popup closes
+- **DateRange**: Correct day count across DST changes; presets normalised to midnight; emitted values are copies; `config.minDate`/`maxDate`/`disabledDates` honoured; first click starts a fresh range
+- **TimePicker / DurationPicker**: Out-of-range picks are clamped instead of silently ignored (UI and model stay in sync); seconds are validated; `allowZero: false` no longer removes `0` from the lists; non-positive steps can no longer freeze the page
+- **DateTimePicker**: Picking a date commits the displayed time; reopens on the selected month; header alignment fixed
+- **InlineCalendar**: Opens on the selected date's month; `monthChanged` also fires from the month/year grids; "Today" respects disabled dates
+- **InlineCalendar**: The header arrows page by decade in the year grid and by year in the month grid (they used to keep moving by month, so a fixed decade could not be left); the header shows the decade range
+- **Popups**: The year dropdown lists 101 years around the current one instead of 21
+- **Popups / Calendars**: No more NG0956 (grids re-created on every change) or NG0953 (output emitted while the host is destroyed) warnings
+
+### Added
+
+- **All pickers**: `editable` input renders a real text field (type or paste) with a separate calendar button. DatePicker reads dates in the locale's format; DateRange reads `start - end`; TimePicker reads `14:30` and `2:30 PM`; DateTimePicker reads date plus time; DurationPicker reads `1h 30m`, `1:45` and locale unit names. Unreadable or disallowed text reports `invalidDate`, `invalidTime`, `invalidDateTime` or `invalidDuration` form errors
+- **RTL**: locales carry an `rtl` flag and a `direction` input (`auto` | `ltr` | `rtl`) forces it. The layout mirrors, navigation chevrons flip and the left/right arrow keys swap. New built-in locales `ar-SA` and `he-IL` (13 in total)
+- **Calendars**: `dateFilter: (date) => boolean` and `disabledDaysOfWeek: number[]` config options; DateRange validates endpoints against them
+- **Calendars**: `showWeekNumbers` config option shows ISO 8601 week numbers (translated labels in all 13 locales)
+- `provideChronica({ locale, config })` sets app-wide defaults; component inputs still override them
+- `ChronicaCalendarUtils.parseDate` and `ChronicaCalendarUtils.getISOWeek`
+- Form validators (`required`, min/max, invalid) on DatePicker, DateRange, TimePicker and DurationPicker; `required` input on DatePicker
+- Escape closes popups; focus moves into and is restored from popups; roving tabindex and locale-aware aria labels on day cells
+- `ChronicaCalendarUtils` and `ChronicaTimeUtils` are exported from the public API
+- Optional locale labels: `selectEndDate`, `selectStartDate`, `noDate`, `noTime`, `period`, `previousMonth`, `nextMonth`
+- Working ESLint setup (`npm run lint`) and regression test suite
+
+### Changed
+
+- **Peer dependencies**: Angular range is now `^17.3.0 || … || ^21` (the library uses `output()` and built-in control flow, so 15/16 never worked)
+- Year dropdowns are limited to the `minDate`/`maxDate` years
+- CI/release: Node 22, lint + demo build in CI, release verifies the git tag matches both `package.json` versions
+- Dependencies: Angular 21.2.27 and CDK 21.2.14 (clears the production `npm audit` advisories); in-range updates of Tailwind, Prettier, ng-packagr, lucide, zone.js and tslib
+
+### Website
+
+- Documentation: demos for typed input on every picker, date filter, week numbers and app-wide defaults; Arabic and Hebrew in the locale switcher
+- Search (Ctrl+K), on-this-page outline with scroll-spy and heading anchors, previous/next page links and a changelog page rendered from `CHANGELOG.md`
+- Code blocks use highlight.js; install commands have npm / pnpm / yarn tabs
+- "On this page": the clicked item stays active while the page scrolls to it
+- Per-route meta descriptions and social preview text
+- Security headers and CSP in `vercel.json`; rewrite no longer turns missing assets into HTTP 200 pages
+- Fixed social preview image paths; added `robots.txt` and `sitemap.xml`; per-route canonical URLs, `noindex` on the 404 page; removed the author email from structured data
+- Skip link, keyboard-closable theme menu, `rel="noopener noreferrer"` on external links, clipboard fallback
+
 ## [1.2.1] - 2026-05-03
 
 ### Added

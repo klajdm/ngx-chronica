@@ -1,0 +1,175 @@
+/**
+ * Chronica shared styles - loaded ONCE per application (see ChronicaStyleLoader),
+ * instead of being bundled into every component stylesheet.
+ */
+@import './_variables.css';
+@import './styles.css';
+
+/* ==== Rules shared by several components (auto-extracted) ==== */
+
+.chronica-date.chronica-weekend {
+  color: var(--chronica-error, #ef4444);
+}
+
+.chronica-date:focus-visible {
+  outline: 2px solid var(--chronica-primary);
+  outline-offset: 2px;
+}
+
+.chronica-date:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Action buttons: filled with the theme colour by default (`primary` is explicit),
+   `secondary` is the neutral variant. Hover colours always stay readable. */
+.chronica-action-button {
+  min-width: 80px;
+  padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
+  border: 1px solid var(--chronica-primary);
+  border-radius: var(--chronica-border-radius-md, 6px);
+  background: var(--chronica-primary);
+  color: var(--chronica-selected-text, #fff);
+  font-size: var(--chronica-font-size-sm, 12px);
+  font-weight: var(--chronica-font-weight-medium, 500);
+  cursor: pointer;
+  transition: var(--chronica-transition, all 0.2s ease);
+  outline: none;
+}
+
+.chronica-action-button:hover:not(:disabled) {
+  background: var(--chronica-primary-hover);
+  border-color: var(--chronica-primary-hover);
+  color: var(--chronica-selected-text, #fff);
+}
+
+.chronica-action-button:focus-visible {
+  box-shadow: 0 0 0 3px var(--chronica-focus);
+}
+
+.chronica-action-button:active:not(:disabled) {
+  box-shadow: 0 1px 2px var(--chronica-focus);
+}
+
+.chronica-action-button:disabled {
+  opacity: var(--chronica-disabled-opacity, 0.4);
+  cursor: not-allowed;
+}
+
+.chronica-action-button.secondary {
+  background: var(--chronica-bg-color);
+  border-color: var(--chronica-border-color);
+  color: var(--chronica-text-color);
+}
+
+.chronica-action-button.secondary:hover:not(:disabled) {
+  background: var(--chronica-bg-hover);
+  border-color: var(--chronica-border-color);
+  color: var(--chronica-text-color);
+}
+
+.chronica-close-button {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--chronica-text-color-muted, #9ca3af);
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.chronica-close-button:hover {
+  background: var(--chronica-bg-hover, #f1f5f9);
+  color: var(--chronica-text-color, #1f2937);
+}
+
+/* ==== Calendar grid + day cells (datepicker, date-range) ==== */
+
+/* Rows exist for assistive tech only; the cells keep laying out on the grid */
+.chronica-grid-row {
+  display: contents;
+}
+
+.chronica-day-name {
+  padding: var(--chronica-spacing-xs, 4px);
+  text-align: center;
+  font-size: var(--chronica-font-size-sm, 12px);
+  font-weight: var(--chronica-font-weight-semibold, 600);
+  color: var(--chronica-accent);
+  text-transform: uppercase;
+}
+
+.chronica-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--chronica-spacing-xs, 4px);
+}
+
+.chronica-date {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--chronica-date-size, 32px);
+  height: var(--chronica-date-size, 32px);
+  border-radius: var(--chronica-border-radius-full, 50%);
+  font-size: var(--chronica-font-size, 14px);
+  color: var(--chronica-text-color, #374151);
+  transition: var(--chronica-transition, all 0.2s ease);
+}
+
+.chronica-date.chronica-empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.chronica-date.chronica-clickable {
+  cursor: pointer;
+}
+
+.chronica-date.chronica-clickable:hover:not(.chronica-selected):not(.chronica-disabled):not(.chronica-start-date):not(.chronica-end-date) {
+  background: var(--chronica-hover-background, #f3f4f6);
+}
+
+.chronica-date.chronica-today {
+  font-weight: var(--chronica-font-weight-bold, 700);
+  color: var(--chronica-accent);
+}
+
+.chronica-date.chronica-selected {
+  background: var(--chronica-primary);
+  color: var(--chronica-selected-text, #fff) !important;
+  font-weight: var(--chronica-font-weight-bold, 700);
+}
+
+.chronica-date.chronica-disabled {
+  opacity: var(--chronica-disabled-opacity, 0.4);
+  cursor: not-allowed;
+  color: var(--chronica-text-color-muted, #9ca3af);
+}
+
+/* ==== Week numbers (config.showWeekNumbers) ==== */
+/* !important: the inline calendar and datetime picker size their grid in component styles */
+.chronica-has-weeks {
+  grid-template-columns: var(--chronica-week-number-width, 2rem) repeat(7, 1fr) !important;
+}
+
+.chronica-week-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--chronica-font-size-sm, 12px);
+  color: var(--chronica-text-color-muted, #9ca3af);
+  font-variant-numeric: tabular-nums;
+}
+
+.chronica-week-number-head {
+  font-weight: var(--chronica-font-weight-semibold, 600);
+  text-transform: uppercase;
+}
+
+/* ==== Right-to-left ==== */
+/* Navigation chevrons point the other way (previous is on the right) */
+[dir='rtl'] .chronica-nav-button chronica-icon,
+[dir='rtl'] .chronica-nav-btn svg {
+  transform: scaleX(-1);
+}

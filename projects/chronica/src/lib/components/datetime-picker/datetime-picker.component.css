@@ -1,33 +1,15 @@
 /* Import centralized variables */
-@import '../../../styles/_variables.css';
-@import '../../../styles/styles.css';
-
 
 /* Popup Styles */
 .datetime-picker-popup {
   background: var(--chronica-bg-color);
   border: 1px solid var(--chronica-border-color);
   border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--chronica-shadow-lg, 0 10px 25px rgba(0, 0, 0, 0.1));
   min-width: 380px;
-  max-width: 480px;
+  max-width: 95vw;
   z-index: 1000;
   overflow: hidden;
-}
-
-.close-button {
-  background: none;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--chronica-text-color-secondary);
-  border-radius: 4px;
-  transition: all 0.2s ease;
-}
-
-.close-button:hover {
-  background: var(--chronica-bg-hover);
-  color: var(--chronica-text-color);
 }
 
 .datetime-picker-body {
@@ -37,8 +19,9 @@
 /* DateTime Controls */
 .datetime-controls {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  grid-template-columns: auto auto;
+  gap: 20px;
+  align-items: stretch;
 }
 
 .section-title {
@@ -57,95 +40,13 @@
   flex-direction: column;
 }
 
-.calendar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-  gap: 4px;
-}
-
-.nav-button {
-  background: none;
-  border: none;
-  font-size: 16px;
-  font-weight: bold;
-  color: var(--chronica-text-color-secondary);
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: all 0.2s ease;
-  min-width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-button:hover:not(:disabled) {
-  background: var(--chronica-bg-hover);
-  color: var(--chronica-text-color);
-}
-
-.nav-button:disabled {
-  color: var(--chronica-text-color-disabled);
-  cursor: not-allowed;
-}
-
-.month-year-selectors {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 1;
-}
-
-.month-select,
-.year-select {
-  border: 1px solid var(--chronica-border-color);
-  border-radius: 4px;
-  padding: 4px 6px;
-  font-size: 12px;
-  background: var(--chronica-bg-color);
-  color: var(--chronica-text-color);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  height: 28px;
-}
-
-.month-select {
-  flex: 1;
-  max-width: 100px;
-}
-
-.year-select {
-  width: 65px;
-}
-
-.month-select:hover,
-.year-select:hover {
-  border-color: #9ca3af;
-}
-
-.month-select:focus,
-.year-select:focus {
-  outline: none;
-  border-color: var(--chronica-primary-color, #3b82f6);
-  box-shadow: 0 0 0 3px var(--chronica-focus, rgba(59, 130, 246, 0.2));
-}
-
-.day-names {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  margin-bottom: 4px;
-  gap: 4px;
-}
-
 .day-name {
+  margin-bottom: 2px;
   padding: 4px;
   text-align: center;
   font-size: 12px;
   font-weight: 600;
-  color: var(--chronica-primary-color, #3b82f6);
+  color: var(--chronica-primary, #3b82f6);
   text-transform: uppercase;
 }
 
@@ -184,17 +85,17 @@
 .date.disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  color: var(--chronica-text-muted-color, #9ca3af);
+  color: var(--chronica-text-color-muted, #9ca3af);
 }
 
 .date.today {
   font-weight: 700;
-  color: var(--chronica-primary-color, #3b82f6);
+  color: var(--chronica-primary, #3b82f6);
 }
 
 .date.selected {
-  background: var(--chronica-primary-color, #3b82f6);
-  color: #fff !important;
+  background: var(--chronica-primary, #3b82f6);
+  color: var(--chronica-selected-text, #fff) !important;
   font-weight: 700;
 }
 
@@ -210,121 +111,31 @@
 .time-picker-section {
   display: flex;
   flex-direction: column;
+  padding-inline-start: 20px;
+  border-inline-start: 1px solid var(--chronica-border-color-light, var(--chronica-border-color));
 }
 
 .time-controls {
+  --chronica-option-list-min-height: 200px;
+  --chronica-option-padding: 7px 6px;
+  --chronica-option-font-size: 13px;
+  --chronica-option-label-size: 11px;
   display: flex;
-  gap: 6px;
-  justify-content: center;
-  margin-bottom: 12px;
-}
-
-.time-column {
   flex: 1;
-  min-width: 40px;
-  max-width: 55px;
+  gap: 8px;
+  justify-content: center;
+  align-items: stretch;
+  min-height: 0;
 }
 
-.time-column-label {
-  display: block;
-  font-size: 9px;
-  font-weight: 500;
-  color: var(--chronica-text-muted-color, #9ca3af);
-  margin-bottom: 4px;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.time-scroll-container {
-  max-height: 100px;
-  overflow-y: auto;
-  border: 1px solid var(--chronica-border-color);
-  border-radius: 4px;
-  background: var(--chronica-bg-color);
-}
-
-.time-scroll-container::-webkit-scrollbar {
-  width: 4px;
-}
-
-.time-scroll-container::-webkit-scrollbar-track {
-  background: var(--chronica-scrollbar-track);
-}
-
-.time-scroll-container::-webkit-scrollbar-thumb {
-  background: var(--chronica-scrollbar-thumb);
-  border-radius: 2px;
-}
-
-.time-scroll-container::-webkit-scrollbar-thumb:hover {
-  background: var(--chronica-scrollbar-thumb-hover);
-}
-
-.time-option {
-  padding: 4px 6px;
-  text-align: center;
-  cursor: pointer;
-  font-size: 11px;
-  color: var(--chronica-text-color);
-  transition: all 0.2s ease;
-  border-bottom: 1px solid var(--chronica-border-color-light);
-}
-
-.time-option:last-child {
-  border-bottom: none;
-}
-
-.time-option:hover {
-  background: var(--chronica-bg-hover);
-}
-
-.time-option.selected {
-  background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse);
-  font-weight: 600;
-}
-
-.action-button {
-  padding: var(--chronica-spacing-sm, 8px) var(--chronica-spacing-lg, 16px);
-  border: 1px solid var(--chronica-border-color);
-  border-radius: 6px;
-  font-size: var(--chronica-font-size-small, 12px);
-  font-weight: var(--chronica-font-weight, 500);
-  cursor: pointer;
-  transition: var(--chronica-transition, all 0.2s ease);
-  background: var(--chronica-bg-color);
-  color: var(--chronica-text-color);
-}
-
-.action-button:hover {
-  background: var(--chronica-bg-hover);
-}
-
-.action-button.primary {
-  background: var(--chronica-primary);
-  color: var(--chronica-text-color-inverse);
-  border-color: var(--chronica-primary);
-}
-
-.action-button.primary:hover {
-  background: var(--chronica-primary-hover);
-  border-color: var(--chronica-primary-hover);
-}
-
-.action-button.secondary {
+.chronica-action-button.secondary {
   background: transparent;
   color: var(--chronica-text-color-secondary);
 }
 
-.action-button.secondary:hover {
-  background: var(--chronica-bg-hover);
-  color: var(--chronica-text-color);
-}
-
 /* Responsive Design */
 @media (max-width: 640px) {
-  .datetime-picker-popup {
+.datetime-picker-popup {
     min-width: 300px;
     max-width: 95vw;
   }
@@ -333,15 +144,19 @@
     grid-template-columns: 1fr;
     gap: 12px;
   }
-  
+
+  .time-picker-section {
+    padding-inline-start: 0;
+    border-inline-start: none;
+    border-top: 1px solid var(--chronica-border-color-light, var(--chronica-border-color));
+    padding-top: 12px;
+  }
+
   .time-controls {
-    gap: 4px;
+    gap: 6px;
   }
+
   
-  .time-column {
-    min-width: 35px;
-    max-width: 50px;
-  }
 
   .section-title {
     font-size: 11px;
@@ -386,7 +201,7 @@
   gap: var(--chronica-spacing-sm, 8px);
 }
 
-.chronica-separate-inputs .chronica-input-trigger {
+.chronica-separate-inputs chronica-trigger {
   flex: 1;
 }
 

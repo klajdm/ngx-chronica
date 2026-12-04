@@ -1,0 +1,61 @@
+<div class="py-4 lg:py-8">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Changelog</h1>
+    <p class="text-lg text-gray-600 leading-relaxed">
+      Every notable change to ngx-chronica, newest first. This project follows
+      <a class="text-blue-600 underline" href="https://semver.org/spec/v2.0.0.html" rel="noopener noreferrer" target="_blank">Semantic Versioning</a>.
+    </p>
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="text-gray-600" role="status">Loading the changelog…</p>
+    }
+    @case ('error') {
+      <p class="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800" role="alert">
+        The changelog could not be loaded. Please try again later.
+      </p>
+    }
+    @default {
+      @for (release of releases(); track release.version) {
+        <section class="mb-10">
+          <h2 class="text-2xl font-semibold text-gray-900 mb-4 flex flex-wrap items-baseline gap-3">
+            <span>{{ release.version === 'Unreleased' ? 'Unreleased' : 'v' + release.version }}</span>
+            @if (release.date) {
+              <time class="text-sm font-normal text-gray-500" [attr.datetime]="release.date">{{ release.date }}</time>
+            }
+          </h2>
+          @for (group of release.groups; track group.title) {
+            <h3 class="text-lg font-semibold text-gray-800 mt-5 mb-2">{{ group.title }}</h3>
+            <ul class="list-disc space-y-1.5 pl-6 text-gray-700">
+              @for (item of group.items; track $index) {
+                <li>
+                  @for (segment of item; track $index) {
+                    @switch (segment.kind) {
+                      @case ('bold') {
+                        <strong class="font-semibold text-gray-900">{{ segment.text }}</strong>
+                      }
+                      @case ('code') {
+                        <code class="rounded bg-gray-100 px-1.5 py-0.5 text-sm">{{ segment.text }}</code>
+                      }
+                      @case ('link') {
+                        @if (isSafe(segment.href)) {
+                          <a class="text-blue-600 underline" [href]="segment.href" rel="noopener noreferrer" target="_blank">{{ segment.text }}</a>
+                        } @else {
+                          {{ segment.text }}
+                        }
+                      }
+                      @default {
+                        {{ segment.text }}
+                      }
+                    }
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+  }
+</div>

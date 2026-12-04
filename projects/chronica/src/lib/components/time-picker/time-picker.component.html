@@ -1,39 +1,22 @@
-<div class="chronica-input-container" [class]="themeClass + ' ' + colorThemeClass">
+<div class="chronica-input-container" [attr.dir]="textDirection" [class]="themeClass + ' ' + colorThemeClass">
   <!-- Time Input Trigger -->
-  <div
-    class="chronica-input-trigger"
-    (click)="openPopup()"
-    (keydown.enter)="openPopup()"
-    (keydown.space)="openPopup(); $event.preventDefault()"
-    tabindex="0"
-    role="button"
-    [attr.aria-expanded]="isPopupOpen"
-    aria-haspopup="true"
-    [attr.aria-label]="formattedTime || placeholder"
-    [class.chronica-disabled]="disabled"
-  >
-    <span class="chronica-input-display" [class.chronica-placeholder]="!formattedTime">
-      {{ formattedTime || placeholder }}
-    </span>
-    <div class="chronica-input-icon">
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-      >
-        <circle cx="12" cy="12" r="10"></circle>
-        <polyline points="12,6 12,12 16,14"></polyline>
-      </svg>
-    </div>
-  </div>
+  <chronica-trigger
+    [text]="formattedTime"
+    [placeholder]="placeholder"
+    icon="clock"
+    [disabled]="disabled"
+    [expanded]="isPopupOpen"
+    [required]="required"
+    [editable]="editable"
+    [invalid]="parseError"
+    (activate)="openPopup()"
+    (commit)="onTextCommit($event)"
+  />
 </div>
 
 <!-- Time Picker Popup Template -->
 <ng-template #timePickerTemplate>
-  <div class="time-picker-popup" [class]="themeClass + ' ' + colorThemeClass">
+  <div class="time-picker-popup" role="dialog" [attr.dir]="textDirection" aria-label="Choose time" [class]="themeClass + ' ' + colorThemeClass">
     <div class="time-picker-body">
       <!-- Time Display -->
       <div class="time-display">
@@ -42,86 +25,45 @@
 
       <!-- Time Selection Controls -->
       <div class="time-controls">
-        <!-- Hours -->
-        <div class="time-column">
-          <label class="time-column-label">{{ isFormat24Hour ? getCurrentLocale().labels.hours : getCurrentLocale().labels.hour }}</label>
-          <div class="time-scroll-container">
-            @for (hour of hours; track hour) {
-              <div
-                class="time-option"
-                [class.selected]="hour === selectedHour"
-                (click)="onHourChange(hour)"
-              >
-                {{ isFormat24Hour ? hour.toString().padStart(2, '0') : hour }}
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- Minutes -->
-        <div class="time-column">
-          <label class="time-column-label">{{ getCurrentLocale().labels.minutes }}</label>
-          <div class="time-scroll-container">
-            @for (minute of minutes; track minute) {
-              <div
-                class="time-option"
-                [class.selected]="minute === selectedMinute"
-                (click)="onMinuteChange(minute)"
-              >
-                {{ minute.toString().padStart(2, '0') }}
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- Seconds (if enabled) -->
+        <chronica-option-column
+          [pad]="isFormat24Hour"
+          [label]="isFormat24Hour ? getCurrentLocale().labels.hours : getCurrentLocale().labels.hour"
+          [options]="hours"
+          [selected]="selectedHour"
+          (picked)="onHourChange($any($event))"
+        />
+        <chronica-option-column
+          [pad]="true"
+          [label]="getCurrentLocale().labels.minutes"
+          [options]="minutes"
+          [selected]="selectedMinute"
+          (picked)="onMinuteChange($any($event))"
+        />
         @if (config.showSeconds) {
-          <div class="time-column">
-            <label class="time-column-label">{{ getCurrentLocale().labels.seconds }}</label>
-            <div class="time-scroll-container">
-              @for (second of seconds; track second) {
-                <div
-                  class="time-option"
-                  [class.selected]="second === selectedSecond"
-                  (click)="onSecondChange(second)"
-                >
-                  {{ second.toString().padStart(2, '0') }}
-                </div>
-              }
-            </div>
-          </div>
+          <chronica-option-column
+            [pad]="true"
+            [label]="getCurrentLocale().labels.seconds"
+            [options]="seconds"
+            [selected]="selectedSecond"
+            (picked)="onSecondChange($any($event))"
+          />
         }
-
-        <!-- AM/PM (if 12-hour format) -->
         @if (!isFormat24Hour) {
-          <div class="time-column">
-            <label class="time-column-label">Period</label>
-            <div class="time-scroll-container">
-              <div
-                class="time-option"
-                [class.selected]="selectedPeriod === 'AM'"
-                (click)="onPeriodChange('AM')"
-              >
-                AM
-              </div>
-              <div
-                class="time-option"
-                [class.selected]="selectedPeriod === 'PM'"
-                (click)="onPeriodChange('PM')"
-              >
-                PM
-              </div>
-            </div>
-          </div>
+          <chronica-option-column
+            [label]="getCurrentLocale().labels.period ?? 'Period'"
+            [options]="['AM', 'PM']"
+            [selected]="selectedPeriod"
+            (picked)="onPeriodChange($any($event))"
+          />
         }
       </div>
     </div>
 
     <!-- Popup Footer -->
     <div class="chronica-popup-footer">
-      <button type="button" class="action-button secondary" (click)="setCurrentTime()">{{ getCurrentLocale().labels.now }}</button>
-      <button type="button" class="action-button secondary" (click)="clearTime()">{{ getCurrentLocale().labels.clear }}</button>
-      <button type="button" class="action-button primary" (click)="closePopup()">{{ getCurrentLocale().labels.ok }}</button>
+      <button type="button" class="chronica-action-button secondary" (click)="setCurrentTime()">{{ getCurrentLocale().labels.now }}</button>
+      <button type="button" class="chronica-action-button secondary" (click)="clearTime()">{{ getCurrentLocale().labels.clear }}</button>
+      <button type="button" class="chronica-action-button primary" (click)="closePopup()">{{ getCurrentLocale().labels.ok }}</button>
     </div>
   </div>
 </ng-template>

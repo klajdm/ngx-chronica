@@ -1,6 +1,4 @@
 
-/* Import centralized variables */
-@import './_variables.css';
 
 
 /* Basic Component Styles */
@@ -48,10 +46,10 @@
 }
 
 .chronica-input-trigger.chronica-disabled {
-  background-color: var(--chronica-disabled-bg, #f9fafb);
-  color: var(--chronica-disabled-text, #9ca3af);
+  background-color: var(--chronica-bg-disabled, #f9fafb);
+  color: var(--chronica-text-color-disabled, #9ca3af);
   cursor: not-allowed;
-  border-color: var(--chronica-disabled-border, #e5e7eb);
+  border-color: var(--chronica-border-color-disabled, #e5e7eb);
 }
 
 .chronica-input-trigger.chronica-required-error {
@@ -61,7 +59,7 @@
 
 .chronica-input-display {
   flex: 1;
-  text-align: left;
+  text-align: start;
   font-size: var(--chronica-font-size, 14px);
   color: var(--chronica-text-color, #374151);
 }
@@ -70,10 +68,51 @@
   color: var(--chronica-text-color-muted, #9ca3af);
 }
 
+/* Editable trigger: a real text field with a calendar button */
+.chronica-input-editable:focus-within {
+  border-color: var(--chronica-border-color-focus, #3b82f6);
+  box-shadow: 0 0 0 3px var(--chronica-focus, rgba(59, 130, 246, 0.2));
+}
+
+.chronica-input-editable.chronica-required-error:focus-within {
+  border-color: var(--chronica-error, #ef4444);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+.chronica-input-field {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--chronica-text-color, #1f2937);
+  font: inherit;
+}
+
+.chronica-input-field::placeholder {
+  color: var(--chronica-text-color-muted, #9ca3af);
+}
+
+.chronica-icon-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chronica-icon-button:disabled {
+  cursor: not-allowed;
+}
+
 .chronica-input-icon {
+  /* inline-flex + zero line-height: the surrounding text strut must not push the svg off-centre */
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
   color: var(--chronica-text-color-light, #6b7280);
   flex-shrink: 0;
-  margin-left: var(--chronica-spacing-xs, 4px);
+  margin-inline-start: var(--chronica-spacing-xs, 4px);
 }
 
 /* Custom trigger element for popup mode (when hideInput is true) */

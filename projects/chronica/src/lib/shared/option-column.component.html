@@ -1,0 +1,21 @@
+<div class="chronica-option-label" [attr.id]="label ? labelId : null">{{ label }}</div>
+<div
+  class="chronica-option-list"
+  role="listbox"
+  [attr.aria-labelledby]="label ? labelId : null"
+  [attr.aria-label]="label ? null : ariaLabel"
+>
+  @for (option of options; track $index; let i = $index) {
+    <div
+      class="chronica-option"
+      [class.selected]="option === selected"
+      role="option"
+      [attr.aria-selected]="option === selected"
+      [attr.tabindex]="tabIndexFor(option, i)"
+      (click)="pick(option)"
+      (keydown)="onKeydown($event, option, i)"
+    >
+      {{ display(option) }}
+    </div>
+  }
+</div>

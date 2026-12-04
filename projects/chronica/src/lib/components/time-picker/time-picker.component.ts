@@ -1,33 +1,32 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   Input,
-  OnInit,
   OnChanges,
+  OnInit,
   SimpleChanges,
-  forwardRef,
-  ChangeDetectorRef,
-  ChangeDetectionStrategy,
-  ViewContainerRef,
-  ElementRef,
-  ViewChild,
   TemplateRef,
+  ViewChild,
+  forwardRef,
   output,
-  DestroyRef,
-  inject,
 } from '@angular/core';
-
-import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { Overlay, OverlayRef, OverlayConfig } from '@angular/cdk/overlay';
-import { TemplatePortal } from '@angular/cdk/portal';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  AbstractControl,
+  FormsModule,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  ValidationErrors,
+  Validator,
+} from '@angular/forms';
 import {
   ChronicaTimeConfig,
   ChronicaTimeValue,
   DEFAULT_TIME_CONFIG,
-  ChronicaLocale,
-  CHRONICA_LOCALES,
 } from '../../models/index';
 import { ChronicaTimeUtils } from '../../utils/time.utils';
+import { ChronicaFormControlBase } from '../../shared/form-control.base';
+import { ChronicaPopupController } from '../../shared/popup.controller';
+import { ChronicaTimeSelection } from '../../shared/time-selection';
 
 export interface TimePickerConfig extends Partial<ChronicaTimeConfig> {
   format24Hour?: boolean;
@@ -38,13 +37,21 @@ export interface TimePickerConfig extends Partial<ChronicaTimeConfig> {
   maxTime?: ChronicaTimeValue;
 }
 
+import { ChronicaTriggerComponent } from '../../shared/trigger.component';
+import { ChronicaOptionColumnComponent } from '../../shared/option-column.component';
+
 @Component({
   selector: 'chronica-time-picker',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, ChronicaTriggerComponent, ChronicaOptionColumnComponent],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => ChronicaTimePickerComponent),
+      multi: true,
+    },
+    {
+      provide: NG_VALIDATORS,
       useExisting: forwardRef(() => ChronicaTimePickerComponent),
       multi: true,
     },
@@ -54,53 +61,94 @@ export interface TimePickerConfig extends Partial<ChronicaTimeConfig> {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChronicaTimePickerComponent
-  implements OnInit, OnChanges, ControlValueAccessor
+  extends ChronicaFormControlBase<ChronicaTimeValue>
+  implements OnInit, OnChanges, Validator
 {
-  @Input() config: TimePickerConfig = {
+  @Input() set config(value: TimePickerConfig) {
+    this._config = this.layerUnderConfig(value);
+  }
+  get config(): TimePickerConfig {
+    return this._config;
+  }
+  private _config: TimePickerConfig = this.layerOverDefaults({
     ...DEFAULT_TIME_CONFIG,
     format24Hour: true,
     showSeconds: false,
     minuteStep: 1,
     secondStep: 1,
-  };
-  @Input() locale: ChronicaLocale | string = 'en-US';
+  });
   @Input() placeholder = 'Select time';
-  @Input() disabled = false;
   @Input() required = false;
   @Input() minTime: ChronicaTimeValue | null = null;
   @Input() maxTime: ChronicaTimeValue | null = null;
 
   readonly timeChange = output<ChronicaTimeValue | null>();
 
-  // ControlValueAccessor properties
-  private onChange = (value: ChronicaTimeValue | null) => {};
-  private onTouched = () => {};
-
-  // Time picker state
   private _timeValue: ChronicaTimeValue | null = null;
-  isPopupOpen = false;
-  private overlayRef: OverlayRef | null = null;
-  private readonly destroyRef = inject(DestroyRef);
 
-  // Time selection state
-  selectedHour = 0;
-  selectedMinute = 0;
-  selectedSecond = 0;
-  selectedPeriod: 'AM' | 'PM' = 'AM';
+  private readonly selection = new ChronicaTimeSelection(() => ({
+    is24h: this.isFormat24Hour,
+    showSeconds: !!this.config.showSeconds,
+    minuteStep: this.config.minuteStep,
+    secondStep: this.config.secondStep,
+  }));
 
-  // Time lists for scrollable selection
-  hours: number[] = [];
-  minutes: number[] = [];
-  seconds: number[] = [];
+  // Column state lives in the shared selection helper; these keep the public surface unchanged
+  get selectedHour(): number {
+    return this.selection.hour;
+  }
+  set selectedHour(value: number) {
+    this.selection.hour = value;
+  }
+  get selectedMinute(): number {
+    return this.selection.minute;
+  }
+  set selectedMinute(value: number) {
+    this.selection.minute = value;
+  }
+  get selectedSecond(): number {
+    return this.selection.second;
+  }
+  set selectedSecond(value: number) {
+    this.selection.second = value;
+  }
+  get selectedPeriod(): 'AM' | 'PM' {
+    return this.selection.period;
+  }
+  set selectedPeriod(value: 'AM' | 'PM') {
+    this.selection.period = value;
+  }
+  get hours(): number[] {
+    return this.selection.hours;
+  }
+  get minutes(): number[] {
+    return this.selection.minutes;
+  }
+  get seconds(): number[] {
+    return this.selection.seconds;
+  }
 
-  @ViewChild('timePickerTemplate', { static: true }) timePickerTemplate!: TemplateRef<any>;
+  @ViewChild('timePickerTemplate', { static: true }) timePickerTemplate!: TemplateRef<unknown>;
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private overlay: Overlay,
-    private viewContainerRef: ViewContainerRef,
-    private elementRef: ElementRef
-  ) {}
+  private readonly popup = new ChronicaPopupController({
+    template: () => this.timePickerTemplate,
+    isDisabled: () => this.disabled,
+    scrollSelected: '.chronica-option.selected',
+    initialFocus: '.chronica-option.selected, button',
+    touched: () => this.onTouched(),
+  });
+
+  get isPopupOpen(): boolean {
+    return this.popup.isOpen;
+  }
+
+  openPopup(): void {
+    this.popup.open();
+  }
+
+  closePopup(): void {
+    this.popup.close();
+  }
 
   ngOnInit(): void {
     this.initializeTimeLists();
@@ -116,37 +164,21 @@ export class ChronicaTimePickerComponent
   }
 
   private initializeTimeLists(): void {
-    // Initialize hours
-    this.hours = [];
-    const maxHour = this.isFormat24Hour ? 23 : 12;
-    const minHour = this.isFormat24Hour ? 0 : 1;
-
-    for (let i = minHour; i <= maxHour; i++) {
-      this.hours.push(i);
-    }
-
-    // Initialize minutes
-    this.minutes = [];
-    const minuteStep = this.config.minuteStep || 1;
-    for (let i = 0; i < 60; i += minuteStep) {
-      this.minutes.push(i);
-    }
-
-    // Initialize seconds (if enabled)
-    if (this.config.showSeconds) {
-      this.seconds = [];
-      const secondStep = this.config.secondStep || 1;
-      for (let i = 0; i < 60; i += secondStep) {
-        this.seconds.push(i);
-      }
-    }
+    this.selection.buildLists();
   }
 
-  // ControlValueAccessor implementation
   writeValue(value: ChronicaTimeValue | null): void {
-    if (value) {
+    if (
+      value &&
+      Number.isInteger(value.hours) &&
+      Number.isInteger(value.minutes) &&
+      value.hours >= 0 &&
+      value.hours <= 23 &&
+      value.minutes >= 0 &&
+      value.minutes <= 59
+    ) {
       this._timeValue = { ...value };
-      this.updateSelectedTime(value);
+      this.selection.set(value);
     } else {
       this._timeValue = null;
       this.resetToCurrentTime();
@@ -154,56 +186,29 @@ export class ChronicaTimePickerComponent
     this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: (value: ChronicaTimeValue | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.disabled = isDisabled;
-    this.cdr.markForCheck();
-  }
-
-  private updateSelectedTime(time: ChronicaTimeValue): void {
-    if (this.isFormat24Hour) {
-      this.selectedHour = time.hours;
-    } else {
-      // Convert 24-hour to 12-hour format
-      if (time.hours === 0) {
-        this.selectedHour = 12;
-        this.selectedPeriod = 'AM';
-      } else if (time.hours < 12) {
-        this.selectedHour = time.hours;
-        this.selectedPeriod = 'AM';
-      } else if (time.hours === 12) {
-        this.selectedHour = 12;
-        this.selectedPeriod = 'PM';
-      } else {
-        this.selectedHour = time.hours - 12;
-        this.selectedPeriod = 'PM';
-      }
+  validate(control: AbstractControl): ValidationErrors | null {
+    if (this.parseError) {
+      return { invalidTime: true };
     }
-
-    this.selectedMinute = time.minutes;
-    this.selectedSecond = time.seconds || 0;
+    const value = control.value as ChronicaTimeValue | null;
+    if (!value) {
+      return this.required ? { required: true } : null;
+    }
+    const total = this.toSeconds(value);
+    if (this.minTime && total < this.toSeconds(this.minTime)) {
+      return { minTime: { min: this.minTime, actual: value } };
+    }
+    if (this.maxTime && total > this.toSeconds(this.maxTime)) {
+      return { maxTime: { max: this.maxTime, actual: value } };
+    }
+    return null;
   }
 
   private resetToCurrentTime(): void {
     const now = new Date();
-    let currentTime: ChronicaTimeValue = {
-      hours: now.getHours(),
-      minutes: now.getMinutes(),
-      seconds: now.getSeconds(),
-    };
-    if (this.minTime && !this.isTimeValid(currentTime)) {
-      currentTime = { ...this.minTime };
-    } else if (this.maxTime && !this.isTimeValid(currentTime)) {
-      currentTime = { ...this.maxTime };
-    }
-    this.updateSelectedTime(currentTime);
+    this.selection.set(
+      this.clampTime({ hours: now.getHours(), minutes: now.getMinutes(), seconds: now.getSeconds() })
+    );
   }
 
   onHourChange(hour: number): void {
@@ -227,44 +232,71 @@ export class ChronicaTimePickerComponent
   }
 
   private updateTimeValue(): void {
-    let hours = this.selectedHour;
+    let result = this.selection.current();
 
-    if (!this.isFormat24Hour) {
-      // Convert 12-hour to 24-hour format
-      if (this.selectedPeriod === 'AM' && hours === 12) {
-        hours = 0;
-      } else if (this.selectedPeriod === 'PM' && hours !== 12) {
-        hours += 12;
-      }
+    // Out-of-range picks are clamped to min/max so the UI and the model never diverge
+    if (!this.isTimeValid(result)) {
+      result = this.clampTime(result);
+      this.selection.set(result);
+    }
+    if (!this.config.showSeconds) {
+      result = { hours: result.hours, minutes: result.minutes };
     }
 
-    const newTimeValue: ChronicaTimeValue = {
-      hours,
-      minutes: this.selectedMinute,
-      seconds: this.config.showSeconds ? this.selectedSecond : undefined,
-    };
+    this.setParseError(false);
+    this._timeValue = result;
+    this.onChange(result);
+    this.timeChange.emit(result);
+    this.cdr.markForCheck();
+  }
 
-    // Validate against min/max time
-    if (this.isTimeValid(newTimeValue)) {
-      this._timeValue = newTimeValue;
-      this.onChange(this._timeValue);
-      this.timeChange.emit(this._timeValue);
+  /** Enter / blur in the text field (editable mode): "14:30", "2:30 PM", with seconds if you like */
+  onTextCommit(raw: string): void {
+    const text = raw.trim();
+    if (text === this.formattedTime && !this.parseError) {
+      return; // unchanged (also what a blur caused by clicking the clock button looks like)
     }
+    if (!text) {
+      this.setParseError(false);
+      this._timeValue = null;
+      this.onChange(null);
+      this.timeChange.emit(null);
+      this.onTouched();
+      this.cdr.markForCheck();
+      return;
+    }
+
+    // either notation is accepted whichever one the picker displays
+    const parsed = ChronicaTimeUtils.parseTime(text, '24h') ?? ChronicaTimeUtils.parseTime(text, '12h');
+    if (!parsed || !this.isTimeValid(parsed)) {
+      this.setParseError(true);
+      this.onTouched();
+      return;
+    }
+    this.setParseError(false);
+    this.selection.set({ hours: parsed.hours, minutes: parsed.minutes, seconds: parsed.seconds });
+    this.updateTimeValue();
+  }
+
+  private toSeconds(time: ChronicaTimeValue): number {
+    return time.hours * 3600 + time.minutes * 60 + (time.seconds ?? 0);
+  }
+
+  private clampTime(time: ChronicaTimeValue): ChronicaTimeValue {
+    const value = this.toSeconds(time);
+    if (this.minTime && value < this.toSeconds(this.minTime)) {
+      return { ...this.minTime, seconds: this.minTime.seconds ?? 0 };
+    }
+    if (this.maxTime && value > this.toSeconds(this.maxTime)) {
+      return { ...this.maxTime, seconds: this.maxTime.seconds ?? 0 };
+    }
+    return time;
   }
 
   private isTimeValid(time: ChronicaTimeValue): boolean {
-    if (this.minTime) {
-      const minTotalMinutes = this.minTime.hours * 60 + this.minTime.minutes;
-      const timeTotalMinutes = time.hours * 60 + time.minutes;
-      if (timeTotalMinutes < minTotalMinutes) return false;
-    }
-
-    if (this.maxTime) {
-      const maxTotalMinutes = this.maxTime.hours * 60 + this.maxTime.minutes;
-      const timeTotalMinutes = time.hours * 60 + time.minutes;
-      if (timeTotalMinutes > maxTotalMinutes) return false;
-    }
-
+    const value = this.toSeconds(time);
+    if (this.minTime && value < this.toSeconds(this.minTime)) return false;
+    if (this.maxTime && value > this.toSeconds(this.maxTime)) return false;
     return true;
   }
 
@@ -277,18 +309,16 @@ export class ChronicaTimePickerComponent
 
   setCurrentTime(): void {
     const now = new Date();
-    const currentTime: ChronicaTimeValue = {
+    const clamped = this.clampTime({
       hours: now.getHours(),
       minutes: now.getMinutes(),
       seconds: this.config.showSeconds ? now.getSeconds() : undefined,
-    };
-
-    this.writeValue(currentTime);
-    this.onChange(currentTime);
-    this.timeChange.emit(currentTime);
+    });
+    this.writeValue(clamped);
+    this.onChange(clamped);
+    this.timeChange.emit(clamped);
   }
 
-  //#region Getters
   get timeValue(): ChronicaTimeValue | null {
     return this._timeValue;
   }
@@ -301,74 +331,5 @@ export class ChronicaTimePickerComponent
   get formattedTime(): string {
     if (!this._timeValue) return '';
     return ChronicaTimeUtils.formatTime(this._timeValue, this.isFormat24Hour ? '24h' : '12h');
-  }
-
-  get colorThemeClass(): string {
-    return `chronica-${this.config.colorTheme || 'blue'}`;
-  }
-
-  get themeClass(): string {
-    return `chronica-${this.config.theme || 'light'}`;
-  }
-
-  getCurrentLocale(): ChronicaLocale {
-    if (typeof this.locale === 'string') {
-      return CHRONICA_LOCALES[this.locale] || CHRONICA_LOCALES['en-US'];
-    }
-    return this.locale;
-  }
-
-  //#region Popup management
-  openPopup(): void {
-    if (this.disabled || this.isPopupOpen) return;
-
-    const positionStrategy = this.overlay
-      .position()
-      .flexibleConnectedTo(this.elementRef)
-      .withPositions([
-        {
-          originX: 'start',
-          originY: 'bottom',
-          overlayX: 'start',
-          overlayY: 'top',
-          offsetY: 14,
-        },
-        {
-          originX: 'start',
-          originY: 'top',
-          overlayX: 'start',
-          overlayY: 'bottom',
-          offsetY: -14,
-        },
-      ]);
-
-    const overlayConfig = new OverlayConfig({
-      positionStrategy,
-      hasBackdrop: true,
-      backdropClass: 'cdk-overlay-transparent-backdrop',
-      scrollStrategy: this.overlay.scrollStrategies.reposition(),
-    });
-
-    this.overlayRef = this.overlay.create(overlayConfig);
-    const portal = new TemplatePortal(this.timePickerTemplate, this.viewContainerRef);
-    this.overlayRef.attach(portal);
-
-    this.overlayRef
-      .backdropClick()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.closePopup());
-
-    this.isPopupOpen = true;
-    this.cdr.markForCheck();
-  }
-
-  closePopup(): void {
-    if (this.overlayRef) {
-      this.overlayRef.dispose();
-      this.overlayRef = null;
-    }
-    this.isPopupOpen = false;
-    this.onTouched();
-    this.cdr.markForCheck();
   }
 }

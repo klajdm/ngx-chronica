@@ -9,13 +9,13 @@ import {
 import { ThemeService } from '../../../services/theme.service';
 import { KeyFeaturesComponent } from '../../../components/key-features/key-features.component';
 import { ConfigOptionsComponent, ConfigOption } from '../../../components/config-options/config-options.component';
-import { CodePreviewComponent } from '../../../components/code-preview/code-preview.component';
+import { CodeBlockComponent } from '../../../components/code-block/code-block.component';
 import { LucideCalendar, LucideCircleCheck, LucideCircleX } from '@lucide/angular';
 
 @Component({
   selector: 'app-datepicker-demo',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChronicaDatepickerComponent, KeyFeaturesComponent, ConfigOptionsComponent, CodePreviewComponent, LucideCalendar, LucideCircleCheck, LucideCircleX],
+  imports: [CommonModule, FormsModule, ChronicaDatepickerComponent, KeyFeaturesComponent, ConfigOptionsComponent, CodeBlockComponent, LucideCalendar, LucideCircleCheck, LucideCircleX],
   templateUrl: './datepicker-demo.component.html',
 })
 export class DatepickerDemoComponent {
@@ -28,6 +28,10 @@ export class DatepickerDemoComponent {
     { property: 'config.minDate', type: 'Date', default: 'undefined', description: 'Minimum selectable date' },
     { property: 'config.maxDate', type: 'Date', default: 'undefined', description: 'Maximum selectable date' },
     { property: 'config.disabledDates', type: 'Date[]', default: '[]', description: 'Array of disabled dates' },
+    { property: 'editable', type: 'boolean', default: 'false', description: "Let people type a date in the locale's format" },
+    { property: 'config.disabledDaysOfWeek', type: 'number[]', default: '[]', description: 'Weekdays to disable (0 = Sunday)' },
+    { property: 'config.dateFilter', type: '(date: Date) => boolean', default: 'undefined', description: 'Return false to disable a date' },
+    { property: 'config.showWeekNumbers', type: 'boolean', default: 'false', description: 'Show ISO 8601 week numbers' },
     { property: 'config.showTodayButton', type: 'boolean', default: 'true', description: 'Show "Today" button in calendar' },
     { property: 'config.firstDayOfWeek', type: 'number', default: '0', description: 'First day of week (0 = Sunday, 1 = Monday)' },
   ];
@@ -96,13 +100,22 @@ disabledDatesConfig = {
   name="appointmentDate"
   required>
 </chronica-datepicker>`,
-    darkTheme: `<chronica-datepicker
-  [selectedDate]="darkThemeDate"
-  [config]="{
-    theme: 'dark',
-    colorTheme: 'blue'
-  }">
-</chronica-datepicker>`,
+    typedInput: `<!-- Type or paste a date, in the locale's format -->
+<chronica-datepicker
+  [(ngModel)]="date"
+  [editable]="true"
+  placeholder="MM/dd/yyyy">
+</chronica-datepicker>
+
+<!-- Typed text follows the same rules as a click -->
+<chronica-datepicker
+  [(ngModel)]="weekday"
+  [editable]="true"
+  locale="de-DE"
+  [config]="{ disabledDaysOfWeek: [0, 6] }">
+</chronica-datepicker>
+
+// Invalid or disabled text sets the form error { invalidDate: true }`,
     popupPosition: `<!-- Always open below the input -->
 <chronica-datepicker
   [(ngModel)]="date"
@@ -120,6 +133,28 @@ disabledDatesConfig = {
   [(ngModel)]="date"
   [popupPosition]="'auto'">
 </chronica-datepicker>`,
+    dateFilter: `// Whole weekdays
+config = { disabledDaysOfWeek: [0, 6] };            // no weekends
+
+// Any rule: return false to disable a date
+config = { dateFilter: (d: Date) => d.getDate() <= 21 };
+
+// ISO 8601 week numbers
+config = { showWeekNumbers: true, firstDayOfWeek: 1 };`,
+    appDefaults: `// app.config.ts
+import { provideChronica } from 'ngx-chronica';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideChronica({
+      locale: 'de-DE',
+      config: { colorTheme: 'green', showWeekNumbers: true },
+    }),
+  ],
+};
+
+// Every picker now starts as German with green theme and week numbers.
+// <chronica-datepicker [config]="{ colorTheme: 'red' }" /> overrides colorTheme only.`,
   } as const;
 
   private readonly _themeService = inject(ThemeService);
@@ -129,7 +164,7 @@ disabledDatesConfig = {
   defaultConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -139,7 +174,7 @@ disabledDatesConfig = {
   customConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -149,7 +184,7 @@ disabledDatesConfig = {
   restrictedConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       minDate: new Date(2024, 0, 1), // January 1, 2024
       maxDate: new Date(2024, 11, 31), // December 31, 2024
@@ -161,7 +196,7 @@ disabledDatesConfig = {
   formConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
   );
@@ -171,7 +206,7 @@ disabledDatesConfig = {
   disabledDatesConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
       disabledDates: [
         new Date(2024, 11, 25), // Christmas
@@ -181,24 +216,45 @@ disabledDatesConfig = {
     })
   );
 
-  // Dark theme datepicker
-  darkThemeDate: Date | null = null;
-  darkThemeConfig = computed(
-    (): ChronicaCalendarConfig => ({
-      ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'dark',
-      colorTheme: this._themeService.currentTheme(),
-    })
-  );
-
   // Popup position datepicker
   popupPositionDate: Date | null = null;
   popupTopConfig = computed(
     (): ChronicaCalendarConfig => ({
       ...DEFAULT_CALENDAR_CONFIG,
-      theme: 'light',
+      theme: this._themeService.resolvedMode(),
       colorTheme: this._themeService.currentTheme(),
     })
+  );
+
+  // Typed input
+  typedDate: Date | null = null;
+  typedWeekdayDate: Date | null = null;
+  typedConfig = computed(
+    (): ChronicaCalendarConfig => ({
+      ...DEFAULT_CALENDAR_CONFIG,
+      theme: this._themeService.resolvedMode(),
+      colorTheme: this._themeService.currentTheme(),
+    })
+  );
+  typedWeekdayConfig = computed(
+    (): ChronicaCalendarConfig => ({
+      ...this.typedConfig(),
+      disabledDaysOfWeek: [0, 6],
+    })
+  );
+
+  // Date filter and week numbers
+  weekdayDate: Date | null = null;
+  filterDate: Date | null = null;
+  weekNumbersDate: Date | null = null;
+  weekdayConfig = computed(
+    (): ChronicaCalendarConfig => ({ ...this.defaultConfig(), disabledDaysOfWeek: [0, 6] })
+  );
+  filterConfig = computed(
+    (): ChronicaCalendarConfig => ({ ...this.defaultConfig(), dateFilter: (d: Date) => d.getDate() <= 21 })
+  );
+  weekNumbersConfig = computed(
+    (): ChronicaCalendarConfig => ({ ...this.defaultConfig(), showWeekNumbers: true, firstDayOfWeek: 1 })
   );
 
   onPopupPositionDateSelected(date: Date): void {
@@ -225,7 +281,4 @@ disabledDatesConfig = {
     this.disabledDatesSelected = date;
   }
 
-  onDarkThemeDateSelected(date: Date): void {
-    this.darkThemeDate = date;
-  }
 }

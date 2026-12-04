@@ -1,0 +1,35 @@
+<div class="chronica-header">
+  <button
+    class="chronica-nav-button"
+    type="button"
+    [disabled]="previousDisabled"
+    [attr.aria-label]="previousLabel"
+    (click)="previous.emit()"
+  >
+    <chronica-icon name="chevron-left" [size]="compact ? 20 : 24" />
+  </button>
+
+  <div class="chronica-month-year-selectors">
+    <select class="chronica-month-select" [attr.aria-label]="monthLabel" [value]="month" (change)="onMonth($event)">
+      @for (name of monthNames; track name; let i = $index) {
+        <option [value]="i" [selected]="i === month">{{ name }}</option>
+      }
+    </select>
+
+    <select class="chronica-year-select" [attr.aria-label]="yearLabel" [value]="year" (change)="onYear($event)">
+      @for (y of years; track y) {
+        <option [value]="y" [selected]="y === year">{{ y }}</option>
+      }
+    </select>
+  </div>
+
+  <button
+    class="chronica-nav-button"
+    type="button"
+    [disabled]="nextDisabled"
+    [attr.aria-label]="nextLabel"
+    (click)="next.emit()"
+  >
+    <chronica-icon name="chevron-right" [size]="compact ? 20 : 24" />
+  </button>
+</div>

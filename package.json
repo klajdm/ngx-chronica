@@ -1,21 +1,24 @@
 {
   "name": "ngx-chronica",
-  "version": "1.2.1",
+  "version": "1.3.0",
+  "private": true,
   "description": "Complete Angular date & time component library featuring Calendar, Date Range, Time Picker, and Duration Picker. Fill the gaps in Angular ecosystem with 8 themes and dark mode support.",
-  "main": "dist/chronica/index.js",
-  "types": "dist/chronica/index.d.ts",
   "files": [
     "dist/chronica",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
+    "search-index": "node scripts/build-search-index.mjs",
+    "prebuild": "npm run search-index",
+    "prestart": "npm run search-index",
+    "start": "ng serve chronica-demo",
     "build": "ng build chronica-demo --configuration=production",
     "build:lib": "ng build chronica",
     "build:lib:watch": "ng build chronica --watch",
     "test": "ng test chronica",
     "test:ci": "ng test chronica --browsers=ChromeHeadless --watch=false --code-coverage",
-    "lint": "ng lint chronica",
+    "lint": "eslint \"projects/chronica/src/**/*.{ts,html}\"",
     "pack": "npm run build:lib && npm pack dist/chronica",
     "publish:npm": "npm run build:lib && cd dist/chronica && npm publish --access public"
   },
@@ -47,16 +50,16 @@
   "homepage": "https://ngx-chronica.vercel.app",
   "devDependencies": {
     "@angular/build": "^21.2.9",
-    "@angular/cdk": "21.2.9",
+    "@angular/cdk": "21.2.14",
     "@angular/cli": "^21.2.9",
-    "@angular/common": "^21.2.11",
-    "@angular/compiler": "^21.2.11",
-    "@angular/compiler-cli": "^21.2.11",
-    "@angular/core": "^21.2.11",
-    "@angular/forms": "^21.2.11",
-    "@angular/platform-browser": "^21.2.11",
-    "@angular/platform-browser-dynamic": "^21.2.11",
-    "@angular/router": "^21.2.11",
+    "@angular/common": "^21.2.27",
+    "@angular/compiler": "^21.2.27",
+    "@angular/compiler-cli": "^21.2.27",
+    "@angular/core": "^21.2.27",
+    "@angular/forms": "^21.2.27",
+    "@angular/platform-browser": "^21.2.27",
+    "@angular/platform-browser-dynamic": "^21.2.27",
+    "@angular/router": "^21.2.27",
     "@smarttools/eslint-plugin-rxjs": "^1.0.22",
     "@tailwindcss/postcss": "^4.1.13",
     "@types/jasmine": "6.0.0",
@@ -85,6 +88,7 @@
     "zone.js": "^0.16.1"
   },
   "dependencies": {
-    "@lucide/angular": "^1.14.0"
+    "@lucide/angular": "^1.14.0",
+    "highlight.js": "^11.12.0"
   }
 }

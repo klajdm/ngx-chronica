@@ -13,7 +13,7 @@
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Core Features</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       @for (feature of coreFeatures; track feature.title) {
-        <div class="border border-gray-200 rounded-lg p-6">
+        <div class="border border-gray-200 rounded-lg p-4 sm:p-6">
           <div class="flex items-start">
             <div>
               <h3 class="font-semibold text-gray-900 mb-2">{{ feature.title }}</h3>
@@ -35,7 +35,7 @@
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Date & Time Features</h2>
     <div class="space-y-4">
       @for (section of dateTimeFeatures; track section.title) {
-        <div class="border border-gray-200 rounded-lg p-5">
+        <div class="border border-gray-200 rounded-lg p-3 sm:p-5">
           <h3 class="font-semibold text-gray-900 mb-3 flex items-center gap-2">
             <span>{{ section.title }}</span>
           </h3>
@@ -57,7 +57,7 @@
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Display Modes</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       @for (mode of displayModes; track mode.title) {
-        <div class="border border-gray-200 rounded-lg p-6">
+        <div class="border border-gray-200 rounded-lg p-4 sm:p-6">
           <h3 class="font-semibold text-gray-900 mb-3 flex items-center gap-2">
             @if (mode.icon === 'chevronDown') {
               <svg lucideChevronDown class="w-5 h-5 text-gray-700"></svg>
@@ -185,9 +185,7 @@
             <h4 class="font-semibold text-gray-900">{{ typeDef.name }}</h4>
           </div>
           <div class="p-4">
-            <pre
-              class="bg-gray-900 text-gray-100 p-4 rounded text-xs overflow-x-auto"
-            ><code [innerHTML]="typeDef.code"></code></pre>
+            <app-code-block language="ts" [code]="typeDef.code" />
           </div>
         </div>
       }
@@ -199,7 +197,7 @@
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Common Use Cases</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       @for (useCase of useCases; track useCase.title) {
-        <div class="{{ useCase.bgColor }} border {{ useCase.borderColor }} rounded-lg p-5">
+        <div class="{{ useCase.bgColor }} border {{ useCase.borderColor }} rounded-lg p-3 sm:p-5">
           <h3 class="font-semibold text-gray-900 mb-2">
             @if (useCase.icon === 'calendarDays') {
               <svg lucideCalendarDays class="w-5 h-5 inline align-middle mr-1"></svg>

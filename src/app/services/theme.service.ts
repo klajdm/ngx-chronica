@@ -1,4 +1,5 @@
-import { Injectable, signal, computed, effect } from '@angular/core';
+import { Injectable, signal, computed, effect, inject } from '@angular/core';
+import { ColorModeService } from './color-mode.service';
 
 export type ColorTheme =
   | 'blue'
@@ -34,6 +35,9 @@ export class ThemeService {
     { value: 'pink', label: 'Pink', color: '#ec4899', description: 'Vibrant pink theme' },
     { value: 'indigo', label: 'Indigo', color: '#6366f1', description: 'Deep indigo theme' },
   ] as const;
+
+  /** Light / dark mode currently applied; demo components feed it into the Chronica `theme` option */
+  public readonly resolvedMode = inject(ColorModeService).resolved;
 
   // Current selected theme (reactive signal)
   private readonly _currentTheme = signal<ColorTheme>(this.loadSavedTheme());

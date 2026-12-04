@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ngx-chronica.vercel.app/</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/start</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/documentation</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/styling-guide</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/components/datepicker</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/components/date-range</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/components/time-picker</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/components/datetime-picker</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/components/duration-picker</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/components/inline-calendar</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/components/locales</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/development/contributing</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/development/code-of-conduct</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/changelog</loc></url>
+  <url><loc>https://ngx-chronica.vercel.app/license</loc></url>
+</urlset>

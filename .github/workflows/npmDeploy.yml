@@ -18,13 +18,24 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
       # Ensure npm 11.5.1 or later is installed
       - name: Update npm
-        run: npm install -g npm@latest
+        run: npm install -g npm@11
       - run: npm ci
+      - name: Verify tag matches package versions
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          ROOT_VERSION=$(node -p "require('./package.json').version")
+          LIB_VERSION=$(node -p "require('./projects/chronica/package.json').version")
+          if [ "$TAG" != "$ROOT_VERSION" ] || [ "$TAG" != "$LIB_VERSION" ]; then
+            echo "Version mismatch: tag=$TAG root=$ROOT_VERSION lib=$LIB_VERSION"
+            exit 1
+          fi
+      - name: Lint
+        run: npm run lint
       - name: Security audit
         run: npm audit --audit-level=high --omit=dev
       - name: Run tests with coverage
