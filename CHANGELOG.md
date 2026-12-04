@@ -50,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search (Ctrl+K), on-this-page outline with scroll-spy and heading anchors, previous/next page links and a changelog page rendered from `CHANGELOG.md`
 - Code blocks use highlight.js; install commands have npm / pnpm / yarn tabs
 - "On this page": the clicked item stays active while the page scrolls to it
-- Per-route meta descriptions and social preview text; Lighthouse CI check for accessibility and SEO
+- Per-route meta descriptions and social preview text
 - Security headers and CSP in `vercel.json`; rewrite no longer turns missing assets into HTTP 200 pages
 - Fixed social preview image paths; added `robots.txt` and `sitemap.xml`; per-route canonical URLs, `noindex` on the 404 page; removed the author email from structured data
 - Skip link, keyboard-closable theme menu, `rel="noopener noreferrer"` on external links, clipboard fallback
